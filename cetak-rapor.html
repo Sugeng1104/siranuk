@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pratinjau Rapor Resmi - UPT SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { 
+      font-family: 'Calibri', 'Arial', sans-serif; 
+      background-color: #0f172a; 
+      color: #000; 
+      margin: 0;
+      padding: 0;
+    }
+    .lembar-rapor {
+      background: white;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 18mm 18mm 15mm 18mm;
+      margin: 24px auto;
+      box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.45);
+      box-sizing: border-box;
+    }
+    .tabel-border-tegas, .tabel-border-tegas th, .tabel-border-tegas td {
+      border: 1.5px solid #000000 !important;
+    }
+    .bg-hijau-rapor {
+      background-color: rgba(220, 252, 231, 0.75) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .tabel-kenaikan {
+      border: 2px dashed #0284c7 !important;
+      background-color: rgba(240, 249, 255, 0.85) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    @page {
+      size: A4;            
+      margin: 0mm;        
+    }
+
+    @media print {
+      .no-print, #navigasiAtas, [class*="no-print"] { 
+        display: none !important; 
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        visibility: hidden !important;
+      }
+      body { 
+        background: #ffffff !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+      }
+      .lembar-rapor { 
+        box-shadow: none !important; 
+        margin: 0 auto !important; 
+        padding: 15mm 15mm 15mm 15mm !important; 
+        width: 210mm !important; 
+        min-height: auto !important; 
+      }
+      .blok-anti-pisah {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BAR NAVIGASI PRATINJAU (TIDAK IKUT TERCETAK) -->
+  <div id="navigasiAtas" class="no-print bg-slate-950/95 border-b border-slate-800 px-6 py-3.5 text-white flex flex-col sm:flex-row justify-between items-center gap-3 sticky top-0 shadow-xl z-50 backdrop-blur-md">
+    <div class="flex items-center gap-3 text-xs font-sans">
+      <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 font-extrabold tracking-wide">
+        <i class="fa-solid fa-file-pdf mr-1"></i> E-RAPOR SIRANUK
+      </span>
+      <span id="navInfoSiswa" class="font-bold text-slate-300 tracking-wide">Memuat Pratinjau Dokumen Rapor...</span>
+    </div>
+    <div class="flex items-center gap-2.5 font-sans">
+      <button onclick="window.close()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+        <i class="fa-solid fa-xmark"></i> Tutup
+      </button>
+      <button onclick="window.print()" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-950/50 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-print"></i> Cetak Lembaran Rapor
+      </button>
+    </div>
+  </div>
+
+  <!-- LEMBAR KERTAS A4 RAPOR -->
+  <div class="lembar-rapor" id="kontenRapor">
+    
+    <div id="loader" class="text-center text-slate-600 font-bold text-sm pt-24 animate-pulse font-sans">
+      <i class="fa-solid fa-circle-notch fa-spin text-blue-600 text-2xl mb-3 block"></i>
+      Menghubungkan ke Database Rapor UPT SDN Ranuklindungan I...
+    </div>
+
+    <div id="coreRapor" class="hidden">
+      
+      <!-- KOP JUDUL RAPOR -->
+      <div class="flex items-center justify-start gap-6 border-b-2 border-black pb-4 mb-4">
+        <img src="img/Logo_SD_Ranu_1.png" class="w-16 h-auto object-contain" alt="Logo SDN Ranuklindungan I">
+        <div class="text-center flex-1 pr-16">
+          <h1 class="text-lg font-bold tracking-wide">LAPORAN HASIL BELAJAR</h1>
+          <h2 class="text-base font-bold tracking-wider">(RAPOR)</h2>
+        </div>
+      </div>
+
+      <!-- IDENTITAS PESERTA DIDIK & SEMESTER -->
+      <div class="grid grid-cols-2 gap-x-8 text-[12.5px] leading-relaxed mb-4">
+        <table class="w-full">
+          <tr>
+            <td class="w-36 py-0.5 font-medium">Nama Peserta Didik</td>
+            <td class="w-4">:</td>
+            <td id="lblNama" class="font-bold uppercase text-sm">-</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium">NIS / NISN</td>
+            <td>:</td>
+            <td><span id="lblMurniNis">-</span> / <span id="lblMurniNisn">-</span></td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium">Nama Sekolah</td>
+            <td>:</td>
+            <td id="lblSekolah" class="font-medium">-</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium align-top">Alamat Peserta Didik</td>
+            <td class="align-top">:</td>
+            <td id="lblAlamat" class="font-medium">-</td>
+          </tr>
+        </table>
+        <table class="w-full">
+          <tr>
+            <td class="w-32 py-0.5 font-medium">Kelas</td>
+            <td class="w-4">:</td>
+            <td id="lblKelas">-</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium">Fase</td>
+            <td>:</td>
+            <td id="lblFase">-</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium">Semester</td>
+            <td>:</td>
+            <td id="lblSemester">-</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 font-medium">Tahun Pelajaran</td>
+            <td>:</td>
+            <td id="lblTp">-</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- TABEL MUATAN PELAJARAN UTAMA -->
+      <div class="mb-4">
+        <table class="w-full tabel-border-tegas text-xs text-left">
+          <thead>
+            <tr class="bg-hijau-rapor text-center font-bold">
+              <th class="p-2 w-10 text-center">No</th>
+              <th class="p-2 w-48 text-center">Muatan Pelajaran</th>
+              <th class="p-2 w-16 text-center">Nilai Akhir</th>
+              <th class="p-2 text-center">Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTabelRapor" class="divide-y divide-black font-normal"></tbody>
+        </table>
+      </div>
+
+      <!-- TABEL MUATAN LOKAL -->
+      <div class="mb-5">
+        <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">MUATAN LOKAL</h3>
+        <table class="w-full tabel-border-tegas text-xs text-left">
+          <thead>
+            <tr class="bg-hijau-rapor text-center font-bold">
+              <th class="p-2 w-10 text-center">No</th>
+              <th class="p-2 w-48 text-center">Muatan Pelajaran</th>
+              <th class="p-2 w-16 text-center">Nilai Akhir</th>
+              <th class="p-2 text-center">Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTabelMulok" class="divide-y divide-black font-normal"></tbody>
+        </table>
+      </div>
+
+      <!-- CATATAN DESKRIPSI PROSES BELAJAR (8 DIMENSI PROFIL LULUSAN) -->
+      <div class="mb-5 blok-anti-pisah">
+        <table class="w-full tabel-border-tegas text-xs text-left">
+          <thead>
+            <tr class="bg-hijau-rapor font-bold">
+              <th class="p-2 tracking-wide uppercase text-center">Catatan Deskripsi Proses Belajar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="lblDplMurid" class="p-3 text-justify leading-relaxed whitespace-pre-line text-[11.5px]">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TABEL EKSTRAKURIKULER -->
+      <div class="mb-5 blok-anti-pisah">
+        <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">EKSTRAKURIKULER</h3>
+        <table class="w-full tabel-border-tegas text-xs text-left">
+          <thead>
+            <tr class="bg-hijau-rapor text-center font-bold">
+              <th class="p-2 w-10 text-center">No</th>
+              <th class="p-2 w-48 text-center">Kegiatan Ekstrakurikuler</th>
+              <th class="p-2 w-16 text-center">Predikat</th>
+              <th class="p-2 text-center">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTabelEkstra" class="divide-y divide-black font-normal"></tbody>
+        </table>
+      </div>
+
+      <!-- KETIDAKHADIRAN & KETERANGAN KENAIKAN / KELULUSAN -->
+      <div class="mb-6 flex justify-between items-start gap-4 blok-anti-pisah">
+        
+        <div class="w-[260px]">
+          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">KETIDAKHADIRAN</h3>
+          <table class="w-full tabel-border-tegas text-xs text-left">
+            <tbody>
+              <tr>
+                <td class="p-2 w-32 font-medium">Sakit</td>
+                <td id="lblSakit" class="p-2 text-center font-bold w-14 bg-slate-50">-</td>
+                <td class="p-2 text-left">hari</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-medium">Izin</td>
+                <td id="lblIzin" class="p-2 text-center font-bold bg-slate-50">-</td>
+                <td class="p-2 text-left">hari</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-medium">Tanpa Keterangan</td>
+                <td id="lblAlfa" class="p-2 text-center font-bold bg-slate-50">-</td>
+                <td class="p-2 text-left">hari</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex-1 max-w-[420px]">
+          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide text-sky-800">Keterangan Kelulusan / Kenaikan</h3>
+          <table class="w-full text-xs text-left tabel-kenaikan rounded-lg">
+            <tbody>
+              <tr>
+                <td id="lblKeputusanKenaikan" class="p-4 text-justify leading-relaxed text-slate-900 text-[12px] font-medium">
+                  Menghitung parameter nilai...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BLOK TANDA TANGAN DINAMIS -->
+      <div class="blok-anti-pisah text-xs mt-10 leading-relaxed">
+        
+        <div class="flex justify-between items-stretch text-center mb-10 px-4">
+          
+          <div class="w-64 flex flex-col justify-between">
+            <div>
+              <p class="text-sm text-transparent select-none mb-0.5">Spacer</p>
+              <p class="font-medium text-sm">Orang Tua,</p>
+            </div>
+            <div class="mt-20">
+              <div class="border-b border-black w-48 mx-auto"></div>
+              <p class="text-xs text-transparent select-none mt-0.5">NIP. -</p> 
+            </div>
+          </div>
+          
+          <div class="w-64 flex flex-col justify-between text-center">
+            <div>
+              <p id="lblTempatTanggal" class="font-medium text-sm text-black mb-0.5">-</p>
+              <p id="lblJabatanWali" class="font-medium text-sm">Wali Kelas</p>
+            </div>
+            <div class="mt-20">
+              <p id="lblNamaGuru" class="font-bold text-sm capitalize">-</p>
+              <div class="border-b border-black w-48 mx-auto my-0.5"></div>
+              <p id="lblNipGuru" class="text-xs text-slate-700">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center w-full mt-2">
+          <p class="mb-14 font-medium text-sm">Mengetahui,<br>Kepala Sekolah</p>
+          <p id="lblNamaKepsek" class="font-bold text-sm capitalize">-</p>
+          <div class="border-b border-black w-56 mx-auto my-0.5"></div>
+          <p id="lblNipKepsek" class="text-xs text-slate-700">-</p>
+        </div>
+
+      </div>
+      
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RAPOR_API = "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentNoAbsen = urlParams.get('no_absen');
+    const dynamicAppsScriptUrl = urlParams.get('api_url') || sessionStorage.getItem("SIRANUK_ACTIVE_RAPOR_SISWA_API") || DEFAULT_RAPOR_API;
+
+    const INFO_KELAS_MAP = {
+      "1": { romawi: "I", teks: "I (Satu)", fase: "A", naikRomawi: "II", naikTeks: "dua" },
+      "2": { romawi: "II", teks: "II (Dua)", fase: "A", naikRomawi: "III", naikTeks: "tiga" },
+      "3": { romawi: "III", teks: "III (Tiga)", fase: "B", naikRomawi: "IV", naikTeks: "empat" },
+      "4": { romawi: "IV", teks: "IV (Empat)", fase: "B", naikRomawi: "V", naikTeks: "lima" },
+      "5": { romawi: "V", teks: "V (Lima)", fase: "C", naikRomawi: "VI", naikTeks: "enam" },
+      "6": { romawi: "VI", teks: "VI (Enam)", fase: "C", naikRomawi: "LULUS", naikTeks: "lulus" }
+    };
+
+    function deteksiAngkaKelas(teksKelas) {
+      const s = String(teksKelas || "").toUpperCase();
+      if (/\bVI\b|\b6\b|ENAM/.test(s)) return "6";
+      if (/\bV\b|\b5\b|LIMA/.test(s)) return "5";
+      if (/\bIV\b|\b4\b|EMPAT/.test(s)) return "4";
+      if (/\bIII\b|\b3\b|TIGA/.test(s)) return "3";
+      if (/\bII\b|\b2\b|DUA/.test(s)) return "2";
+      if (/\bI\b|\b1\b|SATU/.test(s)) return "1";
+      return sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!currentNoAbsen) {
+        document.getElementById('loader').className = "text-center p-10 text-sm font-sans text-amber-700 font-bold bg-amber-50 rounded-xl border border-amber-200 m-5";
+        document.getElementById('loader').innerHTML = "⚠️ PARAMETER NOMOR ABSEN BELUM DIPILIH.<br><span class='text-xs font-normal text-slate-600 mt-1 block'>Silakan buka halaman ini melalui tombol 'Cetak Rapor' pada modul Pemroses Rapor Siswa.</span>";
+        return;
+      }
+      
+      const targetApiUrl = `${dynamicAppsScriptUrl}?action=cetak_github&no_absen=${encodeURIComponent(currentNoAbsen)}`;
+      
+      fetch(targetApiUrl)
+        .then(response => {
+          if (!response.ok) throw new Error("Terjadi gangguan transmisi data API.");
+          return response.json();
+        })
+        .then(responseObj => {
+          if (responseObj.status === "SUCCESS" && responseObj.data) {
+            renderBundleKeRapor(responseObj.data);
+          } else {
+            throw new Error(responseObj.message || "Gagal menarik data rapor siswa.");
+          }
+        })
+        .catch(err => {
+          tampilkanPesanGagal(err.toString());
+        });
+    });
+
+    function renderBundleKeRapor(bundle) {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('coreRapor').classList.remove('hidden');
+      
+      let totalNilai = 0;
+      let jumlahMapel = 0;
+      
+      const namaSiswa = bundle.profil.nama || "-";
+      const angkaKelas = deteksiAngkaKelas(bundle.profil.kelas);
+      const metaKelas = INFO_KELAS_MAP[angkaKelas] || INFO_KELAS_MAP["3"];
+
+      document.getElementById('navInfoSiswa').innerText = `No. Absen ${currentNoAbsen} • ${namaSiswa.toUpperCase()} (Kelas ${metaKelas.romawi})`;
+      document.title = `Rapor_${namaSiswa.replace(/\s+/g, '_')}_Kelas_${metaKelas.romawi}`;
+
+      document.getElementById('lblNama').innerText = namaSiswa;
+      document.getElementById('lblMurniNis').innerText = bundle.profil.nis || "-";
+      document.getElementById('lblMurniNisn').innerText = bundle.profil.nisn || "-";
+      document.getElementById('lblKelas').innerText = bundle.profil.kelas || metaKelas.teks;
+      document.getElementById('lblFase').innerText = bundle.profil.fase || metaKelas.fase;
+      document.getElementById('lblSemester').innerText = bundle.profil.semester || "I (Satu)";
+      document.getElementById('lblDplMurid').innerText = bundle.profil.dpl_murid || "-";
+      document.getElementById('lblAlamat').innerText = bundle.profil.alamat || "-";
+      document.getElementById('lblJabatanWali').innerText = `Wali Kelas ${metaKelas.romawi}`;
+      
+      const tbodyUtama = document.getElementById('bodyTabelRapor');
+      tbodyUtama.innerHTML = "";
+      if (bundle.payloadNilai && bundle.payloadNilai.length > 0) {
+        bundle.payloadNilai.forEach(item => {
+          const nilaiAngka = parseFloat(item.nilai) || 0;
+          totalNilai += nilaiAngka;
+          jumlahMapel++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
+            <td class="p-2 font-semibold align-top">${item.mapel}</td>
+            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.nilai}</td>
+            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.deskripsi}</td>
+          `;
+          tbodyUtama.appendChild(tr);
+        });
+      }
+
+      const tbodyMulok = document.getElementById('bodyTabelMulok');
+      tbodyMulok.innerHTML = "";
+      if (bundle.payloadMulok && bundle.payloadMulok.length > 0) {
+        bundle.payloadMulok.forEach(item => {
+          const nilaiAngka = parseFloat(item.nilai) || 0;
+          totalNilai += nilaiAngka;
+          jumlahMapel++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
+            <td class="p-2 font-semibold align-top">${item.mapel}</td>
+            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.nilai}</td>
+            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.deskripsi}</td>
+          `;
+          tbodyMulok.appendChild(tr);
+        });
+      }
+
+      const rataRapor = jumlahMapel > 0 ? (totalNilai / jumlahMapel) : 0;
+      const kriteriaKenaikan = 65; 
+      const containerKenaikan = document.getElementById('lblKeputusanKenaikan');
+
+      if (angkaKelas === "6") {
+        if (rataRapor >= kriteriaKenaikan) {
+          containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi pada jenjang Sekolah Dasar, Selamat! Ananda <strong>${namaSiswa}</strong> dinyatakan <span class="font-bold text-emerald-700">LULUS</span> / <span class="line-through text-red-500">TIDAK LULUS</span> dari satuan pendidikan UPT SDN Ranuklindungan I.`;
+        } else {
+          containerKenaikan.innerHTML = `Berdasarkan hasil evaluasi belajar akhir jenjang Sekolah Dasar, Mohon maaf Ananda <strong>${namaSiswa}</strong> <strong>belum memenuhi kriteria kelulusan</strong> pada Kelas VI (enam).`;
+        }
+      } else {
+        if (rataRapor >= kriteriaKenaikan) {
+          containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil <span class="font-bold text-emerald-700">NAIK</span> / <span class="line-through text-red-500">TIDAK NAIK</span> ke Kelas ${metaKelas.naikRomawi} (${metaKelas.naikTeks}).`;
+        } else {
+          containerKenaikan.innerHTML = `Berdasarkan hasil evaluasi belajar akhir tahun, Mohon maaf Ananda <strong>${namaSiswa}</strong> <strong>masih tinggal</strong> di Kelas ${metaKelas.romawi} (${metaKelas.teks.split(' ')[1].replace(/[()]/g, '').toLowerCase()}) untuk memaksimalkan kompetensi dasar.`;
+        }
+      }
+
+      const tbodyEkstra = document.getElementById('bodyTabelEkstra');
+      tbodyEkstra.innerHTML = "";
+      if (bundle.ekstrakurikuler && bundle.ekstrakurikuler.length > 0) {
+        bundle.ekstrakurikuler.forEach(item => {
+          const trEx = document.createElement('tr');
+          trEx.innerHTML = `
+            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
+            <td class="p-2 font-semibold align-top">${item.kegiatan}</td>
+            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.predikat}</td>
+            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.keterangan}</td>
+          `;
+          tbodyEkstra.appendChild(trEx);
+        });
+      } else {
+        const trEx = document.createElement('tr');
+        trEx.innerHTML = `<td colspan="4" class="p-2 text-center text-slate-400">Tidak mengikuti kegiatan ekstrakurikuler</td>`;
+        tbodyEkstra.appendChild(trEx);
+      }
+
+      if (bundle.kehadiran) {
+        document.getElementById('lblSakit').innerText = bundle.kehadiran.sakit !== "" ? bundle.kehadiran.sakit : "0";
+        document.getElementById('lblIzin').innerText = bundle.kehadiran.izin !== "" ? bundle.kehadiran.izin : "0";
+        document.getElementById('lblAlfa').innerText = bundle.kehadiran.alfa !== "" ? bundle.kehadiran.alfa : "0";
+      }
+
+      // Ambil fallback nama guru dari sesi SSO jika belum terisi di sheet identitas_sekolah
+      let namaGuruFallback = "-";
+      try {
+        const ssoRaw = sessionStorage.getItem("SIRANUK_SESSION");
+        if (ssoRaw) {
+          const ssoUser = JSON.parse(ssoRaw);
+          if (ssoUser && ssoUser.nama) namaGuruFallback = ssoUser.nama;
+        }
+      } catch (e) {}
+
+      if (bundle.identitas_sekolah && Array.isArray(bundle.identitas_sekolah)) {
+        try {
+          document.getElementById('lblSekolah').innerText = bundle.identitas_sekolah[1] ? bundle.identitas_sekolah[1].isi_identitas : "UPT SDN RANUKLINDUNGAN I";
+          document.getElementById('lblTp').innerText      = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2025/2026";
+
+          document.getElementById('lblTempatTanggal').innerText = bundle.identitas_sekolah[20] ? bundle.identitas_sekolah[20].isi_identitas : "Pasuruan, .........................";
+          const namaWaliDb = bundle.identitas_sekolah[14] ? bundle.identitas_sekolah[14].isi_identitas : "";
+          document.getElementById('lblNamaGuru').innerText = (namaWaliDb && namaWaliDb !== "-") ? namaWaliDb : namaGuruFallback;
+          
+          const waliNip = bundle.identitas_sekolah[15] ? bundle.identitas_sekolah[15].isi_identitas : "";
+          document.getElementById('lblNipGuru').innerText       = waliNip ? "NIP. " + waliNip : "NIP. ...........................";
+          
+          document.getElementById('lblNamaKepsek').innerText    = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "-";
+          
+          const kepsekNip = bundle.identitas_sekolah[13] ? bundle.identitas_sekolah[13].isi_identitas : "";
+          document.getElementById('lblNipKepsek').innerText     = kepsekNip ? "NIP. " + kepsekNip : "NIP. ...........................";
+        } catch(e) {
+          console.log("Gagal memetakan penyesuaian array index identitas: ", e);
+        }
+      } else {
+        document.getElementById('lblSekolah').innerText = "UPT SDN RANUKLINDUNGAN I";
+        document.getElementById('lblNamaGuru').innerText = namaGuruFallback;
+      }
+    }
+
+    function tampilkanPesanGagal(pesanError) {
+      document.getElementById('loader').removeAttribute('class');
+      document.getElementById('loader').className = "text-center p-8 text-sm font-sans text-red-600 font-bold bg-red-50 rounded-xl border border-red-200 m-5";
+      document.getElementById('loader').innerHTML = `🛑 GAGAL MEMUAT BLOK RAPOR:<br><span class='font-normal text-xs text-slate-600 block my-2'>${pesanError}</span>`;
+    }
+  </script>
+</body>
+</html>
