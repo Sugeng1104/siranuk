@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPDB Online — SIRANUK SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- HEADER UTAMA SIRANUK -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <img src="logosd.png" alt="Logo SDN Ranuklindungan I" class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white/10 p-1 border border-white/20" onerror="this.style.display='none'">
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Modul 1 • Penerimaan Peserta Didik Baru (PPDB) Online
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="ssoStatusBadge" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="ssoUserLabel">Panitia Aktif</span>
+        </span>
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Utama</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+    <!-- BANNER INFORMASI PPDB -->
+    <section class="bg-gradient-to-r from-[#17365D] via-[#1E467A] to-[#2563EB] rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-6 relative overflow-hidden no-print">
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tahun Pelajaran 2026/2027
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+          Pendaftaran Peserta Didik Baru (PPDB)
+        </h2>
+        <p class="text-xs sm:text-sm text-blue-100 mt-2 leading-relaxed">
+          Selamat datang ayah/bunda dan calon peserta didik baru SDN Ranuklindungan I, Kec. Grati, Kab. Pasuruan. Silakan isi formulir pendaftaran secara daring atau pantau status verifikasi berkas putra-putri Anda di bawah ini.
+        </p>
+      </div>
+      <div class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 w-28 h-28 rounded-3xl bg-white/10 border border-white/20 items-center justify-center">
+        <i data-lucide="graduation-cap" class="w-14 h-14 text-amber-300"></i>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB MODUL PPDB -->
+    <div class="flex flex-wrap gap-2 mb-6 no-print">
+      <button onclick="switchTab('form')" id="tab-btn-form" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#17365D] text-white shadow transition">
+        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+        <span>1. Formulir Pendaftaran</span>
+      </button>
+      <button onclick="switchTab('status')" id="tab-btn-status" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+        <i data-lucide="search-check" class="w-4 h-4"></i>
+        <span>2. Cek Status Seleksi</span>
+      </button>
+      <button onclick="switchTab('panitia')" id="tab-btn-panitia" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+        <span>3. Panel Verifikasi Panitia</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: FORMULIR PENDAFTARAN ONLINE                                  -->
+    <!-- =================================================================== -->
+    <section id="panel-form" class="tab-panel bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <h3 class="text-lg font-extrabold text-[#17365D]">Formulir Biodata Calon Murid Baru</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Pastikan NIK dan tanggal lahir sesuai dengan Kartu Keluarga (KK) dan Akta Kelahiran.</p>
+      </div>
+
+      <form id="formPPDB" onsubmit="submitPendaftaran(event)" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- NIK Calon Siswa -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">NIK Calon Murid (16 Digit) <span class="text-red-500">*</span></label>
+            <input type="text" id="nik" required maxlength="16" pattern="\d{16}" placeholder="Contoh: 3514011004190001"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+
+          <!-- Nama Lengkap -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Calon Murid <span class="text-red-500">*</span></label>
+            <input type="text" id="nama" required placeholder="Sesuai Akta Kelahiran"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+
+          <!-- Jenis Kelamin -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-red-500">*</span></label>
+            <select id="jk" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="">-- Pilih Jenis Kelamin --</option>
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+
+          <!-- Tanggal Lahir -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-red-500">*</span></label>
+            <input type="date" id="tglLahir" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <!-- Asal TK / PAUD -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Asal TK / RA / PAUD</label>
+            <input type="text" id="asalTk" placeholder="Contoh: TK Dharma Wanita Ranuklindungan"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <!-- Nama Orang Tua / Wali -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Ayah / Ibu / Wali <span class="text-red-500">*</span></label>
+            <input type="text" id="namaWali" required placeholder="Nama Orang Tua / Wali"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <!-- Nomor WhatsApp Aktif -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor WhatsApp Wali Aktif <span class="text-red-500">*</span></label>
+            <input type="tel" id="noWa" required placeholder="Contoh: 085712345678"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <!-- Tautan Berkas Google Drive (Opsional) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tautan Scan KK / Akta (Google Drive - Opsional)</label>
+            <input type="url" id="linkKk" placeholder="https://drive.google.com/..."
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+          <p class="text-[11px] text-slate-500">
+            * Berkas fisik (Fotokopi KK, Akta Kelahiran, & Ijazah TK) dibawa saat daftar ulang ke sekolah.
+          </p>
+          <button type="submit" id="btnSubmitPPDB" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#17365D] hover:bg-blue-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Kirim Formulir Pendaftaran</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- KARTU BUKTI PENDAFTARAN (MUNCUL SETELAH BERHASIL DAFTAR) -->
+      <div id="buktiPendaftaranCard" class="hidden mt-8 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-block bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Pendaftaran Berhasil</span>
+            <h4 class="text-lg font-extrabold text-slate-800 mt-1">Kartu Bukti Pendaftaran PPDB</h4>
+            <p class="text-xs text-slate-600">Simpan atau cetak nomor registrasi di bawah ini untuk pengecekan status seleksi.</p>
+          </div>
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Cetak Bukti</span>
+          </button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-4 rounded-xl border border-emerald-200 text-xs">
+          <div>
+            <span class="text-slate-400 block">Nomor Registrasi</span>
+            <strong id="buktiNoReg" class="text-base font-extrabold text-[#17365D]">-</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Nama Calon Murid</span>
+            <strong id="buktiNama" class="text-sm font-bold text-slate-800">-</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Status Awal</span>
+            <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">MENUNGGU VERIFIKASI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: CEK STATUS SELEKSI PPDB                                      -->
+    <!-- =================================================================== -->
+    <section id="panel-status" class="tab-panel hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <h3 class="text-lg font-extrabold text-[#17365D]">Cek Status Verifikasi & Penerimaan PPDB</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Masukkan NIK Calon Murid atau Nomor Registrasi (contoh: PPDB-2026-001).</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 max-w-xl">
+        <input type="text" id="inputCariPPDB" placeholder="Ketik NIK atau No. Registrasi..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <button onclick="cariStatusPPDB()" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>Periksa Status</span>
+        </button>
+      </div>
+
+      <div id="hasilCariPPDB" class="mt-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PANEL VERIFIKASI PANITIA & MIGRASI KE MASTER SISWA           -->
+    <!-- =================================================================== -->
+    <section id="panel-panitia" class="tab-panel hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#17365D]">Panel Verifikasi Panitia PPDB</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Klik tombol <strong>Terima & Migrasi</strong> untuk otomatis memasukkan calon murid ke <code>MASTER_SISWA</code> Kelas 1 & membuat folder Google Drive.</p>
+        </div>
+        <button onclick="muatDaftarPPDB(true)" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Muat Ulang Data</span>
+        </button>
+      </div>
+
+      <!-- Peringatan Akses Non-Login -->
+      <div id="panitiaLockNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs text-amber-800 font-semibold">
+          <i data-lucide="lock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>Anda belum login sebagai Guru/Admin melalui SSO Portal Utama. Aksi penerimaan & migrasi dikunci.</span>
+        </div>
+        <a href="index.html" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Login SSO</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+              <th class="p-3 rounded-tl-xl">No. Reg</th>
+              <th class="p-3">NIK & Nama Calon</th>
+              <th class="p-3">L/P</th>
+              <th class="p-3">Asal TK</th>
+              <th class="p-3">Wali & WA</th>
+              <th class="p-3">Status</th>
+              <th class="p-3 rounded-tr-xl text-center">Aksi Panitia</th>
+            </tr>
+          </thead>
+          <tbody id="tabelPanitiaBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="p-6 text-center text-slate-400">Klik tab ini untuk memuat data pendaftar...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400 no-print">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
+  </footer>
+
+  <script>
+    // Ganti dengan URL Web App deployment Code.gs Anda
+    const GAS_API_URL = "PASTE_URL_WEB_APP_GAS_ANDA_DISINI";
+
+    let cachePendaftar = [];
+    let currentUser = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      cekSesiSSO();
+    });
+
+    function cekSesiSSO() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (raw) {
+        try {
+          currentUser = JSON.parse(raw);
+          if (currentUser.role === "GURU" || currentUser.role === "ADMIN") {
+            document.getElementById("ssoUserLabel").textContent = `${currentUser.nama} (${currentUser.role})`;
+            document.getElementById("ssoStatusBadge").classList.remove("hidden");
+          }
+        } catch (e) {}
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("bg-[#17365D]", "text-white", "shadow");
+        b.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+      });
+
+      document.getElementById("panel-" + tabName).classList.remove("hidden");
+      const activeBtn = document.getElementById("tab-btn-" + tabName);
+      activeBtn.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+      activeBtn.classList.add("bg-[#17365D]", "text-white", "shadow");
+
+      if (tabName === "status" || tabName === "panitia") {
+        muatDaftarPPDB(tabName === "panitia");
+      }
+    }
+
+    async function submitPendaftaran(e) {
+      e.preventDefault();
+      if (GAS_API_URL.includes("PASTE_URL")) {
+        alert("Harap pasang URL Web App Google Apps Script pada variabel GAS_API_URL terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitPPDB");
+      const oriHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Mengirim Data...</span>`;
+
+      const payload = {
+        action: "daftar_ppdb",
+        nik: document.getElementById("nik").value.trim(),
+        nama: document.getElementById("nama").value.trim(),
+        jk: document.getElementById("jk").value,
+        tglLahir: document.getElementById("tglLahir").value,
+        asalTk: document.getElementById("asalTk").value.trim() || "-",
+        namaWali: document.getElementById("namaWali").value.trim(),
+        noWa: document.getElementById("noWa").value.trim(),
+        linkKk: document.getElementById("linkKk").value.trim() || "-"
+      };
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          document.getElementById("buktiNoReg").textContent = json.noReg;
+          document.getElementById("buktiNama").textContent = payload.nama;
+          document.getElementById("buktiPendaftaranCard").classList.remove("hidden");
+          document.getElementById("formPPDB").reset();
+          cachePendaftar = [];
+        } else {
+          alert("Gagal mendaftar: " + json.message);
+        }
+      } catch (err) {
+        alert("Terjadi kesalahan koneksi ke server SIRANUK.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oriHtml;
+        lucide.createIcons();
+      }
+    }
+
+    async function muatDaftarPPDB(renderPanitia = false) {
+      if (GAS_API_URL.includes("PASTE_URL")) return;
+
+      if (renderPanitia) {
+        const isAuthorized = currentUser && (currentUser.role === "GURU" || currentUser.role === "ADMIN");
+        document.getElementById("panitiaLockNotice").classList.toggle("hidden", isAuthorized);
+      }
+
+      try {
+        const res = await fetch(`${GAS_API_URL}?action=get_ppdb`);
+        const json = await res.json();
+        if (json.status === "success") {
+          cachePendaftar = json.data || [];
+          if (renderPanitia) renderTabelPanitia();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function cariStatusPPDB() {
+      const keyword = document.getElementById("inputCariPPDB").value.trim().toLowerCase();
+      const container = document.getElementById("hasilCariPPDB");
+
+      if (!keyword) {
+        container.innerHTML = `<p class="text-xs text-red-500 font-semibold">Silakan masukkan NIK atau Nomor Registrasi terlebih dahulu.</p>`;
+        return;
+      }
+
+      const found = cachePendaftar.find(item =>
+        String(item.NIK_Calon).toLowerCase() === keyword ||
+        String(item.No_Reg).toLowerCase() === keyword
+      );
+
+      if (!found) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Data pendaftaran dengan kata kunci <strong>${keyword}</strong> tidak ditemukan. Pastikan NIK atau Nomor Registrasi sudah benar.
+          </div>`;
+        return;
+      }
+
+      const status = String(found.Status_Seleksi || "VERIFIKASI").toUpperCase();
+      let badgeClass = "bg-amber-100 text-amber-800";
+      if (status === "DITERIMA") badgeClass = "bg-emerald-100 text-emerald-800";
+      if (status === "DITOLAK") badgeClass = "bg-red-100 text-red-800";
+
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 max-w-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#17365D]">${found.No_Reg}</span>
+            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${badgeClass}">${status}</span>
+          </div>
+          <div>
+            <h4 class="text-base font-extrabold text-slate-800">${found.Nama_Calon}</h4>
+            <p class="text-xs text-slate-500">NIK: ${found.NIK_Calon} • Asal TK: ${found.Asal_TK}</p>
+          </div>
+          <p class="text-xs text-slate-600 pt-2 border-t border-slate-200">
+            ${status === "DITERIMA"
+              ? "Selamat! Ananda telah diterima di SDN Ranuklindungan I dan data telah masuk ke Sistem Induk Siswa."
+              : "Berkas sedang dalam proses verifikasi oleh panitia PPDB SDN Ranuklindungan I."}
+          </p>
+        </div>`;
+    }
+
+    function renderTabelPanitia() {
+      const tbody = document.getElementById("tabelPanitiaBody");
+      const isAuthorized = currentUser && (currentUser.role === "GURU" || currentUser.role === "ADMIN");
+
+      if (!cachePendaftar.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data pendaftar PPDB.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = cachePendaftar.map(row => {
+        const status = String(row.Status_Seleksi || "VERIFIKASI").toUpperCase();
+        const isDiterima = status === "DITERIMA";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-bold text-[#17365D]">${row.No_Reg}</td>
+            <td class="p-3">
+              <div class="font-bold text-slate-800">${row.Nama_Calon}</div>
+              <div class="text-[11px] text-slate-400">NIK: ${row.NIK_Calon}</div>
+            </td>
+            <td class="p-3">${row.JK}</td>
+            <td class="p-3">${row.Asal_TK}</td>
+            <td class="p-3">
+              <div>${row.Nama_Wali}</div>
+              <div class="text-[11px] text-emerald-600 font-semibold">${row.No_WA}</div>
+            </td>
+            <td class="p-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isDiterima ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">
+                ${status}
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              ${isDiterima
+                ? `<span class="text-[11px] font-bold text-emerald-600">✓ Sudah Migrasi</span>`
+                : `<button ${!isAuthorized ? "disabled" : ""} onclick="terimaDanMigrasi('${row.No_Reg}', '${row.Nama_Calon}')"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition ${isAuthorized ? "bg-emerald-600 hover:bg-emerald-700" : "bg-slate-300 cursor-not-allowed"}">
+                    Terima & Migrasi
+                  </button>`
+              }
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function terimaDanMigrasi(noReg, namaCalon) {
+      if (!confirm(`Terima "${namaCalon}" (${noReg}) dan migrasikan otomatis ke MASTER_SISWA Kelas 1?`)) return;
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "terima_ppdb", noReg: noReg })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          muatDaftarPPDB(true);
+        }
+      } catch (err) {
+        alert("Gagal melakukan migrasi data.");
+      }
+    }
+  </script>
+</body>
+</html>
