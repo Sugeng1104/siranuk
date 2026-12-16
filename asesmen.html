@@ -1,142 +1,180 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASAJ - SIRANUK SDN Ranuklindungan I</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asesmen Sumatif — SIRANUK SDN Ranuklindungan I</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
     body {
-      font-family: 'Nunito', sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
     }
-    .font-kids-title {
-      font-family: 'Fredoka One', cursive;
+
+    /* Efek Tombol Kelas 3D Timbul (Tactile 3D Button) */
+    .btn-kelas-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
     }
-    /* Efek Animasi Tombol Timbul (3D Pop-Up Effect) */
-    .btn-3d {
-      transition: all 0.1s ease;
+    .btn-kelas-3d:hover {
+      transform: translateY(-3px) scale(1.03);
     }
-    .btn-3d:active {
-      transform: translateY(6px) !important;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+    .btn-kelas-3d:active {
+      transform: translateY(5px) !important;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .hero-3d-float {
+      animation: floatHero 4s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between items-center p-6 text-slate-800 relative">
+<body class="min-h-screen flex flex-col justify-between">
 
-  <!-- BAR NAVIGASI ATAS: KEMBALI KE SIRANUK (KIRI) & ADMIN ASAJ (KANAN) -->
-  <div class="w-full max-w-4xl flex items-center justify-between z-40 mb-2">
-    <a href="index.html" class="btn-3d inline-flex items-center gap-2 bg-[#17365D] hover:bg-blue-900 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-[0_4px_0_#0f2440] transition-all">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-      </svg>
-      Portal SIRANUK
-    </a>
+  <!-- TOP HEADER BIRU TUA (SELARAS DENGAN PORTAL UTAMA SIRANUK) -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Kiri: Identitas Sekolah & Modul -->
+      <div class="flex items-center gap-3">
+        <img src="logosd.png" alt="Logo SDN Ranuklindungan I" class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white/10 p-1 border border-white/20" onerror="this.style.display='none'">
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Asesmen Sumatif Akhir Jenjang (ASAJ)
+          </p>
+        </div>
+      </div>
 
-    <div class="flex items-center gap-2">
-      <span id="ssoBadge" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-emerald-200">
-        ● Sesi Guru Aktif
-      </span>
-      <a href="admin-asaj.html" class="btn-3d inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-[0_4px_0_#1d4ed8] hover:shadow-[0_4px_0_#1e40af] active:translate-y-1 active:shadow-none transition-all">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        Admin
-      </a>
+      <!-- Kanan: Status Sesi, Admin ASAJ, dan Tombol Kembali ke Portal Utama -->
+      <div class="flex items-center gap-2">
+        <span id="ssoStatusBadge" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="ssoUserLabel">Sesi Aktif</span>
+        </span>
+
+        <a href="admin-asaj.html" title="Panel Admin ASAJ" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+          <i data-lucide="shield-user" class="w-4 h-4 text-amber-300"></i>
+          <span class="hidden sm:inline">Admin</span>
+        </a>
+
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Utama</span>
+        </a>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-8 my-auto text-center border-4 border-indigo-100 relative">
+  <!-- KONTEN UTAMA ASESMEN SUMATIF -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 flex flex-col justify-center">
     
-    <header class="flex flex-col items-center mb-6">
-      <img src="logosd.png" alt="Logo SD" class="w-24 h-24 object-contain mb-4 drop-shadow-md animate-bounce" style="animation-duration: 3s;">
-      <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500 mb-1">Modul 4 • SIRANUK Terintegrasi</span>
-      <h1 class="text-2xl md:text-4xl font-kids-title text-indigo-600 tracking-wide leading-tight">
+    <!-- KARTU HERO UTAMA PUTIH BERSIH DENGAN ILUSTRASI 3D -->
+    <section class="bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 text-center relative overflow-hidden">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#17365D] tracking-tight">
         Selamat Datang di Asesmen Sumatif
-      </h1>
-      <p class="text-lg md:text-xl font-bold text-slate-500 mt-1">
-        SDN Ranuklindungan I
+      </h2>
+      <p class="text-xs sm:text-base font-bold text-slate-500 mt-1">
+        SDN RANUKLINDUNGAN I • Jujur, Teliti, Percaya Diri!
       </p>
-    </header>
 
-    <section class="mb-8 px-5 py-4 bg-indigo-50/70 rounded-2xl border border-indigo-100">
-      <p class="text-sm md:text-base text-slate-600 leading-relaxed font-medium">
-        <strong>Asesmen Sumatif Akhir Jenjang (ASAJ)</strong> adalah ruang bagi kalian untuk menunjukkan hasil belajar, kompetensi, dan kreativitas yang telah dipelajari. Jalani dengan jujur, teliti, dan penuh percaya diri. Semangat, kalian pasti bisa memberikan yang terbaik!
-      </p>
-    </section>
-
-    <section class="mb-10">
-      <h3 class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-wider">Pilih Kelas untuk Memulai Ujian:</h3>
-      
-      <div id="loader" class="flex flex-col items-center justify-center space-y-2 py-4">
-        <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-xs font-semibold text-slate-400">Memuat data kelas dari server...</p>
-      </div>
-
-      <div id="container-tombol-kelas" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 pt-2 pb-4 hidden">
+      <!-- Ilustrasi 3D Siswa & Papan Ujian -->
+      <div class="my-4 sm:my-5 flex justify-center">
+        <img 
+          src="assets/hero-asesmen.png" 
+          alt="Ilustrasi 3D Siswa Asesmen Sumatif" 
+          class="w-full max-w-[340px] sm:max-w-[420px] h-auto object-contain hero-3d-float select-none"
+        />
       </div>
     </section>
 
-    <footer class="flex flex-col items-center justify-center">
-      <button onclick="bukaPetunjuk()" class="w-14 h-14 bg-amber-400 hover:bg-amber-500 text-white rounded-full flex items-center justify-center shadow-lg transition-transform transform hover:rotate-12 active:scale-90 border-4 border-white ring-4 ring-amber-200 text-2xl font-black">
-        ?
-      </button>
-      <span class="text-xs font-bold text-slate-500 mt-2 uppercase tracking-wide">Petunjuk Penggunaan</span>
-    </footer>
+    <!-- BAR INSTRUKSI RINGKAS -->
+    <div class="mt-5 bg-indigo-50/90 border border-indigo-200/80 rounded-2xl px-4 py-3 text-center shadow-sm">
+      <p class="text-xs sm:text-sm font-semibold text-slate-700">
+        Silakan pilih kelasmu untuk memulai ujian hari ini. Siapkan <span class="text-indigo-700 font-bold">username</span> dan <span class="text-indigo-700 font-bold">token ujianmu</span>.
+      </p>
+    </div>
+
+    <!-- DERETAN TOMBOL PILIHAN KELAS 3D WARNA-WARNI -->
+    <section class="mt-6">
+      <div id="loader" class="flex flex-col items-center justify-center space-y-2 py-6">
+        <div class="w-9 h-9 border-4 border-[#17365D] border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-semibold text-slate-500">Memuat daftar kelas dari server ASAJ...</p>
+      </div>
+
+      <div id="container-tombol-kelas" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3.5 sm:gap-4 hidden">
+        <!-- Tombol kelas dirender dinamis dari Google Sheets ASAJ -->
+      </div>
+    </section>
 
   </main>
 
+  <!-- TOMBOL PETUNJUK PENGGUNAAN DI POJOK KANAN BAWAH -->
+  <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-6 flex justify-end">
+    <button onclick="bukaPetunjuk()" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg border-2 border-white transition transform hover:scale-105 active:scale-95">
+      <i data-lucide="help-circle" class="w-4 h-4"></i>
+      <span>Petunjuk Penggunaan</span>
+    </button>
+  </div>
+
+  <!-- MODAL PETUNJUK PENGGUNAAN -->
   <div id="modalPetunjuk" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-300 text-left transform scale-95 transition-all">
-      <h3 class="text-xl font-kids-title text-amber-500 mb-4 flex items-center gap-2">
-        💡 Panduan Ujian ASAJ
-      </h3>
-      <ol class="list-decimal list-inside space-y-3 text-slate-600 font-semibold text-sm leading-relaxed">
-        <li>Klik tombol warna-warni sesuai dengan <span class="text-indigo-600">Kelasmu</span>.</li>
-        <li>Masukkan <span class="text-indigo-600">Username</span> dan <span class="text-indigo-600">Token</span> yang telah dibagikan oleh guru kelas.</li>
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+          <i data-lucide="lightbulb" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-800">Panduan Ujian ASAJ</h3>
+      </div>
+      <ol class="list-decimal list-inside space-y-2.5 text-slate-600 font-semibold text-xs sm:text-sm leading-relaxed">
+        <li>Klik tombol warna-warni sesuai dengan <span class="text-indigo-700 font-bold">Kelasmu</span>.</li>
+        <li>Masukkan <span class="text-indigo-700 font-bold">Username</span> dan <span class="text-indigo-700 font-bold">Token</span> yang dibagikan oleh guru kelas.</li>
         <li>Pilih paket ujian mata pelajaran yang aktif hari ini.</li>
         <li>Kerjakan soal dengan tenang, teliti, dan mandiri.</li>
-        <li>Periksa kembali sebelum menekan tombol <span class="text-emerald-500">Kirim Jawaban</span>.</li>
+        <li>Periksa kembali jawaban sebelum menekan tombol <span class="text-emerald-600 font-bold">Kirim Jawaban</span>.</li>
       </ol>
-      <button onclick="tutupPetunjuk()" class="mt-6 w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md">
+      <button onclick="tutupPetunjuk()" class="mt-6 w-full bg-[#17365D] hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-xl transition shadow-md text-sm">
         Mengerti, Terima Kasih!
       </button>
     </div>
   </div>
 
   <script>
-    // URL API yang mengarah langsung ke Web App Google Apps Script ASAJ Anda
+    // URL API Google Apps Script ASAJ Anda
     const API_URL = 'https://script.google.com/macros/s/AKfycbx9wxwe9cgCNS_sG_bBOB3nYAnZEtmgdMIBS2qR4aT72zUWYDH-HqXFWuLRD5ZHWwY8/exec';
 
+    // Palet warna 3D timbul sesuai visual (Merah, Biru, Hijau, Kuning, Ungu, Pink)
     const paletWarna = [
-      { bg: '#FF5964', shadow: '#CC4750', text: '#FFFFFF' }, // Merah
-      { bg: '#35A7FF', shadow: '#2A86CC', text: '#FFFFFF' }, // Biru
-      { bg: '#38B000', shadow: '#2D8C00', text: '#FFFFFF' }, // Hijau
-      { bg: '#FFB703', shadow: '#CC9202', text: '#000000' }, // Kuning
-      { bg: '#9B5DE5', shadow: '#7C4AB7', text: '#FFFFFF' }, // Ungu
-      { bg: '#00F5D4', shadow: '#00C4AA', text: '#1E293B' }, // Tosca
-      { bg: '#F15BB5', shadow: '#C14991', text: '#FFFFFF' }  // Pink
+      { bg: '#EF4444', shadow: '#B91C1C', text: '#FFFFFF' }, // Kelas 1: Merah
+      { bg: '#3B82F6', shadow: '#1D4ED8', text: '#FFFFFF' }, // Kelas 2: Biru
+      { bg: '#4ADE80', shadow: '#16A34A', text: '#FFFFFF' }, // Kelas 3: Hijau
+      { bg: '#FACC15', shadow: '#CA8A04', text: '#1E293B' }, // Kelas 4: Kuning
+      { bg: '#A855F7', shadow: '#7E22CE', text: '#FFFFFF' }, // Kelas 5: Ungu
+      { bg: '#EC4899', shadow: '#BE185D', text: '#FFFFFF' }  // Kelas 6: Pink
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
-      cekSesiSIRANUK();
+      lucide.createIcons();
+      cekSesiSSO();
       muatTombolKelas();
     });
 
-    // Cek apakah pengguna masuk membawa sesi SSO dari Portal Utama SIRANUK
-    function cekSesiSIRANUK() {
-      const rawSession = sessionStorage.getItem('SIRANUK_SESSION');
-      if (rawSession) {
+    function cekSesiSSO() {
+      const raw = sessionStorage.getItem('SIRANUK_SESSION');
+      if (raw) {
         try {
-          const user = JSON.parse(rawSession);
-          if (user.role === 'GURU' || user.role === 'ADMIN') {
-            const badge = document.getElementById('ssoBadge');
-            badge.textContent = `● ${user.nama}`;
-            badge.classList.remove('hidden');
-          }
+          const user = JSON.parse(raw);
+          const badge = document.getElementById('ssoStatusBadge');
+          document.getElementById('ssoUserLabel').textContent = `${user.nama} (${user.role})`;
+          badge.classList.remove('hidden');
         } catch (e) {}
       }
     }
@@ -147,32 +185,31 @@
         .then(response => {
           const loader = document.getElementById('loader');
           const container = document.getElementById('container-tombol-kelas');
-          
+
           if (response.status === 'success' && response.data.length > 0) {
             loader.classList.add('hidden');
             container.classList.remove('hidden');
-            
+
             response.data.forEach((kelas, index) => {
               const warna = paletWarna[index % paletWarna.length];
-              
+
               const tombol = document.createElement('button');
               tombol.innerText = kelas.nama;
-              tombol.className = "btn-3d font-bold py-4 px-2 rounded-2xl text-lg md:text-xl transition-all transform hover:scale-105";
-              
+              tombol.className = "btn-kelas-3d font-extrabold py-3.5 px-3 rounded-2xl text-base sm:text-lg tracking-wide cursor-pointer";
               tombol.style.backgroundColor = warna.bg;
               tombol.style.color = warna.text;
-              tombol.style.boxShadow = `0 8px 0 ${warna.shadow}`;
-              
+              tombol.style.boxShadow = `0 6px 0 ${warna.shadow}`;
+
               tombol.onclick = () => prosesNavigasi(kelas.id, kelas.nama);
               container.appendChild(tombol);
             });
           } else {
-            loader.innerHTML = `<p class="text-sm font-bold text-red-500">Gagal memuat kelas: ${response.message || 'Data Kosong'}</p>`;
+            loader.innerHTML = `<p class="text-xs font-bold text-red-500">Gagal memuat kelas: ${response.message || 'Data Kosong'}</p>`;
           }
         })
         .catch(err => {
           console.error("Error Fetch:", err);
-          document.getElementById('loader').innerHTML = `<p class="text-sm font-bold text-red-500">Terjadi kesalahan koneksi ke server API.</p>`;
+          document.getElementById('loader').innerHTML = `<p class="text-xs font-bold text-red-500">Terjadi kesalahan koneksi ke server API.</p>`;
         });
     }
 
