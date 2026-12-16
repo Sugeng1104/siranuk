@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Orang Tua Murid — SIRANUK SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- HEADER UTAMA SIRANUK -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <img src="logosd.png" alt="Logo SDN Ranuklindungan I" class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white/10 p-1 border border-white/20" onerror="this.style.display='none'">
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Modul 7 • Portal Informasi Orang Tua / Wali Murid
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnGantiAnak" onclick="keluarSesiWali()" class="hidden inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>Ganti Akun</span>
+        </button>
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Utama</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+    <!-- FORM MASUK WALI MURID (MUNCUL JIKA BELUM LOGIN SSO) -->
+    <section id="loginWaliSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 my-6">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#17365D] flex items-center justify-center mx-auto mb-3 border border-blue-100">
+          <i data-lucide="users" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-[#17365D]">Akses Portal Wali Murid</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Pantau kehadiran harian, nilai E-Raport, dan aktivitas literasi putra-putri Anda di SDN Ranuklindungan I.
+        </p>
+      </div>
+
+      <form onsubmit="loginWaliMandiri(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">NISN Murid <span class="text-red-500">*</span></label>
+          <input type="text" id="inputNisnWali" required placeholder="Contoh: 0151234567"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">PIN Akses Wali <span class="text-red-500">*</span></label>
+          <input type="password" id="inputPinWali" required placeholder="Masukkan 6 digit PIN dari sekolah"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+
+        <button type="submit" id="btnLoginWali" class="w-full bg-[#17365D] hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Buka Data Perkembangan Anak</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- LOADER -->
+    <div id="loaderWali" class="hidden flex flex-col items-center justify-center py-16 space-y-3">
+      <div class="w-10 h-10 border-4 border-[#17365D] border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-xs font-semibold text-slate-500">Menarik data terpadu dari server SIRANUK...</p>
+    </div>
+
+    <!-- DASBOR DATA ANAK (MUNCUL SETELAH BERHASIL TERHUBUNG) -->
+    <div id="dashboardWaliSection" class="hidden space-y-6">
+
+      <!-- KARTU IDENTITAS MURID -->
+      <section class="bg-gradient-to-r from-[#17365D] via-[#1E467A] to-[#2563EB] rounded-3xl p-6 sm:p-7 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-8 h-8 text-amber-300"></i>
+          </div>
+          <div>
+            <span class="inline-block bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+              Murid Aktif • <span id="waliKelasSiswa">-</span>
+            </span>
+            <h2 id="waliNamaSiswa" class="text-xl sm:text-2xl font-extrabold mt-1">-</h2>
+            <p class="text-xs text-blue-100 mt-0.5">
+              NISN: <strong id="waliNisnSiswa">-</strong> • Wali: <span id="waliNamaOrtu">-</span>
+            </p>
+          </div>
+        </div>
+
+        <button onclick="window.print()" class="no-print self-start sm:self-center inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak Laporan</span>
+        </button>
+      </section>
+
+      <!-- 4 KARTU STATISTIK RINGKAS -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-emerald-600 mb-1">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Kehadiran (Hadir)</span>
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          </div>
+          <div id="statHadir" class="text-2xl font-extrabold text-slate-800">0 Hari</div>
+          <p id="statTidakHadir" class="text-[11px] text-slate-500 mt-0.5">Sakit: 0 • Izin: 0 • Alpa: 0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-blue-600 mb-1">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Rata-rata Nilai</span>
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </div>
+          <div id="statRataNilai" class="text-2xl font-extrabold text-slate-800">-</div>
+          <p id="statJumlahMapel" class="text-[11px] text-slate-500 mt-0.5">0 Mata Pelajaran dinilai</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-amber-600 mb-1">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Pinjaman Perpus</span>
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+          </div>
+          <div id="statBukuAktif" class="text-2xl font-extrabold text-slate-800">0 Buku</div>
+          <p id="statTotalBaca" class="text-[11px] text-slate-500 mt-0.5">Total riwayat: 0 buku</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between text-purple-600 mb-1">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Tahun Pelajaran</span>
+            <i data-lucide="school" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xl font-extrabold text-slate-800">2026/2027</div>
+          <p class="text-[11px] text-slate-500 mt-0.5">Semester 1 (Ganjil)</p>
+        </div>
+      </section>
+
+      <!-- TAB NAVIGASI RINCIAN -->
+      <div class="flex flex-wrap gap-2 no-print">
+        <button onclick="switchWaliTab('nilai')" id="wtab-btn-nilai" class="wtab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#17365D] text-white shadow transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>Nilai Akademik & E-Raport</span>
+        </button>
+        <button onclick="switchWaliTab('absensi')" id="wtab-btn-absensi" class="wtab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>Riwayat Kehadiran Harian</span>
+        </button>
+        <button onclick="switchWaliTab('perpus')" id="wtab-btn-perpus" class="wtab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+          <i data-lucide="library" class="w-4 h-4"></i>
+          <span>Sirkulasi Perpustakaan</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: NILAI AKADEMIK & E-RAPORT -->
+      <section id="wpanel-nilai" class="wtab-panel bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-[#17365D] mb-4">Capaian Nilai Mata Pelajaran & Asesmen</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <th class="p-3 rounded-tl-xl">Mata Pelajaran</th>
+                <th class="p-3 text-center">Formatif</th>
+                <th class="p-3 text-center">Sumatif (ASAJ)</th>
+                <th class="p-3 text-center">Nilai Akhir</th>
+                <th class="p-3">Predikat</th>
+                <th class="p-3 rounded-tr-xl">Deskripsi Capaian Kompetensi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyWaliNilai" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: RIWAYAT KEHADIRAN HARIAN -->
+      <section id="wpanel-absensi" class="wtab-panel hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-[#17365D] mb-4">Catatan Presensi Harian Sekolah</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <th class="p-3 rounded-tl-xl">Tanggal</th>
+                <th class="p-3">Bulan</th>
+                <th class="p-3 text-center">Status Kehadiran</th>
+                <th class="p-3">Keterangan</th>
+                <th class="p-3 rounded-tr-xl">Dicatat Oleh</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyWaliAbsensi" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: SIRKULASI PERPUSTAKAAN -->
+      <section id="wpanel-perpus" class="wtab-panel hidden bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-[#17365D] mb-4">Riwayat Peminjaman Buku Perpustakaan</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <th class="p-3 rounded-tl-xl">ID Pinjam</th>
+                <th class="p-3">Judul Buku</th>
+                <th class="p-3">Tgl Pinjam</th>
+                <th class="p-3">Batas / Tgl Kembali</th>
+                <th class="p-3 rounded-tr-xl">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyWaliPerpus" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400 no-print">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
+  </footer>
+
+  <script>
+    // Ganti dengan URL Web App deployment Code.gs Anda
+    const GAS_API_URL = "PASTE_URL_WEB_APP_GAS_ANDA_DISINI";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      cekSesiOtomatis();
+    });
+
+    function cekSesiOtomatis() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (raw) {
+        try {
+          const user = JSON.parse(raw);
+          if (user.role === "WALI" || user.role === "MURID") {
+            muatDataPortalWali(user.id);
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function loginWaliMandiri(e) {
+      e.preventDefault();
+      const nisn = document.getElementById("inputNisnWali").value.trim();
+      const pin = document.getElementById("inputPinWali").value.trim();
+      const btn = document.getElementById("btnLoginWali");
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Memverifikasi Akun...</span>`;
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "sso_login", role: "WALI", userId: nisn, pin: pin })
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          sessionStorage.setItem("SIRANUK_SESSION", JSON.stringify(json.data));
+          muatDataPortalWali(json.data.id);
+        } else {
+          alert(json.message || "NISN atau PIN Akses Wali tidak sesuai.");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server SIRANUK.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Buka Data Perkembangan Anak</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    async function muatDataPortalWali(nisn) {
+      document.getElementById("loginWaliSection").classList.add("hidden");
+      document.getElementById("loaderWali").classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${GAS_API_URL}?action=get_portal_wali&nisn=${encodeURIComponent(nisn)}`);
+        const json = await res.json();
+
+        document.getElementById("loaderWali").classList.add("hidden");
+
+        if (json.status === "success") {
+          renderDasborWali(json.data);
+          document.getElementById("dashboardWaliSection").classList.remove("hidden");
+          document.getElementById("btnGantiAnak").classList.remove("hidden");
+        } else {
+          alert(json.message);
+          document.getElementById("loginWaliSection").classList.remove("hidden");
+        }
+      } catch (err) {
+        document.getElementById("loaderWali").classList.add("hidden");
+        document.getElementById("loginWaliSection").classList.remove("hidden");
+        alert("Terjadi kesalahan saat mengambil data murid.");
+      }
+    }
+
+    function renderDasborWali(data) {
+      const { profil, rekap_absensi, nilai_akademik, sirkulasi_perpus } = data;
+
+      // Identitas
+      document.getElementById("waliNamaSiswa").textContent = profil.Nama_Lengkap || "-";
+      document.getElementById("waliNisnSiswa").textContent = profil.NISN || "-";
+      document.getElementById("waliKelasSiswa").textContent = profil.Kelas || "-";
+      document.getElementById("waliNamaOrtu").textContent = profil.Nama_Ayah || profil.Nama_Ibu || "-";
+
+      // Hitung Statistik Absensi
+      let h = 0, s = 0, i = 0, a = 0;
+      rekap_absensi.forEach(row => {
+        const st = String(row.Status_Hadir || "").toUpperCase();
+        if (st === "H") h++;
+        else if (st === "S") s++;
+        else if (st === "I") i++;
+        else if (st === "A") a++;
+      });
+      document.getElementById("statHadir").textContent = `${h} Hari`;
+      document.getElementById("statTidakHadir").textContent = `Sakit: ${s} • Izin: ${i} • Alpa: ${a}`;
+
+      // Hitung Rata-rata Nilai
+      const validNilai = nilai_akademik.filter(n => !isNaN(Number(n.Nilai_Akhir)) && n.Nilai_Akhir !== "");
+      const avg = validNilai.length
+        ? (validNilai.reduce((acc, cur) => acc + Number(cur.Nilai_Akhir), 0) / validNilai.length).toFixed(1)
+        : "-";
+      document.getElementById("statRataNilai").textContent = avg;
+      document.getElementById("statJumlahMapel").textContent = `${nilai_akademik.length} Mata Pelajaran dinilai`;
+
+      // Hitung Perpustakaan
+      const sedangPinjam = sirkulasi_perpus.filter(p => String(p.Status_Pinjam).toUpperCase() === "DIPINJAM").length;
+      document.getElementById("statBukuAktif").textContent = `${sedangPinjam} Buku`;
+      document.getElementById("statTotalBaca").textContent = `Total riwayat: ${sirkulasi_perpus.length} buku`;
+
+      // Render Tabel Nilai
+      const tbodyNilai = document.getElementById("tbodyWaliNilai");
+      tbodyNilai.innerHTML = nilai_akademik.length
+        ? nilai_akademik.map(n => `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-slate-800">${n.Nama_Mapel || n.Kode_Mapel}</td>
+              <td class="p-3 text-center">${n.Nilai_Formatif ?? "-"}</td>
+              <td class="p-3 text-center">${n.Nilai_Sumatif ?? "-"}</td>
+              <td class="p-3 text-center font-extrabold text-[#17365D]">${n.Nilai_Akhir ?? "-"}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">${n.Predikat || "-"}</span></td>
+              <td class="p-3 text-slate-600">${n.Capaian_Kompetensi || "-"}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="6" class="p-5 text-center text-slate-400">Belum ada data nilai yang dipublikasikan.</td></tr>`;
+
+      // Render Tabel Absensi
+      const tbodyAbsen = document.getElementById("tbodyWaliAbsensi");
+      tbodyAbsen.innerHTML = rekap_absensi.length
+        ? rekap_absensi.map(ab => {
+            const st = String(ab.Status_Hadir || "").toUpperCase();
+            const mapLabel = { H: ["Hadir", "bg-emerald-100 text-emerald-700"], S: ["Sakit", "bg-amber-100 text-amber-700"], I: ["Izin", "bg-blue-100 text-blue-700"], A: ["Alpa", "bg-red-100 text-red-700"] };
+            const [lbl, cls] = mapLabel[st] || [st, "bg-slate-100 text-slate-700"];
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-semibold">${String(ab.Tanggal).slice(0, 10)}</td>
+                <td class="p-3">${ab.Bulan || "-"}</td>
+                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cls}">${lbl}</span></td>
+                <td class="p-3 text-slate-600">${ab.Keterangan || "-"}</td>
+                <td class="p-3 text-slate-500">${ab.Dicatat_Oleh || "-"}</td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" class="p-5 text-center text-slate-400">Belum ada catatan presensi harian.</td></tr>`;
+
+      // Render Tabel Perpustakaan
+      const tbodyPerpus = document.getElementById("tbodyWaliPerpus");
+      tbodyPerpus.innerHTML = sirkulasi_perpus.length
+        ? sirkulasi_perpus.map(p => `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-[#17365D]">${p.ID_Pinjam}</td>
+              <td class="p-3 font-semibold text-slate-800">${p.Judul_Buku}</td>
+              <td class="p-3">${String(p.Tanggal_Pinjam).slice(0, 10)}</td>
+              <td class="p-3">${String(p.Tgl_Kembali).slice(0, 10)}</td>
+              <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${p.Status_Pinjam === "KEMBALI" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${p.Status_Pinjam}</span></td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" class="p-5 text-center text-slate-400">Belum ada riwayat peminjaman buku perpustakaan.</td></tr>`;
+    }
+
+    function switchWaliTab(tab) {
+      document.querySelectorAll(".wtab-panel").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".wtab-btn").forEach(btn => {
+        btn.classList.remove("bg-[#17365D]", "text-white", "shadow");
+        btn.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+      });
+      document.getElementById("wpanel-" + tab).classList.remove("hidden");
+      const active = document.getElementById("wtab-btn-" + tab);
+      active.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+      active.classList.add("bg-[#17365D]", "text-white", "shadow");
+    }
+
+    function keluarSesiWali() {
+      sessionStorage.removeItem("SIRANUK_SESSION");
+      location.reload();
+    }
+  </script>
+</body>
+</html>
