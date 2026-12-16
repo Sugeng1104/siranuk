@@ -88,7 +88,7 @@
         <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/80 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 text-xs font-mono text-cyan-400">
                 <span id="dotStatusServer" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • DATABASE E-RAPOR</span>
+                <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • SHEET RAPOR_SISWA</span>
             </div>
             <a href="data-kompetensi-siswa.html" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 hover:text-cyan-400 transition">
                 <i class="fa-solid fa-bullseye text-cyan-400"></i>
@@ -225,11 +225,11 @@
     </footer>
 
     <script>
-        // URL Default Apps Script Wali Kelas 3 & Routing Dinamis dari eraport.html
-        const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec";
+        // URL Web Utama halaman rapor-siswa.html (mengambil & menulis ke sheet rapor_siswa)
+        const RAPOR_SISWA_API_URL = "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec";
 
         function getActiveApiUrl() {
-            return sessionStorage.getItem("SIRANUK_ACTIVE_ERAPORT_API") || DEFAULT_ERAPORT_API;
+            return sessionStorage.getItem("SIRANUK_ACTIVE_RAPOR_SISWA_API") || RAPOR_SISWA_API_URL;
         }
 
         function angkaKeRomawi(kelas) {
@@ -267,7 +267,7 @@
                 roleEl.innerText = `GURU KELAS ${activeKelas}`;
             }
 
-            serverLabelEl.innerText = `TERKONEKSI CLOUD PUSAT • E-RAPOR KELAS ${activeKelas} (${activeKelasRomawi})`;
+            serverLabelEl.innerText = `TERKONEKSI CLOUD PUSAT • SHEET RAPOR_SISWA KELAS ${activeKelas} (${activeKelasRomawi})`;
         }
 
         window.addEventListener('DOMContentLoaded', function() {
