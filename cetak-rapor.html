@@ -147,7 +147,7 @@
           <tr>
             <td class="py-0.5 font-medium">Semester</td>
             <td>:</td>
-            <td id="lblSemester">-</td>
+            <td id="lblSemester">I (Satu)</td>
           </tr>
           <tr>
             <td class="py-0.5 font-medium">Tahun Pelajaran</td>
@@ -372,7 +372,7 @@
       document.getElementById('lblMurniNisn').innerText = bundle.profil.nisn || "-";
       document.getElementById('lblKelas').innerText = bundle.profil.kelas || metaKelas.teks;
       document.getElementById('lblFase').innerText = bundle.profil.fase || metaKelas.fase;
-      document.getElementById('lblSemester').innerText = bundle.profil.semester || "I (Satu)";
+      document.getElementById('lblSemester').innerText = "I (Satu)";
       document.getElementById('lblDplMurid').innerText = bundle.profil.dpl_murid || "-";
       document.getElementById('lblAlamat').innerText = bundle.profil.alamat || "-";
       document.getElementById('lblJabatanWali').innerText = `Wali Kelas ${metaKelas.romawi}`;
@@ -464,7 +464,7 @@
       if (bundle.identitas_sekolah && Array.isArray(bundle.identitas_sekolah)) {
         try {
           document.getElementById('lblSekolah').innerText = bundle.identitas_sekolah[1] ? bundle.identitas_sekolah[1].isi_identitas : "UPT SDN RANUKLINDUNGAN I";
-          document.getElementById('lblTp').innerText      = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2025/2026";
+          document.getElementById('lblTp').innerText      = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2026/2027";
 
           document.getElementById('lblTempatTanggal').innerText = bundle.identitas_sekolah[20] ? bundle.identitas_sekolah[20].isi_identitas : "Pasuruan, .........................";
           const namaWaliDb = bundle.identitas_sekolah[14] ? bundle.identitas_sekolah[14].isi_identitas : "";
