@@ -35,7 +35,7 @@
             </div>
             
             <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-center">
-                <!-- Identitas Pengguna Login SSO (Tunggal & Bersih Tanpa Duplikasi Kelas) -->
+                <!-- Identitas Pengguna Login SSO -->
                 <div class="flex items-center space-x-3 bg-slate-900/75 px-4 py-3 rounded-2xl border border-emerald-500/30 backdrop-blur-md shadow-xl w-full sm:w-auto">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                         <i class="fa-solid fa-user-tie text-base"></i>
@@ -184,13 +184,13 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto flex-1">
+                <div class="overflow-x-auto flex-1 max-h-[680px]">
                     <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-950/70 border-b border-slate-800 text-slate-300 font-extrabold text-[11px] tracking-wider uppercase">
+                        <thead class="sticky top-0 z-10">
+                            <tr class="bg-slate-950 border-b border-slate-800 text-slate-300 font-extrabold text-[11px] tracking-wider uppercase">
                                 <th class="p-3.5 text-center w-14">No</th>
-                                <th class="p-3.5 w-32">Kode TP</th>
-                                <th class="p-3.5 w-40">Mata Pelajaran</th>
+                                <th class="p-3.5 w-24">Kode TP</th>
+                                <th class="p-3.5 w-44">Mata Pelajaran</th>
                                 <th class="p-3.5">Indikator Capaian Tujuan Pembelajaran</th>
                             </tr>
                         </thead>
@@ -245,6 +245,20 @@
         const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbxhuSt-tHv9GH1PqWURcQLAxwcwgbjjrwD2XenbVkPGcLgGfwN4Hmh4MjxzzMQ3CPeh/exec";
         let databaseLokalTp = [];
         let activeKelasRomawi = "III";
+
+        // Urutan standar header kolom pada sheet 'tp' (Kolom B s.d. K setelah 'kode_tp')
+        const HEADER_MAPEL_SHEET_TP = [
+            { key: "n_agama", header: "Agama", label: "🕌 Agama & BP" },
+            { key: "n_pancasila", header: "Pancasila", label: "🦅 Pancasila" },
+            { key: "n_BIndonesia", header: "Bahasa Indonesia", label: "🇮🇩 B. Indonesia" },
+            { key: "n_matematika", header: "Matematika", label: "📐 Matematika" },
+            { key: "n_IPAS", header: "IPAS", label: "🔬 IPAS" },
+            { key: "n_kesenian", header: "Kesenian", label: "🎨 Seni & Budaya" },
+            { key: "n_pjok", header: "PJOK", label: "🏃 PJOK" },
+            { key: "n_bIng", header: "Bahasa Inggris", label: "🇬🇧 B. Inggris" },
+            { key: "n_bJawa", header: "Bahasa Jawa", label: "🛡️ B. Jawa" },
+            { key: "n_BTQ", header: "BTQ", label: "📖 BTQ" }
+        ];
 
         function getActiveApiUrl() {
             return sessionStorage.getItem("SIRANUK_ACTIVE_ERAPORT_API") || DEFAULT_ERAPORT_API;
@@ -577,63 +591,92 @@
             reader.readAsArrayBuffer(file);
         }
 
+        // Petakan nama header sheet 'tp' (misal "Bahasa Indonesia") ke kunci filter dropdown ("n_BIndonesia")
+        function cocokkanMapelDariHeader(namaHeader) {
+            const bersih = String(namaHeader || "").trim().toLowerCase();
+            const ditemukan = HEADER_MAPEL_SHEET_TP.find(
+                m => m.header.toLowerCase() === bersih || m.key.toLowerCase() === bersih
+            );
+            if (ditemukan) return ditemukan;
+            return {
+                key: bersih.replace(/\s+/g, "_"),
+                header: String(namaHeader || "").trim(),
+                label: `📘 ${String(namaHeader || "").trim()}`
+            };
+        }
+
         // 6. Mengambil Entri Baris Preview Capaian TP dari Database Cloud Pusat
+        // Struktur sheet 'tp': Kolom A = kode_tp (TP1, TP2...), Kolom B..K = Header Nama Mapel, Isi Sel = Indikator Capaian TP
         async function muatDataTpDariCloud() {
             try {
                 const responServer = await fetch(`${getActiveApiUrl()}?action=getPreviewTab&tabName=tp`);
                 const dataJson = await responServer.json();
 
-                if (dataJson.status === "SUCCESS" && dataJson.data && dataJson.data.length > 0) {
+                if (dataJson.status === "SUCCESS" && Array.isArray(dataJson.data) && dataJson.data.length > 0) {
                     databaseLokalTp = [];
-                    dataJson.data.forEach((baris, idx) => {
-                        databaseLokalTp.push({
-                            no: idx + 1,
-                            kode: baris[0] || `TP-0${idx+1}`, 
-                            mapel: baris[1] || 'all', 
-                            namaMapel: tentukanNamaAliasMapel(baris[1]),
-                            deskripsi: baris[2] || 'Deskripsi TP belum terisi.'
-                        });
+                    const rows = dataJson.data;
+
+                    // Deteksi apakah baris pertama adalah baris header ["kode_tp", "Agama", "Pancasila", ...]
+                    const firstCell = String(rows[0][0] || "").trim().toLowerCase();
+                    const hasHeaderRow = firstCell === "kode_tp" || firstCell === "kode tp" || firstCell === "kode";
+
+                    const daftarHeaderKolom = hasHeaderRow
+                        ? rows[0].slice(1).map(h => cocokkanMapelDariHeader(h))
+                        : HEADER_MAPEL_SHEET_TP;
+
+                    const dataRows = hasHeaderRow ? rows.slice(1) : rows;
+
+                    dataRows.forEach((baris, rowIdx) => {
+                        const kodeTp = String(baris[0] || `TP${rowIdx + 1}`).trim();
+                        if (!kodeTp) return;
+
+                        for (let colIdx = 1; colIdx < baris.length; colIdx++) {
+                            const isiIndikator = String(baris[colIdx] || "").trim();
+                            if (!isiIndikator || isiIndikator === "-") continue;
+
+                            const infoMapel = daftarHeaderKolom[colIdx - 1] || {
+                                key: `mapel_${colIdx}`,
+                                header: `Mapel ${colIdx}`,
+                                label: `📘 Mapel ${colIdx}`
+                            };
+
+                            databaseLokalTp.push({
+                                kode: kodeTp,
+                                mapel: infoMapel.key,
+                                namaHeaderAsli: infoMapel.header,
+                                namaMapel: infoMapel.label,
+                                deskripsi: isiIndikator
+                            });
+                        }
                     });
-                    renderDataKeTabelHtml(databaseLokalTp);
+
+                    if (databaseLokalTp.length > 0) {
+                        renderDataKeTabelHtml(databaseLokalTp);
+                    } else {
+                        tampilkanMockupJikaDataKosong();
+                    }
                 } else {
                     tampilkanMockupJikaDataKosong();
                 }
             } catch (err) {
-                console.warn("Menggunakan standard fallback rendering pratinjau lokal.");
+                console.warn("Menggunakan standard fallback rendering pratinjau lokal:", err);
                 tampilkanMockupJikaDataKosong();
             }
         }
 
-        // 7. Utilitas Penerjemah ID Kunci Mata Pelajaran Menjadi Emoji Label Cantik
-        function tentukanNamaAliasMapel(idMapel) {
-            const listMapel = {
-                'n_agama': '🕌 Agama & BP',
-                'n_pancasila': '🦅 Pancasila',
-                'n_BIndonesia': '🇮🇩 B. Indonesia',
-                'n_matematika': '📐 Matematika',
-                'n_IPAS': '🔬 IPAS',
-                'n_pjok': '🏃 PJOK',
-                'n_kesenian': '🎨 Seni & Budaya',
-                'n_bJawa': '🛡️ B. Jawa',
-                'n_bIng': '🇬🇧 B. Inggris',
-                'n_BTQ': '📖 BTQ'
-            };
-            return listMapel[idMapel] || idMapel;
-        }
-
-        // 8. Data Cadangan Lokal Jika Server Baru Dibuka / Kosong
+        // 7. Data Cadangan Lokal Jika Server Baru Dibuka / Kosong (Sesuai Struktur Sheet tp)
         function tampilkanMockupJikaDataKosong() {
             databaseLokalTp = [
-                { no: 1, kode: "TP-AGM-01", mapel: "n_agama", namaMapel: "🕌 Agama & BP", deskripsi: "Memahami rukun iman dan implementasi akhlak mulia dalam kehidupan sehari-hari." },
-                { no: 2, kode: "TP-PNC-01", mapel: "n_pancasila", namaMapel: "🦅 Pancasila", deskripsi: "Mengidentifikasi simbol sila Pancasila di lingkungan sekolah dan keluarga." },
-                { no: 3, kode: "TP-IND-01", mapel: "n_BIndonesia", namaMapel: "🇮🇩 B. Indonesia", deskripsi: "Memahami gagasan pokok teks informatif serta menyampaikan ide secara tertulis." },
-                { no: 4, kode: "TP-MTK-01", mapel: "n_matematika", namaMapel: "📐 Matematika", deskripsi: "Menghitung pecahan senilai dan melakukan konversi satuan desimal." },
-                { no: 5, kode: "TP-IPAS-01", mapel: "n_IPAS", namaMapel: "🔬 IPAS", deskripsi: "Menganalisis siklus hidup makhluk hidup dan ekosistem di lingkungan sekitar." }
+                { kode: "TP1", mapel: "n_agama", namaHeaderAsli: "Agama", namaMapel: "🕌 Agama & BP", deskripsi: "Menjelaskan makna shalat sunnah rawatib" },
+                { kode: "TP1", mapel: "n_pancasila", namaHeaderAsli: "Pancasila", namaMapel: "🦅 Pancasila", deskripsi: "Memahami urutan dan makna sila-sila Pancasila serta menerapkannya dalam kehidupan sehari-hari." },
+                { kode: "TP1", mapel: "n_BIndonesia", namaHeaderAsli: "Bahasa Indonesia", namaMapel: "🇮🇩 B. Indonesia", deskripsi: "Membuat infografis sederhana untuk menjelaskan instruksi terkait tugas di rumah." },
+                { kode: "TP1", mapel: "n_matematika", namaHeaderAsli: "Matematika", namaMapel: "📐 Matematika", deskripsi: "Melakukan penjumlahan dan pengurangan pecahan biasa serta pecahan campuran berpenyebut sama dalam kehidupan sehari-hari." },
+                { kode: "TP1", mapel: "n_IPAS", namaHeaderAsli: "IPAS", namaMapel: "🔬 IPAS", deskripsi: "Menyajikan hasil investigasi tentang ekosistem di lingkungan sekitar seperti danau, sungai, dan hutan." }
             ];
             renderDataKeTabelHtml(databaseLokalTp);
         }
 
-        // 9. Render Data Array Menjadi Baris Kode HTML Tabel Murni (4 Kolom Lengkap)
+        // 8. Render Data Array Menjadi Baris Kode HTML Tabel Murni
         function renderDataKeTabelHtml(data) {
             const tableBody = document.getElementById('tableBodyTp');
             const counterEl = document.getElementById('counterBarisTp');
@@ -641,7 +684,7 @@
             counterEl.innerText = `Total Indikator: ${data.length} TP`;
 
             if (data.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">Tidak ditemukan data kompetensi TP yang cocok.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">Tidak ditemukan data kompetensi TP untuk mata pelajaran ini.</td></tr>`;
                 return;
             }
 
@@ -650,7 +693,7 @@
                 tr.className = "hover:bg-slate-950/50 transition-colors border-b border-slate-800/60";
                 tr.innerHTML = `
                     <td class="p-3.5 text-center text-slate-400 font-bold">${index + 1}</td>
-                    <td class="p-3.5 font-mono text-cyan-400 font-bold tracking-tight">${item.kode}</td>
+                    <td class="p-3.5 font-mono text-cyan-400 font-bold tracking-tight whitespace-nowrap">${item.kode}</td>
                     <td class="p-3.5 text-slate-200 font-bold text-[11px] whitespace-nowrap">${item.namaMapel}</td>
                     <td class="p-3.5 text-slate-300 leading-relaxed">${item.deskripsi}</td>
                 `;
@@ -658,7 +701,7 @@
             });
         }
 
-        // 10. Event Handler Melakukan Penyaringan Dropdown Komponen Mapel
+        // 9. Event Handler Melakukan Penyaringan Dropdown Komponen Mapel
         function filterDataTabelTp() {
             const filterValue = document.getElementById('selectFilterMapel').value;
             if (filterValue === "all") {
