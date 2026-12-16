@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIRANUK — Sistem Informasi Ranuklindungan Satu | SDN Ranuklindungan I</title>
+  <title>SIRANUK — SDN RANUKLINDUNGAN I</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,484 +15,299 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F8F7F4; /* Putih tulang lembut & nyaman di mata */
+      background-color: #F4F6F9;
       color: #1E293B;
       overflow-x: hidden;
     }
 
-    /* Efek 3D Card Container & Tilt */
-    .perspective-container {
+    /* Perspektif 3D pada Grid Kartu */
+    .perspective-grid {
       perspective: 1200px;
     }
 
-    .card-3d {
+    /* Kartu Putih Bersih dengan Bayangan Lembut & Efek 3D */
+    .siranuk-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 
+        0 6px 18px -4px rgba(15, 23, 42, 0.06),
+        0 2px 6px -1px rgba(15, 23, 42, 0.03);
       transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease;
-      background: linear-gradient(145deg, #ffffff, #f3f4f6);
-      box-shadow: 
-        0 10px 25px -5px rgba(15, 23, 42, 0.06),
-        0 4px 10px -2px rgba(15, 23, 42, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
-    .card-3d:hover {
+    .siranuk-card:hover {
+      border-color: #93C5FD;
       box-shadow: 
-        0 24px 38px -10px rgba(30, 58, 138, 0.16),
-        0 10px 18px -6px rgba(30, 58, 138, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
+        0 20px 32px -8px rgba(23, 54, 93, 0.16),
+        0 8px 16px -4px rgba(23, 54, 93, 0.08);
     }
 
-    /* Elemen melayang di dalam kartu 3D */
-    .card-3d-float {
-      transform: translateZ(35px);
+    /* Objek 3D Melayang di Tengah Kartu */
+    .card-3d-object {
+      transform: translateZ(32px);
       transition: transform 0.3s ease;
     }
 
-    .card-3d:hover .card-3d-float {
-      transform: translateZ(50px) scale(1.06);
+    .siranuk-card:hover .card-3d-object {
+      transform: translateZ(48px) scale(1.07);
     }
 
-    .card-3d-text {
-      transform: translateZ(20px);
+    .card-3d-label {
+      transform: translateZ(18px);
     }
 
-    /* Animasi mengambang halus untuk ikon 3D */
-    @keyframes floatSlow {
+    @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
-    .animate-float {
-      animation: floatSlow 4s ease-in-out infinite;
-    }
-
-    /* Isometrik 3D Badge Styling */
-    .iso-badge {
-      box-shadow: 
-        0 12px 20px -6px rgba(0, 0, 0, 0.15),
-        inset 0 -4px 0 rgba(0, 0, 0, 0.15),
-        inset 0 2px 2px rgba(255, 255, 255, 0.6);
+    .float-anim {
+      animation: gentleFloat 3.8s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER NAVIGASI UTAMA -->
-  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-lg border-b border-blue-900/50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
-      <!-- Identitas Sekolah -->
+  <!-- TOP HEADER BIRU TUA (IDENTIK DENGAN DESAIN VISUAL) -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Kiri: Logo Tut Wuri / Sekolah & Identitas -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
-          <i data-lucide="graduation-cap" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300"></i>
+        <div class="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i data-lucide="school" class="w-5 h-5 text-amber-300"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">SIRANUK</h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 rounded-full">
-              v1.0 Terintegrasi
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">
-            SDN RANUKLINDUNGAN I • Sistem Informasi Ranuklindungan Satu
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[11px] sm:text-xs text-blue-200 leading-tight">
+            Sistem Informasi Ranuklindungan Satu • Ekosistem Pendidikan Terintegrasi
           </p>
         </div>
       </div>
 
-      <!-- Status Koneksi & Tombol SSO -->
+      <!-- Kanan: Ikon Notifikasi, Profil & Tombol SSO -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <div id="syncIndicator" class="hidden md:flex items-center gap-1.5 text-xs bg-blue-950/60 border border-blue-400/20 px-3 py-1.5 rounded-full text-blue-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>SSOT Cloud Aktif</span>
-        </div>
+        <button title="Notifikasi Sistem" class="hidden sm:flex p-2 rounded-full hover:bg-white/10 transition relative">
+          <i data-lucide="bell" class="w-4 h-4 text-blue-100"></i>
+          <span class="w-2 h-2 rounded-full bg-amber-400 absolute top-1.5 right-1.5"></span>
+        </button>
 
-        <div id="userProfileBox" class="hidden items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
-          <div class="text-right hidden sm:block">
-            <p id="userNameDisplay" class="text-xs font-bold leading-tight">Nama Pengguna</p>
-            <p id="userRoleDisplay" class="text-[10px] text-amber-300 uppercase tracking-wider">Peran</p>
+        <!-- Info User Jika Sudah Login SSO -->
+        <div id="userProfileBox" class="hidden items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
+          <div class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>
           </div>
-          <button onclick="logoutSSO()" title="Keluar" class="p-1.5 hover:bg-red-500/80 rounded-lg transition">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span id="userNameDisplay" class="text-xs font-bold hidden sm:inline">User</span>
+          <button onclick="logoutSSO()" title="Keluar" class="text-blue-200 hover:text-red-300 ml-1">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
-        <button id="btnLoginModal" onclick="openLoginModal()" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition active:scale-95">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
+        <!-- Tombol Masuk SSO -->
+        <button id="btnLoginModal" onclick="openLoginModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs px-3 py-1.5 rounded-full transition">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-300"></i>
           <span>Masuk SSO</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- HERO BANNER RINGKAS -->
-  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-4">
-    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-widest text-blue-700">Dashboard Utama Ekosistem Digital</span>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">
-          Layanan Pendidikan & Manajemen Terpadu
+  <!-- BODY UTAMA: SIDEBAR KIRI + AREA DASHBOARD -->
+  <div class="flex flex-1">
+    
+    <!-- SIDEBAR NAVIGASI KIRI (Tampil di Laptop/Tablet seperti pada desain visual) -->
+    <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-5 shrink-0 shadow-inner">
+      <a href="index.html" title="Dashboard Utama" class="p-2.5 rounded-xl bg-white/20 text-white shadow">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      </a>
+      <a href="ppdb.html" title="1. PPDB" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="landmark" class="w-5 h-5"></i>
+      </a>
+      <a href="perpustakaan.html" title="2. Perpustakaan Digital" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+      </a>
+      <a href="eraport.html" title="3. E-Raport Online" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="award" class="w-5 h-5"></i>
+      </a>
+      <a href="asesmen.html" title="4. Asesmen Sumatif" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+      </a>
+      <a href="absensi.html" title="5. Absensi Online" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="fingerprint" class="w-5 h-5"></i>
+      </a>
+      <a href="kepegawaian.html" title="6. Kepegawaian" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+      </a>
+      <a href="wali-murid.html" title="7. Orang Tua Murid" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+      </a>
+    </aside>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
+      
+      <!-- Judul Dashboard Utama (Sesuai Visual Desain) -->
+      <div class="mb-6">
+        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight uppercase">
+          DASHBOARD UTAMA - SIRANUK SDN RANUKLINDUNGAN I
         </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
-          Satu pintu akses untuk seluruh civitas akademika dan wali murid SDN Ranuklindungan I. Pilih modul di bawah ini untuk membuka layanan yang terhubung langsung dengan basis data induk sekolah.
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+          Ekosistem Pendidikan Terintegrasi • Satu Pintu Layanan Digital Sekolah
         </p>
       </div>
 
-      <!-- Filter Cepat Berdasarkan Peran -->
-      <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-xl self-start md:self-center">
-        <button onclick="filterModules('all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-800 shadow-sm transition">
-          Semua (7)
-        </button>
-        <button onclick="filterModules('guru')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-          Guru & Staf
-        </button>
-        <button onclick="filterModules('siswa')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-          Murid
-        </button>
-        <button onclick="filterModules('wali')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-          Orang Tua
-        </button>
+      <!-- GRID 7 KARTU VISUAL 3D:
+           - HP (Mobile): 2 Kolom (persis seperti tampilan HP di gambar visual)
+           - Laptop (Desktop lg): 4 Kolom di baris atas, 3 Kolom di baris bawah (persis seperti tampilan Laptop di gambar visual)
+      -->
+      <div id="siranukGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 perspective-grid">
+        <!-- Kartu akan dirender otomatis oleh JavaScript -->
       </div>
-    </div>
-  </section>
 
-  <!-- GRID 7 KARTU VISUAL 3D RESPONSIF -->
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1">
-    <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 perspective-container">
-      <!-- Kartu dirender otomatis oleh JavaScript -->
-    </div>
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="mt-10 border-t border-slate-200 bg-white py-5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>© 2026 <strong>SIRANUK — SDN Ranuklindungan I</strong>, Kec. Grati, Kab. Pasuruan.</p>
-      <p>Arsitektur Terintegrasi: GitHub • Google Apps Script • Google Sheets • Google Drive</p>
-    </div>
-  </footer>
+    </main>
+  </div>
 
   <!-- MODAL LOGIN SSO TERPADU -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-extrabold text-slate-800 text-base">Single Sign-On SIRANUK</h3>
-            <p class="text-[11px] text-slate-500">Satu akun untuk mengakses seluruh modul</p>
-          </div>
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base">Masuk ke SIRANUK</h3>
+          <p class="text-xs text-slate-500">Single Sign-On SDN Ranuklindungan I</p>
         </div>
         <button onclick="closeLoginModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="ssoForm" onsubmit="handleSSOLogin(event)" class="mt-4 space-y-4">
+      <form onsubmit="handleSSOLogin(event)" class="mt-4 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Peran Pengguna</label>
-          <select id="loginRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
-            <option value="GURU">Guru / Tenaga Kependidikan (NIP/NIK)</option>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Peran Pengguna</label>
+          <select id="loginRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 outline-none">
+            <option value="GURU">Guru / Pegawai (NIP/NIK)</option>
             <option value="MURID">Murid (NISN)</option>
-            <option value="WALI">Orang Tua / Wali Murid (NISN Anak)</option>
+            <option value="WALI">Orang Tua Murid (NISN Anak)</option>
             <option value="ADMIN">Administrator Sekolah</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ID Pengguna (NIP / NISN / Username)</label>
-          <input type="text" id="loginUserId" required placeholder="Contoh: 0123456789" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID Pengguna (NIP / NISN)</label>
+          <input type="text" id="loginUserId" required placeholder="Masukkan NIP atau NISN" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">PIN / Kata Sandi</label>
-          <input type="password" id="loginPin" required placeholder="Masukkan PIN akses" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Akses</label>
+          <input type="password" id="loginPin" required placeholder="••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
 
         <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl font-medium"></div>
 
-        <button type="submit" id="btnSubmitLogin" class="w-full bg-[#17365D] hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
-          <span>Verifikasi & Masuk</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <button type="submit" id="btnSubmitLogin" class="w-full bg-[#17365D] hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">
+          Masuk Sekarang
         </button>
       </form>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI API GOOGLE APPS SCRIPT INDUK (Ganti dengan URL Web App GAS Anda)
-    // =========================================================================
+    // URL Deployment Google Apps Script Induk SIRANUK
     const GAS_API_URL = "https://script.google.com/macros/s/PASTE_YOUR_DEPLOYMENT_ID_HERE/exec";
 
-    // =========================================================================
-    // DATA 7 MODUL TERINTEGRASI SIRANUK DENGAN DESAIN OBJEK 3D ISOMETRIK
-    // =========================================================================
+    // Daftar 7 Modul SIRANUK sesuai urutan & visual pada ilustrasi
     const MODULES = [
       {
         id: 1,
-        code: "PPDB",
-        title: "1. PPDB Online",
+        title: "1. PPDB",
         subtitle: "Penerimaan Peserta Didik Baru",
-        desc: "Pendaftaran murid baru, unggah berkas KK/Akta otomatis ke Drive, dan migrasi ke Database Induk.",
-        url: "ppdb.html",
-        roles: ["all", "guru", "wali"],
-        gradient: "from-sky-500 to-blue-700",
-        badgeBg: "bg-sky-100 text-sky-800",
-        syncTag: "Drive & Master Siswa",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gGate" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#38BDF8"/>
-                <stop offset="100%" stop-color="#1D4ED8"/>
-              </linearGradient>
-              <linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FBBF24"/>
-                <stop offset="100%" stop-color="#D97706"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="102" rx="42" ry="9" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="24" y="45" width="72" height="50" rx="8" fill="url(#gGate)"/>
-            <polygon points="18,48 60,22 102,48" fill="url(#gRoof)"/>
-            <rect x="46" y="62" width="28" height="33" rx="4" fill="#EFF6FF"/>
-            <circle cx="60" cy="38" r="6" fill="#FFFFFF"/>
-            <rect x="80" y="25" width="24" height="30" rx="4" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
-            <path d="M86 35h12M86 41h8M86 47h10" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
+        image: "assets/1-ppdb.png",
+        url: "ppdb.html"
       },
       {
         id: 2,
-        code: "PERPUS",
         title: "2. Perpustakaan Digital",
-        subtitle: "Katalog E-Book & Sirkulasi",
-        desc: "Akses buku bacaan digital PDF/Flipbook dari Drive dan pencatatan peminjaman berbasis NISN.",
-        url: "perpustakaan.html",
-        roles: ["all", "guru", "siswa", "wali"],
-        gradient: "from-amber-500 to-orange-600",
-        badgeBg: "bg-amber-100 text-amber-800",
-        syncTag: "Drive Repository",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gBook1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#F59E0B"/>
-                <stop offset="100%" stop-color="#B45309"/>
-              </linearGradient>
-              <linearGradient id="gPad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#334155"/>
-                <stop offset="100%" stop-color="#0F172A"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="42" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="22" y="34" width="44" height="58" rx="6" fill="url(#gBook1)"/>
-            <rect x="28" y="40" width="32" height="46" rx="3" fill="#FEF3C7"/>
-            <rect x="46" y="48" width="52" height="42" rx="7" fill="url(#gPad)"/>
-            <rect x="51" y="53" width="42" height="32" rx="4" fill="#38BDF8"/>
-            <path d="M58 63h28M58 70h20M58 77h24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
+        subtitle: "Katalog Buku & E-Book",
+        image: "assets/2-perpustakaan.png",
+        url: "perpustakaan.html"
       },
       {
         id: 3,
-        code: "ERAPORT",
         title: "3. E-Raport Online",
-        subtitle: "Pengolahan & Rapor Digital",
-        desc: "Rekap otomatis nilai sumatif dan absensi menjadi dokumen Rapor PDF Kurikulum Merdeka.",
-        url: "eraport.html",
-        roles: ["all", "guru", "wali"],
-        gradient: "from-indigo-500 to-blue-800",
-        badgeBg: "bg-indigo-100 text-indigo-800",
-        syncTag: "Auto-PDF Rapor",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gDoc" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="100%" stop-color="#E2E8F0"/>
-              </linearGradient>
-              <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#312E81"/>
-                <stop offset="100%" stop-color="#1E1B4B"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="40" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="30" y="34" width="60" height="64" rx="8" fill="url(#gDoc)" stroke="#CBD5E1" stroke-width="2"/>
-            <polygon points="22,36 60,18 98,36 60,52" fill="url(#gCap)"/>
-            <circle cx="76" cy="76" r="14" fill="#F59E0B"/>
-            <path d="M71 76l4 4 7-8" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M40 64h22M40 74h18M40 84h20" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
+        subtitle: "Laporan Hasil Belajar",
+        image: "assets/3-eraport.png",
+        url: "eraport.html"
       },
       {
         id: 4,
-        code: "ASESMEN",
         title: "4. Asesmen Sumatif",
-        subtitle: "Ujian Berbasis Komputer/HP",
-        desc: "Pelaksanaan ASAJ/ASAS aman anti-pindah tab dengan sinkronisasi skor instan ke Database Nilai.",
-        url: "asesmen.html",
-        roles: ["all", "guru", "siswa"],
-        gradient: "from-emerald-500 to-teal-700",
-        badgeBg: "bg-emerald-100 text-emerald-800",
-        syncTag: "Real-Time Skor",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gBoard" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#10B981"/>
-                <stop offset="100%" stop-color="#047857"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="40" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="28" y="26" width="64" height="72" rx="10" fill="url(#gBoard)"/>
-            <rect x="35" y="34" width="50" height="56" rx="5" fill="#FFFFFF"/>
-            <rect x="46" y="20" width="28" height="12" rx="4" fill="#FBBF24"/>
-            <path d="M43 49l4 4 7-7M43 64l4 4 7-7M43 79l4 4 7-7" stroke="#10B981" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M60 50h17M60 65h17M60 80h13" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
+        subtitle: "Ujian & Evaluasi Online",
+        image: "assets/4-asesmen.png",
+        url: "asesmen.html"
       },
       {
         id: 5,
-        code: "ABSENSI",
         title: "5. Absensi Online",
-        subtitle: "Presensi Harian Murid",
-        desc: "Pencatatan kehadiran harian kelas yang langsung terhubung ke rekap rapor dan notifikasi wali.",
-        url: "absensi.html",
-        roles: ["all", "guru", "wali"],
-        gradient: "from-cyan-500 to-sky-700",
-        badgeBg: "bg-cyan-100 text-cyan-800",
-        syncTag: "Live Notifikasi Wali",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#06B6D4"/>
-                <stop offset="100%" stop-color="#0369A1"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="40" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="26" y="28" width="68" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-            <path d="M26 40c0-6.6 5.4-12 12-12h44c6.6 0 12 5.4 12 12v10H26V40z" fill="url(#gCal)"/>
-            <circle cx="60" cy="72" r="16" fill="#10B981"/>
-            <path d="M53 72l5 5 10-10" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`
+        subtitle: "Presensi Kehadiran Murid",
+        image: "assets/5-absensi.png",
+        url: "absensi.html"
       },
       {
         id: 6,
-        code: "KEPEGAWAIAN",
         title: "6. Kepegawaian",
-        subtitle: "Manajemen GTK & Arsip SK",
-        desc: "Data induk Guru & Tenaga Kependidikan, pembagian tugas mengajar, dan brankas berkas SK di Drive.",
-        url: "kepegawaian.html",
-        roles: ["all", "guru"],
-        gradient: "from-slate-600 to-slate-900",
-        badgeBg: "bg-slate-200 text-slate-800",
-        syncTag: "Master GTK & Akses",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gId" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#475569"/>
-                <stop offset="100%" stop-color="#1E293B"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="42" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="24" y="32" width="72" height="60" rx="10" fill="url(#gId)"/>
-            <circle cx="46" cy="56" r="10" fill="#FBBF24"/>
-            <path d="M32 80c0-8 6-13 14-13s14 5 14 13" fill="#38BDF8"/>
-            <path d="M68 52h18M68 62h18M68 72h12" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
-          </svg>`
+        subtitle: "Data Guru & Tenaga Kependidikan",
+        image: "assets/6-kepegawaian.png",
+        url: "kepegawaian.html"
       },
       {
         id: 7,
-        code: "ORTU",
         title: "7. Orang Tua Murid",
-        subtitle: "Portal Monitoring Wali",
-        desc: "Pantau kehadiran anak hari ini, hasil asesmen sumatif, serta unduh E-Raport PDF dari rumah.",
-        url: "wali-murid.html",
-        roles: ["all", "wali"],
-        gradient: "from-rose-500 to-pink-700",
-        badgeBg: "bg-rose-100 text-rose-800",
-        syncTag: "Portal Wali Murid",
-        svg3D: `
-          <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xl">
-            <defs>
-              <linearGradient id="gFam" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#F43F5E"/>
-                <stop offset="100%" stop-color="#BE123C"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="103" rx="42" ry="8" fill="#CBD5E1" opacity="0.6"/>
-            <rect x="24" y="28" width="72" height="68" rx="14" fill="url(#gFam)"/>
-            <circle cx="45" cy="53" r="9" fill="#FDE68A"/>
-            <circle cx="75" cy="55" r="8" fill="#FDE68A"/>
-            <circle cx="60" cy="64" r="7" fill="#FFFFFF"/>
-            <path d="M33 84c0-9 5-15 12-15s12 6 12 15" fill="#38BDF8"/>
-            <path d="M63 84c0-8 5-14 12-14s12 6 12 14" fill="#FBBF24"/>
-            <path d="M49 88c0-7 5-12 11-12s11 5 11 12" fill="#34D399"/>
-          </svg>`
+        subtitle: "(Portal Wali)",
+        image: "assets/7-orangtua.png",
+        url: "wali-murid.html"
       }
     ];
 
-    // =========================================================================
-    // RENDER KARTU 3D & AKTIVASI EFEK TILT INTERAKTIF
-    // =========================================================================
-    function renderModules(filterRole = 'all') {
-      const grid = document.getElementById('modulesGrid');
+    function renderDashboardCards() {
+      const grid = document.getElementById('siranukGrid');
       grid.innerHTML = '';
 
-      const filtered = MODULES.filter(m => m.roles.includes(filterRole));
-
-      filtered.forEach((mod, index) => {
+      MODULES.forEach((mod, idx) => {
         const card = document.createElement('div');
-        card.className = `card-3d rounded-2xl p-5 border border-slate-200/90 cursor-pointer flex flex-col justify-between relative group select-none`;
-        card.style.animationDelay = `${index * 60}ms`;
-        card.onclick = () => openModule(mod);
+        card.className = "siranuk-card p-4 sm:p-5 flex flex-col items-center justify-between text-center cursor-pointer select-none group";
+        card.onclick = () => window.location.href = mod.url;
 
         card.innerHTML = `
-          <div>
-            <!-- Top Badge Integrasi -->
-            <div class="flex items-center justify-between gap-2 mb-3 card-3d-text">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${mod.badgeBg}">
-                ${mod.syncTag}
-              </span>
-              <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-500 flex items-center justify-center transition">
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </span>
-            </div>
-
-            <!-- Objek Visual 3D Mengambang -->
-            <div class="h-28 flex items-center justify-center my-2 card-3d-float">
-              <div class="animate-float" style="animation-delay: ${index * 0.35}s">
-                ${mod.svg3D}
-              </div>
-            </div>
-
-            <!-- Judul & Deskripsi Modul -->
-            <div class="mt-3 card-3d-text">
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-800 group-hover:text-blue-800 transition">
-                ${mod.title}
-              </h3>
-              <p class="text-xs font-semibold text-blue-600 mt-0.5">${mod.subtitle}</p>
-              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                ${mod.desc}
-              </p>
-            </div>
+          <!-- Wadah Gambar Ilustrasi 3D -->
+          <div class="w-full aspect-square max-w-[165px] sm:max-w-[190px] flex items-center justify-center my-1 card-3d-object">
+            <img 
+              src="${mod.image}" 
+              alt="${mod.title}" 
+              class="w-full h-full object-contain float-anim"
+              style="animation-delay: ${idx * 0.3}s;"
+              onerror="this.src='https://placehold.co/300x300/ffffff/17365D?text=${encodeURIComponent(mod.title)}'"
+            />
           </div>
 
-          <!-- Footer Kartu -->
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600 group-hover:text-blue-700 card-3d-text">
-            <span>Buka Aplikasi</span>
-            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          <!-- Judul Modul Bersih di Bagian Bawah Kartu (Persis seperti Visual Desain) -->
+          <div class="mt-2 card-3d-label">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-[#17365D] transition">
+              ${mod.title}
+            </h3>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+              ${mod.subtitle}
+            </p>
           </div>
         `;
 
-        // Efek 3D Tilt responsif pada gerakan kursor (Desktop)
+        // Efek 3D Tilt Interaktif saat kursor bergerak di atas kartu
         card.addEventListener('mousemove', (e) => {
           const rect = card.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          const rotateX = ((y - centerY) / centerY) * -8;
-          const rotateY = ((x - centerX) / centerX) * 8;
+          const rotateX = (((y - rect.height / 2) / (rect.height / 2)) * -9).toFixed(2);
+          const rotateY = (((x - rect.width / 2) / (rect.width / 2)) * 9).toFixed(2);
           card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
         });
 
@@ -506,19 +321,7 @@
       lucide.createIcons();
     }
 
-    function filterModules(role) {
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('active', 'bg-white', 'text-blue-800', 'shadow-sm');
-        btn.classList.add('text-slate-600');
-      });
-      event.target.classList.add('active', 'bg-white', 'text-blue-800', 'shadow-sm');
-      event.target.classList.remove('text-slate-600');
-      renderModules(role);
-    }
-
-    // =========================================================================
-    // MANAJEMEN SESI SSO TERPADU (SINGLE SIGN-ON LINTAS MODUL)
-    // =========================================================================
+    // Manajemen SSO Terpadu
     function openLoginModal() {
       document.getElementById('loginModal').classList.remove('hidden');
       document.getElementById('loginModal').classList.add('flex');
@@ -539,48 +342,38 @@
 
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = `<span>Memverifikasi ke Server...</span>`;
+      btn.textContent = 'Memverifikasi...';
 
       try {
-        const response = await fetch(GAS_API_URL, {
+        const res = await fetch(GAS_API_URL, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'sso_login',
-            role: role,
-            userId: userId,
-            pin: pin
-          })
+          body: JSON.stringify({ action: 'sso_login', role, userId, pin })
         });
-        const res = await response.json();
-
-        if (res.status === 'success') {
-          // Simpan token SSO di sessionStorage agar otomatis terbaca oleh ke-7 modul
-          sessionStorage.setItem('SIRANUK_SESSION', JSON.stringify(res.data));
-          updateHeaderSessionUI();
+        const json = await res.json();
+        if (json.status === 'success') {
+          sessionStorage.setItem('SIRANUK_SESSION', JSON.stringify(json.data));
+          updateSessionUI();
           closeLoginModal();
         } else {
-          errBox.textContent = res.message || 'ID Pengguna atau PIN tidak cocok.';
+          errBox.textContent = json.message || 'ID Pengguna atau PIN salah.';
           errBox.classList.remove('hidden');
         }
       } catch (err) {
-        errBox.textContent = 'Gagal terhubung ke API Google Apps Script. Pastikan URL Deployment sudah diatur.';
+        errBox.textContent = 'Belum terhubung ke server Apps Script.';
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>Verifikasi & Masuk</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
-        lucide.createIcons();
+        btn.textContent = 'Masuk Sekarang';
       }
     }
 
-    function updateHeaderSessionUI() {
+    function updateSessionUI() {
       const raw = sessionStorage.getItem('SIRANUK_SESSION');
       const btnLogin = document.getElementById('btnLoginModal');
       const profileBox = document.getElementById('userProfileBox');
-
       if (raw) {
         const user = JSON.parse(raw);
         document.getElementById('userNameDisplay').textContent = user.nama;
-        document.getElementById('userRoleDisplay').textContent = user.role;
         btnLogin.classList.add('hidden');
         profileBox.classList.remove('hidden');
         profileBox.classList.add('flex');
@@ -593,20 +386,12 @@
 
     function logoutSSO() {
       sessionStorage.removeItem('SIRANUK_SESSION');
-      updateHeaderSessionUI();
+      updateSessionUI();
     }
 
-    function openModule(mod) {
-      const session = sessionStorage.getItem('SIRANUK_SESSION');
-      // Jika modul publik (PPDB) bisa langsung dibuka; modul internal arahkan ke halaman modul
-      // Sesi SSO akan otomatis dibawa oleh sessionStorage di domain GitHub Pages yang sama
-      window.location.href = mod.url;
-    }
-
-    // Inisialisasi saat halaman dimuat
     document.addEventListener('DOMContentLoaded', () => {
-      renderModules('all');
-      updateHeaderSessionUI();
+      renderDashboardCards();
+      updateSessionUI();
     });
   </script>
 </body>
