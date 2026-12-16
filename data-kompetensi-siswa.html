@@ -35,7 +35,7 @@
             </div>
             
             <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-center">
-                <!-- Identitas Pengguna Login SSO -->
+                <!-- Identitas Pengguna Login SSO (Tunggal & Bersih Tanpa Duplikasi Kelas) -->
                 <div class="flex items-center space-x-3 bg-slate-900/75 px-4 py-3 rounded-2xl border border-emerald-500/30 backdrop-blur-md shadow-xl w-full sm:w-auto">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                         <i class="fa-solid fa-user-tie text-base"></i>
@@ -43,7 +43,7 @@
                     <div class="text-left min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">Wali Kelas Aktif</p>
+                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">GURU KELAS 3</p>
                         </div>
                         <p id="ssoUserNameDisplay" class="text-xs font-black mt-0.5 text-slate-100 truncate">Pendidik / Kepala Sekolah</p>
                     </div>
@@ -268,12 +268,21 @@
                 try {
                     const user = JSON.parse(raw);
                     nameEl.innerText = user.nama || "Pendidik UPT SDN Ranuklindungan I";
-                    const jabatan = user.jabatan || "Guru / Wali Kelas";
-                    roleEl.innerText = activeKelas ? `${jabatan} • Kelas ${activeKelas}` : jabatan;
-                } catch (e) {}
+                    const jabatanRaw = (user.jabatan || "").toUpperCase();
+
+                    if (activeKelas) {
+                        roleEl.innerText = `GURU KELAS ${activeKelas}`;
+                    } else if (jabatanRaw.includes("KEPALA")) {
+                        roleEl.innerText = "KEPALA SEKOLAH";
+                    } else {
+                        roleEl.innerText = jabatanRaw || "PENDIDIK AKTIF";
+                    }
+                } catch (e) {
+                    roleEl.innerText = `GURU KELAS ${activeKelas}`;
+                }
             } else {
                 nameEl.innerText = "Wali Kelas " + activeKelas;
-                roleEl.innerText = "Database E-Rapor Kelas " + activeKelas;
+                roleEl.innerText = `GURU KELAS ${activeKelas}`;
             }
 
             serverLabelEl.innerText = `TERKONEKSI CLOUD PUSAT • E-RAPOR KELAS ${activeKelas} (${activeKelasRomawi})`;
