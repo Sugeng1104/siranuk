@@ -220,7 +220,7 @@
         </table>
       </div>
 
-      <!-- KETIDAKHADIRAN & KETERANGAN KENAIKAN / KELULUSAN -->
+      <!-- KETIDAKHADIRAN & CATATAN PESAN -->
       <div class="mb-6 flex justify-between items-start gap-4 blok-anti-pisah">
         
         <div class="w-[260px]">
@@ -247,7 +247,7 @@
         </div>
 
         <div class="flex-1 max-w-[420px]">
-          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide text-sky-800">Keterangan Kelulusan / Kenaikan</h3>
+          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide text-sky-800">Catatan Pesan</h3>
           <table class="w-full text-xs text-left tabel-kenaikan rounded-lg">
             <tbody>
               <tr>
@@ -416,21 +416,14 @@
       }
 
       const rataRapor = jumlahMapel > 0 ? (totalNilai / jumlahMapel) : 0;
-      const kriteriaKenaikan = 65; 
       const containerKenaikan = document.getElementById('lblKeputusanKenaikan');
 
-      if (angkaKelas === "6") {
-        if (rataRapor >= kriteriaKenaikan) {
-          containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi pada jenjang Sekolah Dasar, Selamat! Ananda <strong>${namaSiswa}</strong> dinyatakan <span class="font-bold text-emerald-700">LULUS</span> / <span class="line-through text-red-500">TIDAK LULUS</span> dari satuan pendidikan UPT SDN Ranuklindungan I.`;
-        } else {
-          containerKenaikan.innerHTML = `Berdasarkan hasil evaluasi belajar akhir jenjang Sekolah Dasar, Mohon maaf Ananda <strong>${namaSiswa}</strong> <strong>belum memenuhi kriteria kelulusan</strong> pada Kelas VI (enam).`;
-        }
+      if (rataRapor >= 81) {
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil meraih hasil belajar yang sangat baik. Terus <span class="font-bold text-emerald-700">pertahankan</span> semangat dan prestasi belajarnya!`;
+      } else if (rataRapor >= 65) {
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil menyelesaikan pembelajaran dengan baik. Tetap semangat untuk terus <span class="font-bold text-sky-700">meningkatkan kerajinan belajar</span> agar meraih hasil yang lebih optimal!`;
       } else {
-        if (rataRapor >= kriteriaKenaikan) {
-          containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil <span class="font-bold text-emerald-700">NAIK</span> / <span class="line-through text-red-500">TIDAK NAIK</span> ke Kelas ${metaKelas.naikRomawi} (${metaKelas.naikTeks}).`;
-        } else {
-          containerKenaikan.innerHTML = `Berdasarkan hasil evaluasi belajar akhir tahun, Mohon maaf Ananda <strong>${namaSiswa}</strong> <strong>masih tinggal</strong> di Kelas ${metaKelas.romawi} (${metaKelas.teks.split(' ')[1].replace(/[()]/g, '').toLowerCase()}) untuk memaksimalkan kompetensi dasar.`;
-        }
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil mengikuti proses belajar. Terus semangat untuk <span class="font-bold text-amber-700">lebih rajin belajar dan berlatih</span> dengan bimbingan guru serta orang tua.`;
       }
 
       const tbodyEkstra = document.getElementById('bodyTabelEkstra');
