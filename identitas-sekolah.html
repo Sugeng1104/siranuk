@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identitas Sekolah - E-Rapor & TKA Hub | UPT SDN Ranuklindungan I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        .tabel-garis-hitam {
+            border-collapse: collapse;
+            width: 100%;
+            border: 2px solid #000000;
+        }
+        .tabel-garis-hitam th,
+        .tabel-garis-hitam td {
+            border: 1.5px solid #000000;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-[#0a1931] to-slate-900 font-sans min-h-screen text-slate-100">
+
+    <!-- HEADER SAMA PERSIS DENGAN ERAPORT.HTML -->
+    <header class="border-b border-slate-800/80 bg-slate-950/40 backdrop-blur-md relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-500 via-transparent to-transparent"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 py-7 md:py-9 relative z-10 flex flex-col lg:flex-row justify-between items-center gap-5">
+            <div class="space-y-2 text-center lg:text-left">
+                <div class="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-blue-400 backdrop-blur-sm">
+                    <i class="fa-solid fa-school text-[10px] text-cyan-400"></i>
+                    <span>Modul Administrasi & E-Rapor • Parameter Lembaga</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-indigo-400">
+                    Identitas Sekolah, Mapel & Ekstrakurikuler
+                </h1>
+                <p class="text-slate-400 max-w-xl text-xs md:text-sm font-medium">
+                    UPT SDN Ranuklindungan I • Sinkronisasi Langsung ke Sheet <code class="text-cyan-300 font-mono">identitas_sekolah</code>
+                </p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-center">
+                <!-- Identitas Pengguna Login SSO -->
+                <div class="flex items-center space-x-3 bg-slate-900/75 px-4 py-3 rounded-2xl border border-emerald-500/30 backdrop-blur-md shadow-xl w-full sm:w-auto">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-user-tie text-base"></i>
+                    </div>
+                    <div class="text-left min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">Wali Kelas Aktif</p>
+                        </div>
+                        <p id="ssoUserNameDisplay" class="text-xs font-black mt-0.5 text-slate-100 truncate">Pendidik / Kepala Sekolah</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Kembali ke Hub E-Rapor -->
+                <a href="eraport.html" class="flex items-center justify-center gap-2 bg-slate-800/80 hover:bg-blue-600 border border-slate-700 hover:border-blue-400 text-slate-200 hover:text-white px-4 py-3.5 rounded-2xl text-xs font-extrabold transition shadow-lg w-full sm:w-auto">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali ke Hub E-Rapor</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+
+        <!-- BAR STATUS & TOMBOL KELOLA GLOBAL -->
+        <div class="bg-slate-900/60 rounded-3xl p-5 border border-slate-800/80 shadow-xl backdrop-blur-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span id="badgeStatusSheet" class="px-3.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold">
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5 text-blue-400"></i> Memuat data dari sheet identitas_sekolah...
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btnToggleKelola" onclick="toggleModeKelola()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-2 transition shadow-lg">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span id="labelToggleKelola">Aktifkan Mode Kelola</span>
+                </button>
+
+                <button type="button" onclick="muatDataIdentitasSekolah()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Muat Ulang</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- GRID UTAMA: KIRI (IDENTITAS & ISI_IDENTITAS) | KANAN (MATA PELAJARAN & EKSTRAKURIKULER) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- BAGIAN 1: DATA IDENTITAS SEKOLAH (KOLOM A & KOLOM B: isi_identitas) -->
+            <section class="lg:col-span-6 bg-slate-900/50 rounded-3xl p-5 md:p-6 border border-slate-800/80 shadow-2xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-sm md:text-base font-extrabold text-blue-400 flex items-center gap-2">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <span>Profil & Identitas Sekolah</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Kolom <code class="text-slate-200">identitas</code> & <code class="text-cyan-300">isi_identitas</code></p>
+                    </div>
+                    <button type="button" id="btnSimpanIdentitas" onclick="simpanBagian('identitas')" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black items-center gap-1.5 transition shadow">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan Identitas</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl bg-white p-1 shadow-inner">
+                    <table class="tabel-garis-hitam text-xs text-slate-900">
+                        <thead>
+                            <tr class="bg-slate-200 text-slate-950 font-black uppercase tracking-wider text-[11px]">
+                                <th class="px-3 py-2.5 text-center w-12">No</th>
+                                <th class="px-3 py-2.5 text-left w-44">Identitas</th>
+                                <th class="px-3 py-2.5 text-left">Isi Identitas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyIdentitas" class="bg-white font-medium">
+                            <tr>
+                                <td colspan="3" class="px-4 py-6 text-center text-slate-500 font-semibold">Memuat data identitas...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BAGIAN KANAN: MATA PELAJARAN & EKSTRAKURIKULER -->
+            <div class="lg:col-span-6 space-y-6">
+
+                <!-- BAGIAN 2: MATA PELAJARAN (KOLOM C: No & KOLOM D: mata_pelajaran) -->
+                <section class="bg-slate-900/50 rounded-3xl p-5 md:p-6 border border-slate-800/80 shadow-2xl space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-indigo-400 flex items-center gap-2">
+                                <i class="fa-solid fa-book-bookmark"></i>
+                                <span>Daftar Mata Pelajaran</span>
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Kolom <code class="text-slate-200">No</code> & <code class="text-indigo-300">mata_pelajaran</code></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnTambahMapel" onclick="tambahBarisMapel()" class="hidden px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold items-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah</span>
+                            </button>
+                            <button type="button" id="btnSimpanMapel" onclick="simpanBagian('mapel')" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black items-center gap-1.5 transition shadow">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Mapel</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl bg-white p-1 shadow-inner">
+                        <table class="tabel-garis-hitam text-xs text-slate-900">
+                            <thead>
+                                <tr class="bg-slate-200 text-slate-950 font-black uppercase tracking-wider text-[11px]">
+                                    <th class="px-3 py-2.5 text-center w-16">No / Kode</th>
+                                    <th class="px-3 py-2.5 text-left">Mata Pelajaran</th>
+                                    <th id="thAksiMapel" class="hidden px-3 py-2.5 text-center w-16">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyMapel" class="bg-white font-medium">
+                                <tr>
+                                    <td colspan="3" class="px-4 py-6 text-center text-slate-500 font-semibold">Memuat mata pelajaran...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- BAGIAN 3: EKSTRAKURIKULER (KOLOM E: id_eks & KOLOM F: ekstrakurikuler) -->
+                <section class="bg-slate-900/50 rounded-3xl p-5 md:p-6 border border-slate-800/80 shadow-2xl space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-award"></i>
+                                <span>Daftar Ekstrakurikuler</span>
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Kolom <code class="text-slate-200">id_eks</code> & <code class="text-amber-300">ekstrakurikuler</code></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnTambahEkskul" onclick="tambahBarisEkskul()" class="hidden px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold items-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah</span>
+                            </button>
+                            <button type="button" id="btnSimpanEkskul" onclick="simpanBagian('ekskul')" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black items-center gap-1.5 transition shadow">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Ekskul</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl bg-white p-1 shadow-inner">
+                        <table class="tabel-garis-hitam text-xs text-slate-900">
+                            <thead>
+                                <tr class="bg-slate-200 text-slate-950 font-black uppercase tracking-wider text-[11px]">
+                                    <th class="px-3 py-2.5 text-center w-20">ID Eks</th>
+                                    <th class="px-3 py-2.5 text-left">Nama Ekstrakurikuler</th>
+                                    <th id="thAksiEkskul" class="hidden px-3 py-2.5 text-center w-16">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyEkskul" class="bg-white font-medium">
+                                <tr>
+                                    <td colspan="3" class="px-4 py-6 text-center text-slate-500 font-semibold">Memuat ekstrakurikuler...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950/60 border-t border-slate-900 py-6 mt-12 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-6 text-center space-y-1">
+            <p class="text-[11px] font-bold text-slate-500">© 2026 E-Rapor & TKA Engine • Created by Sugeng Hidayat EduTech</p>
+            <p class="text-[10px] text-slate-600 font-medium">Dibuat khusus untuk efisiensi administrasi guru UPT SDN Ranuklindungan I</p>
+        </div>
+    </footer>
+
+    <script>
+        const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbxhuSt-tHv9GH1PqWURcQLAxwcwgbjjrwD2XenbVkPGcLgGfwN4Hmh4MjxzzMQ3CPeh/exec";
+
+        let dataProfil = [];
+        let dataMapel = [];
+        let dataEkskul = [];
+        let modeKelola = false;
+
+        function getActiveApiUrl() {
+            return sessionStorage.getItem("SIRANUK_ACTIVE_ERAPORT_API") || DEFAULT_ERAPORT_API;
+        }
+
+        function muatIdentitasSSO() {
+            const raw = sessionStorage.getItem("SIRANUK_SESSION");
+            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+            const nameEl = document.getElementById("ssoUserNameDisplay");
+            const roleEl = document.getElementById("ssoUserRoleLabel");
+
+            if (raw) {
+                try {
+                    const user = JSON.parse(raw);
+                    nameEl.innerText = user.nama || "Pendidik UPT SDN Ranuklindungan I";
+                    const jabatan = user.jabatan || "Guru / Wali Kelas";
+                    roleEl.innerText = activeKelas ? `${jabatan} • Kelas ${activeKelas}` : jabatan;
+                } catch (e) {}
+            } else {
+                nameEl.innerText = "Wali Kelas " + activeKelas;
+                roleEl.innerText = "Database E-Rapor Kelas " + activeKelas;
+            }
+        }
+
+        function setStatusBadge(html, type = "info") {
+            const badge = document.getElementById("badgeStatusSheet");
+            badge.innerHTML = html;
+            if (type === "success") {
+                badge.className = "px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold";
+            } else if (type === "warning") {
+                badge.className = "px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold";
+            } else if (type === "error") {
+                badge.className = "px-3.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 font-bold";
+            } else {
+                badge.className = "px-3.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold";
+            }
+        }
+
+        // Ambil seluruh data dari sheet `identitas_sekolah` (via getDashboardSummary)
+        async function muatDataIdentitasSekolah() {
+            setStatusBadge(`<i class="fa-solid fa-spinner fa-spin mr-1.5 text-blue-400"></i> Menyinkronkan data dari sheet identitas_sekolah...`, "info");
+            try {
+                const url = `${getActiveApiUrl()}?action=getDashboardSummary`;
+                const res = await fetch(url, { method: "GET", mode: "cors", redirect: "follow" });
+                const json = await res.json();
+
+                if (json && json.status === "SUCCESS") {
+                    dataProfil = (json.profil || []).map((p, idx) => ({
+                        barisIndex: p.barisIndex || idx + 2,
+                        kunci: p.kunci || "",
+                        nilai: p.nilai || ""
+                    }));
+
+                    dataMapel = (json.mapel || []).map((m, idx) => ({
+                        barisIndex: m.barisIndex || idx + 2,
+                        no: m.no !== undefined ? m.no : (idx + 1),
+                        nama: m.nama || ""
+                    }));
+
+                    dataEkskul = (json.ekskul || []).map((e, idx) => ({
+                        barisIndex: e.barisIndex || idx + 2,
+                        id_eks: e.id_eks !== undefined ? e.id_eks : (idx + 1),
+                        nama: e.nama || ""
+                    }));
+
+                    renderSemuaTabel();
+                    setStatusBadge(
+                        `<i class="fa-solid fa-circle-check mr-1.5 text-emerald-400"></i> Tersinkron (${dataProfil.length} Identitas • ${dataMapel.length} Mapel • ${dataEkskul.length} Ekskul)`,
+                        "success"
+                    );
+                } else {
+                    throw new Error(json.message || "Gagal mengambil data identitas_sekolah.");
+                }
+            } catch (err) {
+                console.error(err);
+                setStatusBadge(`<i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-400"></i> Gagal memuat: ${err.message}`, "error");
+            }
+        }
+
+        function toggleModeKelola() {
+            modeKelola = !modeKelola;
+            const btnToggle = document.getElementById("btnToggleKelola");
+            const labelToggle = document.getElementById("labelToggleKelola");
+
+            const elemenKelola = [
+                document.getElementById("btnSimpanIdentitas"),
+                document.getElementById("btnTambahMapel"),
+                document.getElementById("btnSimpanMapel"),
+                document.getElementById("btnTambahEkskul"),
+                document.getElementById("btnSimpanEkskul")
+            ];
+
+            if (modeKelola) {
+                btnToggle.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center gap-2 transition shadow-lg";
+                labelToggle.textContent = "Tutup Mode Kelola";
+                elemenKelola.forEach(el => {
+                    el.classList.remove("hidden");
+                    el.classList.add("inline-flex");
+                });
+                document.getElementById("thAksiMapel").classList.remove("hidden");
+                document.getElementById("thAksiEkskul").classList.remove("hidden");
+                setStatusBadge(`<i class="fa-solid fa-pen-ruler mr-1.5 text-amber-400"></i> Mode Kelola Aktif — Ubah data lalu klik tombol Simpan pada bagian terkait`, "warning");
+            } else {
+                btnToggle.className = "px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-2 transition shadow-lg";
+                labelToggle.textContent = "Aktifkan Mode Kelola";
+                elemenKelola.forEach(el => {
+                    el.classList.add("hidden");
+                    el.classList.remove("inline-flex");
+                });
+                document.getElementById("thAksiMapel").classList.add("hidden");
+                document.getElementById("thAksiEkskul").classList.add("hidden");
+            }
+
+            renderSemuaTabel();
+        }
+
+        function renderSemuaTabel() {
+            renderTabelIdentitas();
+            renderTabelMapel();
+            renderTabelEkskul();
+        }
+
+        // 1. Render Tabel Identitas & isi_identitas
+        function renderTabelIdentitas() {
+            const tbody = document.getElementById("tbodyIdentitas");
+            if (dataProfil.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-6 text-center text-slate-500 font-semibold">Tidak ada data pada kolom identitas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = dataProfil.map((item, idx) => {
+                const kolomIsi = modeKelola
+                    ? `<input type="text" value="${escapeHtml(item.nilai)}" oninput="dataProfil[${idx}].nilai = this.value" class="w-full bg-amber-50 border border-slate-500 focus:border-blue-600 rounded px-2.5 py-1.5 text-xs font-bold text-slate-950 outline-none" />`
+                    : `<span class="font-bold text-slate-900">${escapeHtml(item.nilai) || "-"}</span>`;
+
+                return `
+                    <tr class="hover:bg-blue-50/70">
+                        <td class="px-3 py-2 text-center font-bold text-slate-700">${idx + 1}</td>
+                        <td class="px-3 py-2 font-extrabold text-slate-900 bg-slate-50">${escapeHtml(item.kunci)}</td>
+                        <td class="px-3 py-2">${kolomIsi}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // 2. Render Tabel Mata Pelajaran
+        function renderTabelMapel() {
+            const tbody = document.getElementById("tbodyMapel");
+            if (dataMapel.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${modeKelola ? 3 : 2}" class="px-4 py-6 text-center text-slate-500 font-semibold">Belum ada mata pelajaran terdata.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = dataMapel.map((item, idx) => {
+                const colNo = modeKelola
+                    ? `<input type="text" value="${escapeHtml(String(item.no))}" oninput="dataMapel[${idx}].no = this.value" class="w-full text-center bg-amber-50 border border-slate-500 rounded px-1.5 py-1 text-xs font-extrabold text-slate-950 outline-none" />`
+                    : `<span class="font-extrabold text-slate-800">${escapeHtml(String(item.no))}</span>`;
+
+                const colNama = modeKelola
+                    ? `<input type="text" value="${escapeHtml(item.nama)}" oninput="dataMapel[${idx}].nama = this.value" placeholder="Nama Mata Pelajaran..." class="w-full bg-amber-50 border border-slate-500 focus:border-blue-600 rounded px-2.5 py-1 text-xs font-bold text-slate-950 outline-none" />`
+                    : `<span class="font-bold text-slate-950">${escapeHtml(item.nama)}</span>`;
+
+                const colAksi = modeKelola
+                    ? `<td class="px-2 py-2 text-center">
+                        <button type="button" onclick="hapusBarisMapel(${idx})" class="px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold border border-black" title="Hapus Mapel">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                       </td>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-indigo-50/70">
+                        <td class="px-3 py-2 text-center">${colNo}</td>
+                        <td class="px-3 py-2">${colNama}</td>
+                        ${colAksi}
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // 3. Render Tabel Ekstrakurikuler
+        function renderTabelEkskul() {
+            const tbody = document.getElementById("tbodyEkskul");
+            if (dataEkskul.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${modeKelola ? 3 : 2}" class="px-4 py-6 text-center text-slate-500 font-semibold">Belum ada kegiatan ekstrakurikuler terdata.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = dataEkskul.map((item, idx) => {
+                const colId = modeKelola
+                    ? `<input type="text" value="${escapeHtml(String(item.id_eks))}" oninput="dataEkskul[${idx}].id_eks = this.value" class="w-full text-center bg-amber-50 border border-slate-500 rounded px-1.5 py-1 text-xs font-extrabold text-slate-950 outline-none" />`
+                    : `<span class="font-extrabold text-slate-800">${escapeHtml(String(item.id_eks))}</span>`;
+
+                const colNama = modeKelola
+                    ? `<input type="text" value="${escapeHtml(item.nama)}" oninput="dataEkskul[${idx}].nama = this.value" placeholder="Nama Ekstrakurikuler..." class="w-full bg-amber-50 border border-slate-500 focus:border-blue-600 rounded px-2.5 py-1 text-xs font-bold text-slate-950 outline-none" />`
+                    : `<span class="font-bold text-slate-950">${escapeHtml(item.nama)}</span>`;
+
+                const colAksi = modeKelola
+                    ? `<td class="px-2 py-2 text-center">
+                        <button type="button" onclick="hapusBarisEkskul(${idx})" class="px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold border border-black" title="Hapus Ekskul">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                       </td>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-amber-50/70">
+                        <td class="px-3 py-2 text-center">${colId}</td>
+                        <td class="px-3 py-2">${colNama}</td>
+                        ${colAksi}
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function tambahBarisMapel() {
+            dataMapel.push({
+                barisIndex: dataMapel.length + 2,
+                no: dataMapel.length + 1,
+                nama: ""
+            });
+            renderTabelMapel();
+        }
+
+        function hapusBarisMapel(idx) {
+            if (!confirm(`Hapus mata pelajaran "${dataMapel[idx].nama || 'baris ini'}"?`)) return;
+            dataMapel.splice(idx, 1);
+            renderTabelMapel();
+        }
+
+        function tambahBarisEkskul() {
+            dataEkskul.push({
+                barisIndex: dataEkskul.length + 2,
+                id_eks: dataEkskul.length + 1,
+                nama: ""
+            });
+            renderTabelEkskul();
+        }
+
+        function hapusBarisEkskul(idx) {
+            if (!confirm(`Hapus ekstrakurikuler "${dataEkskul[idx].nama || 'baris ini'}"?`)) return;
+            dataEkskul.splice(idx, 1);
+            renderTabelEkskul();
+        }
+
+        // Kirim & Simpan Perubahan ke Sheet `identitas_sekolah`
+        async function simpanBagian(tipeBagian) {
+            const btnMap = {
+                identitas: document.getElementById("btnSimpanIdentitas"),
+                mapel: document.getElementById("btnSimpanMapel"),
+                ekskul: document.getElementById("btnSimpanEkskul")
+            };
+            const btn = btnMap[tipeBagian];
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>`;
+
+            let payload = { tipe: tipeBagian };
+
+            if (tipeBagian === "identitas") {
+                payload.data = dataProfil;
+            } else if (tipeBagian === "mapel") {
+                payload.data = dataMapel.filter(m => String(m.nama).trim() !== "");
+            } else if (tipeBagian === "ekskul") {
+                payload.data = dataEkskul.filter(e => String(e.nama).trim() !== "");
+            }
+
+            try {
+                const res = await fetch(getActiveApiUrl(), {
+                    method: "POST",
+                    mode: "cors",
+                    redirect: "follow",
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+
+                if (json && json.status === "SUCCESS") {
+                    setStatusBadge(`<i class="fa-solid fa-circle-check mr-1.5 text-emerald-400"></i> ${json.message}`, "success");
+                    alert(json.message);
+                    await muatDataIdentitasSekolah();
+                } else {
+                    throw new Error(json.message || "Gagal menyimpan perubahan.");
+                }
+            } catch (err) {
+                console.error(err);
+                setStatusBadge(`<i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-400"></i> Gagal menyimpan: ${err.message}`, "error");
+                alert("Gagal menyimpan ke sheet identitas_sekolah: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        window.onload = function() {
+            muatIdentitasSSO();
+            muatDataIdentitasSekolah();
+        };
+    </script>
+</body>
+</html>
