@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Raport Kurikulum Merdeka — SIRANUK SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; margin: 0; padding: 0; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #lembarCetakRapor {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- TOP HEADER BIRU TUA SIRANUK -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <img src="logosd.png" alt="Logo SDN Ranuklindungan I" class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full bg-white/10 p-1 border border-white/20" onerror="this.style.display='none'">
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Modul 3 • E-Raport Kurikulum Merdeka & Sinkronisasi Nilai ASAJ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="ssoStatusBadge" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="ssoUserLabel">Wali Kelas Aktif</span>
+        </span>
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Utama</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6">
+
+    <!-- BANNER RINGKAS & TOMBOL SINKRONISASI ASAJ -->
+    <section class="bg-gradient-to-r from-[#17365D] via-[#1E467A] to-[#2563EB] rounded-3xl p-6 sm:p-7 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5 no-print">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-2.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tahun Pelajaran 2026/2027 • Semester 1 (Ganjil)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+          Pengolahan & Cetak E-Raport Murid
+        </h2>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1.5 leading-relaxed">
+          Tarik nilai ujian sumatif langsung dari database <strong class="text-white">ASAJ Online</strong>, lengkapi nilai formatif dan deskripsi capaian kompetensi, lalu cetak laporan hasil belajar resmi siap tanda tangan.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+        <button onclick="sinkronNilaiASAJ()" id="btnSinkronASAJ" class="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-md transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Tarik Nilai Otomatis dari ASAJ</span>
+        </button>
+        <span class="text-[10px] text-blue-200 text-center">
+          Terhubung ke Sheet ASAJ: <code class="bg-white/10 px-1.5 py-0.5 rounded">...DOK7xrM</code>
+        </span>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB MODUL E-RAPORT -->
+    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchRaporTab('input')" id="rtab-btn-input" class="rtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#17365D] text-white shadow transition">
+          <i data-lucide="edit-3" class="w-4 h-4"></i>
+          <span>1. Input & Olah Nilai Mapel</span>
+        </button>
+        <button onclick="switchRaporTab('cetak')" id="rtab-btn-cetak" class="rtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+          <i data-lucide="printer" class="w-4 h-4 text-emerald-600"></i>
+          <span>2. Pratinjau & Cetak Lembar Rapor</span>
+        </button>
+      </div>
+
+      <!-- PILIH KELAS AKTIF -->
+      <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold text-slate-500">Rombel:</span>
+        <select id="selectKelasRapor" onchange="muatDataRaporKelas()" class="text-xs font-extrabold text-[#17365D] bg-transparent outline-none cursor-pointer">
+          <option value="Kelas 1">Kelas 1</option>
+          <option value="Kelas 2">Kelas 2</option>
+          <option value="Kelas 3">Kelas 3</option>
+          <option value="Kelas 4" selected>Kelas 4</option>
+          <option value="Kelas 5">Kelas 5</option>
+          <option value="Kelas 6">Kelas 6</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: INPUT & OLAH NILAI MATA PELAJARAN                            -->
+    <!-- =================================================================== -->
+    <section id="rpanel-input" class="rtab-panel bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-extrabold text-[#17365D]">Daftar Nilai Per Mata Pelajaran</h3>
+          <p class="text-xs text-slate-500">Nilai Akhir dihitung otomatis dari rata-rata Formatif dan Sumatif (ASAJ).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="selectMapelRapor" onchange="renderTabelNilaiMapel()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="Pendidikan Agama">1. Pendidikan Agama & Budi Pekerti</option>
+            <option value="Pendidikan Pancasila">2. Pendidikan Pancasila</option>
+            <option value="Bahasa Indonesia">3. Bahasa Indonesia</option>
+            <option value="Matematika" selected>4. Matematika</option>
+            <option value="IPAS">5. Ilmu Pengetahuan Alam & Sosial (IPAS)</option>
+            <option value="PJOK">6. Pendidikan Jasmani, Olahraga & Kesehatan</option>
+            <option value="Seni Budaya">7. Seni Budaya & Prakarya</option>
+            <option value="Bahasa Inggris">8. Bahasa Inggris</option>
+            <option value="Bahasa Jawa">9. Muatan Lokal Bahasa Jawa</option>
+            <option value="Koding & KA">10. Koding & Kecerdasan Artifisial</option>
+          </select>
+
+          <button onclick="muatDataRaporKelas()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+              <th class="p-3.5 text-center w-12">No</th>
+              <th class="p-3.5">NISN & Nama Murid</th>
+              <th class="p-3.5 text-center w-28">Formatif</th>
+              <th class="p-3.5 text-center w-28">Sumatif (ASAJ)</th>
+              <th class="p-3.5 text-center w-24">Nilai Akhir</th>
+              <th class="p-3.5 text-center w-28">Predikat</th>
+              <th class="p-3.5">Deskripsi Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyInputNilaiMapel" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="p-8 text-center text-slate-400">Memuat daftar murid & nilai...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button type="button" onclick="generateDeskripsiOtomatis()" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          <i data-lucide="wand-2" class="w-4 h-4"></i>
+          <span>Isi Otomatis Deskripsi Capaian</span>
+        </button>
+
+        <button type="button" onclick="simpanNilaiMapelKeServer()" id="btnSimpanNilaiRapor" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#17365D] hover:bg-blue-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md transition">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>Simpan Nilai Mata Pelajaran</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: PRATINJAU & CETAK LEMBAR RAPOR MURID                         -->
+    <!-- =================================================================== -->
+    <section id="rpanel-cetak" class="rtab-panel hidden space-y-5">
+
+      <!-- BAR PILIH MURID & TOMBOL PRINT -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+          <label class="text-xs font-extrabold text-[#17365D] whitespace-nowrap">Pilih Murid untuk Dicetak:</label>
+          <select id="selectMuridCetak" onchange="renderLembarCetakRapor()" class="w-full sm:w-72 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="">-- Memuat Daftar Murid --</option>
+          </select>
+        </div>
+
+        <button onclick="window.print()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-md transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak Rapor / Simpan PDF</span>
+        </button>
+      </div>
+
+      <!-- DOKUMEN RESMI RAPOR KURIKULUM MERDEKA -->
+      <div id="lembarCetakRapor" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10 text-slate-900">
+
+        <!-- KOP RESMI SEKOLAH -->
+        <div class="flex items-center justify-between border-b-4 border-double border-slate-800 pb-4 mb-6">
+          <img src="logosd.png" alt="Logo Kabupaten Pasuruan" class="w-16 h-16 object-contain" onerror="this.style.display='none'">
+          <div class="text-center flex-1 px-3">
+            <p class="text-xs font-bold uppercase tracking-wider">Pemerintah Kabupaten Pasuruan • Dinas Pendidikan dan Kebudayaan</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">
+              SDN RANUKLINDUNGAN I
+            </h2>
+            <p class="text-[11px] text-slate-600">
+              Desa Ranuklindungan, Kec. Grati, Kab. Pasuruan, Jawa Timur • NPSN: 20519184
+            </p>
+          </div>
+          <div class="w-16 hidden sm:block"></div>
+        </div>
+
+        <div class="text-center mb-6">
+          <h3 class="text-sm sm:text-base font-extrabold uppercase underline tracking-wide">
+            LAPORAN HASIL BELAJAR (RAPOR) PESERTA DIDIK
+          </h3>
+        </div>
+
+        <!-- IDENTITAS PESERTA DIDIK -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-xs mb-6">
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">Nama Peserta Didik</span>
+            <strong id="cetakNamaSiswa" class="uppercase">-</strong>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">Kelas / Fase</span>
+            <strong id="cetakKelasFase">-</strong>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">NISN / NIK</span>
+            <strong id="cetakNisnSiswa">-</strong>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">Semester</span>
+            <strong>1 (Ganjil)</strong>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">Nama Sekolah</span>
+            <strong>SDN Ranuklindungan I</strong>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 py-1">
+            <span class="text-slate-600">Tahun Pelajaran</span>
+            <strong>2026/2027</strong>
+          </div>
+        </div>
+
+        <!-- TABEL CAPAIAN HASIL BELAJAR -->
+        <div class="mb-6">
+          <h4 class="text-xs font-extrabold uppercase mb-2">A. Capaian Kompetensi Mata Pelajaran</h4>
+          <table class="w-full border-collapse border border-slate-800 text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-900">
+                <th class="border border-slate-800 p-2 text-center w-10">No</th>
+                <th class="border border-slate-800 p-2 text-left w-56">Mata Pelajaran</th>
+                <th class="border border-slate-800 p-2 text-center w-20">Nilai Akhir</th>
+                <th class="border border-slate-800 p-2 text-left">Capaian Kompetensi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCetakMapel">
+              <tr>
+                <td colspan="4" class="border border-slate-800 p-4 text-center text-slate-500">Pilih murid di atas untuk menampilkan nilai rapor.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- KETIDAKHADIRAN & CATATAN WALI KELAS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-xs">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase mb-2">B. Ketidakhadiran (Tersinkron dari Absensi)</h4>
+            <table class="w-full border-collapse border border-slate-800">
+              <tr>
+                <td class="border border-slate-800 p-2">1. Sakit</td>
+                <td class="border border-slate-800 p-2 text-right font-bold" id="cetakSakit">0 hari</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2">2. Izin</td>
+                <td class="border border-slate-800 p-2 text-right font-bold" id="cetakIzin">0 hari</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2">3. Tanpa Keterangan (Alpa)</td>
+                <td class="border border-slate-800 p-2 text-right font-bold" id="cetakAlpa">0 hari</td>
+              </tr>
+            </table>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-extrabold uppercase mb-2">C. Catatan Wali Kelas</h4>
+            <div contenteditable="true" class="border border-slate-800 p-3 min-h-[96px] text-xs leading-relaxed focus:outline-blue-500">
+              Pertahankan semangat belajarmu, terus tingkatkan literasi membaca di perpustakaan sekolah, dan jaga sikap disiplin serta kerja sama dengan teman.
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM TANDA TANGAN RESMI -->
+        <div class="grid grid-cols-3 gap-4 text-xs pt-4 text-center">
+          <div>
+            <p>Mengetahui,</p>
+            <p>Orang Tua / Wali Murid</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline" id="cetakTtdWali">( ........................................ )</p>
+          </div>
+
+          <div>
+            <p>Mengetahui,</p>
+            <p>Kepala SDN Ranuklindungan I</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">Kepala Sekolah, S.Pd.</p>
+            <p class="text-[10px]">NIP. ........................................</p>
+          </div>
+
+          <div>
+            <p>Ranuklindungan, 19 Desember 2026</p>
+            <p>Wali <span id="cetakTtdKelas">Kelas 4</span></p>
+            <div class="h-16"></div>
+            <p class="font-bold underline" id="cetakTtdGuru">Sugeng Hidayat, S.Pd., M.Pd.</p>
+            <p class="text-[10px]" id="cetakNipGuru">NIP. 198504112010011001</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400 no-print">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
+  </footer>
+
+  <script>
+    // Ganti dengan URL Web App deployment Code.gs Anda
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
+
+    const DAFTAR_MAPEL_SD = [
+      "Pendidikan Agama",
+      "Pendidikan Pancasila",
+      "Bahasa Indonesia",
+      "Matematika",
+      "IPAS",
+      "PJOK",
+      "Seni Budaya",
+      "Bahasa Inggris",
+      "Bahasa Jawa",
+      "Koding & KA"
+    ];
+
+    let currentUser = null;
+    let siswaKelasCache = [];
+    let nilaiKelasCache = [];
+    let absensiKelasCache = [];
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      cekSesiSSO();
+      muatDataRaporKelas();
+    });
+
+    function cekSesiSSO() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (raw) {
+        try {
+          currentUser = JSON.parse(raw);
+          if (currentUser.role === "GURU" || currentUser.role === "ADMIN") {
+            document.getElementById("ssoUserLabel").textContent = `${currentUser.nama} (${currentUser.role})`;
+            document.getElementById("ssoStatusBadge").classList.remove("hidden");
+            document.getElementById("cetakTtdGuru").textContent = currentUser.nama;
+            if (currentUser.id && currentUser.id !== "admin") {
+              document.getElementById("cetakNipGuru").textContent = `NIP. ${currentUser.id}`;
+            }
+
+            if (currentUser.waliKelas && currentUser.waliKelas !== "-") {
+              const sel = document.getElementById("selectKelasRapor");
+              for (let opt of sel.options) {
+                if (opt.value.toLowerCase() === currentUser.waliKelas.toLowerCase()) {
+                  sel.value = opt.value;
+                  break;
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    function switchRaporTab(tab) {
+      document.querySelectorAll(".rtab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".rtab-btn").forEach(b => {
+        b.classList.remove("bg-[#17365D]", "text-white", "shadow");
+        b.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+      });
+
+      document.getElementById("rpanel-" + tab).classList.remove("hidden");
+      const active = document.getElementById("rtab-btn-" + tab);
+      active.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+      active.classList.add("bg-[#17365D]", "text-white", "shadow");
+
+      if (tab === "cetak") {
+        renderLembarCetakRapor();
+      }
+    }
+
+    async function muatDataRaporKelas() {
+      const kelas = document.getElementById("selectKelasRapor").value;
+
+      if (GAS_API_URL.includes("PASTE_URL")) {
+        // Data contoh pratinjau jika GAS_API_URL belum dipasang
+        siswaKelasCache = [
+          { NISN: "0151234567", Nama_Lengkap: "Ahmad Zaki Pratama", Kelas: kelas, Nama_Ayah: "Budi Santoso" }
+        ];
+        nilaiKelasCache = [
+          { NISN: "0151234567", Nama_Mapel: "Matematika", Nilai_Formatif: 88, Nilai_Sumatif: 90, Nilai_Akhir: 89, Predikat: "B (Baik)", Capaian_Kompetensi: "Menunjukkan pemahaman baik dalam operasi hitung bilangan cacah dan pecahan." }
+        ];
+        absensiKelasCache = [];
+        isiDropdownMuridCetak();
+        renderTabelNilaiMapel();
+        return;
+      }
+
+      try {
+        const [resSiswa, resNilai, resAbsen] = await Promise.all([
+          fetch(`${GAS_API_URL}?action=get_siswa&kelas=${encodeURIComponent(kelas)}`),
+          fetch(`${GAS_API_URL}?action=get_nilai_eraport&kelas=${encodeURIComponent(kelas)}`),
+          fetch(`${GAS_API_URL}?action=get_absensi`)
+        ]);
+
+        const jsonSiswa = await resSiswa.json();
+        const jsonNilai = await resNilai.json();
+        const jsonAbsen = await resAbsen.json();
+
+        siswaKelasCache = (jsonSiswa.data || []).filter(s => String(s.Status || "AKTIF").toUpperCase() === "AKTIF");
+        nilaiKelasCache = jsonNilai.data || [];
+        absensiKelasCache = (jsonAbsen.data || []).filter(a => String(a.Kelas).toLowerCase() === kelas.toLowerCase());
+
+        isiDropdownMuridCetak();
+        renderTabelNilaiMapel();
+      } catch (err) {
+        alert("Gagal memuat data E-Raport dari server.");
+      }
+    }
+
+    function isiDropdownMuridCetak() {
+      const sel = document.getElementById("selectMuridCetak");
+      if (!siswaKelasCache.length) {
+        sel.innerHTML = `<option value="">-- Tidak ada murid di kelas ini --</option>`;
+        return;
+      }
+      sel.innerHTML = siswaKelasCache.map(s => `<option value="${s.NISN}">${s.Nama_Lengkap} (${s.NISN})</option>`).join("");
+    }
+
+    function hitungPredikat(nilai) {
+      const n = Number(nilai);
+      if (isNaN(n) || nilai === "") return "-";
+      if (n >= 90) return "A (Sangat Baik)";
+      if (n >= 80) return "B (Baik)";
+      if (n >= 70) return "C (Cukup)";
+      return "D (Perlu Bimbingan)";
+    }
+
+    function renderTabelNilaiMapel() {
+      const tbody = document.getElementById("tbodyInputNilaiMapel");
+      const mapel = document.getElementById("selectMapelRapor").value;
+
+      if (!siswaKelasCache.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada murid aktif pada kelas ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = siswaKelasCache.map((siswa, idx) => {
+        const rec = nilaiKelasCache.find(n =>
+          String(n.NISN).trim() === String(siswa.NISN).trim() &&
+          String(n.Nama_Mapel || n.Kode_Mapel).toLowerCase() === mapel.toLowerCase()
+        ) || {};
+
+        const fVal = rec.Nilai_Formatif !== undefined && rec.Nilai_Formatif !== "" ? rec.Nilai_Formatif : "";
+        const sVal = rec.Nilai_Sumatif !== undefined && rec.Nilai_Sumatif !== "" ? rec.Nilai_Sumatif : "";
+        const naVal = rec.Nilai_Akhir !== undefined && rec.Nilai_Akhir !== "" ? rec.Nilai_Akhir : "";
+        const pred = naVal !== "" ? hitungPredikat(naVal) : "-";
+        const desc = rec.Capaian_Kompetensi || "";
+
+        return `
+          <tr class="hover:bg-slate-50" data-nisn="${siswa.NISN}" data-nama="${siswa.Nama_Lengkap}">
+            <td class="p-3.5 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="p-3.5">
+              <div class="font-bold text-slate-800">${siswa.Nama_Lengkap}</div>
+              <div class="font-mono text-[10px] text-slate-400">NISN: ${siswa.NISN}</div>
+            </td>
+            <td class="p-3.5 text-center">
+              <input type="number" min="0" max="100" id="nf_${siswa.NISN}" value="${fVal}" oninput="recalcBaris('${siswa.NISN}')"
+                class="w-20 px-2.5 py-1.5 text-center rounded-lg border border-slate-300 font-bold focus:ring-2 focus:ring-blue-500 outline-none" />
+            </td>
+            <td class="p-3.5 text-center">
+              <input type="number" min="0" max="100" id="ns_${siswa.NISN}" value="${sVal}" oninput="recalcBaris('${siswa.NISN}')"
+                class="w-20 px-2.5 py-1.5 text-center rounded-lg border border-slate-300 font-bold focus:ring-2 focus:ring-blue-500 outline-none" />
+            </td>
+            <td class="p-3.5 text-center">
+              <span id="na_${siswa.NISN}" class="inline-block px-3 py-1 rounded-lg bg-slate-100 font-extrabold text-[#17365D]">${naVal || "-"}</span>
+            </td>
+            <td class="p-3.5 text-center">
+              <span id="pr_${siswa.NISN}" class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">${pred}</span>
+            </td>
+            <td class="p-3.5">
+              <input type="text" id="cp_${siswa.NISN}" value="${desc}" placeholder="Deskripsi capaian kompetensi..."
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function recalcBaris(nisn) {
+      const f = document.getElementById(`nf_${nisn}`).value;
+      const s = document.getElementById(`ns_${nisn}`).value;
+      const naEl = document.getElementById(`na_${nisn}`);
+      const prEl = document.getElementById(`pr_${nisn}`);
+
+      if (f === "" && s === "") {
+        naEl.textContent = "-";
+        prEl.textContent = "-";
+        return;
+      }
+
+      const numF = f !== "" ? Number(f) : Number(s);
+      const numS = s !== "" ? Number(s) : Number(f);
+      const avg = Math.round((numF + numS) / 2);
+
+      naEl.textContent = avg;
+      prEl.textContent = hitungPredikat(avg);
+    }
+
+    function generateDeskripsiOtomatis() {
+      const mapel = document.getElementById("selectMapelRapor").value;
+      siswaKelasCache.forEach(s => {
+        const naText = document.getElementById(`na_${s.NISN}`).textContent;
+        const cpInput = document.getElementById(`cp_${s.NISN}`);
+        const num = Number(naText);
+
+        if (!isNaN(num) && naText !== "-") {
+          if (num >= 90) {
+            cpInput.value = `Menunjukkan penguasaan sangat baik dalam memahami dan menerapkan konsep materi ${mapel} semester ini.`;
+          } else if (num >= 80) {
+            cpInput.value = `Menunjukkan penguasaan baik pada materi ${mapel} serta mampu menyelesaikan tugas dengan mandiri.`;
+          } else if (num >= 70) {
+            cpInput.value = `Cukup menguasai materi dasar ${mapel}, perlu latihan berkelanjutan untuk peningkatan pemahaman.`;
+          } else {
+            cpInput.value = `Memerlukan bimbingan dan pendampingan khusus dalam memahami konsep dasar ${mapel}.`;
+          }
+        }
+      });
+    }
+
+    async function sinkronNilaiASAJ() {
+      if (GAS_API_URL.includes("PASTE_URL")) {
+        alert("Harap pasang URL Web App Google Apps Script pada variabel GAS_API_URL terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSinkronASAJ");
+      const oriHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menarik Nilai dari ASAJ...</span>`;
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "sinkron_nilai_asaj" })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          muatDataRaporKelas();
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke Spreadsheet ASAJ.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oriHtml;
+        lucide.createIcons();
+      }
+    }
+
+    async function simpanNilaiMapelKeServer() {
+      if (GAS_API_URL.includes("PASTE_URL")) {
+        alert("Harap pasang URL Web App Google Apps Script pada variabel GAS_API_URL terlebih dahulu.");
+        return;
+      }
+
+      const kelas = document.getElementById("selectKelasRapor").value;
+      const mapel = document.getElementById("selectMapelRapor").value;
+
+      const daftarNilai = [];
+      siswaKelasCache.forEach(s => {
+        const naText = document.getElementById(`na_${s.NISN}`).textContent;
+        if (naText !== "-") {
+          const nf = document.getElementById(`nf_${s.NISN}`).value || naText;
+          const ns = document.getElementById(`ns_${s.NISN}`).value || naText;
+          const cp = document.getElementById(`cp_${s.NISN}`).value.trim() || "-";
+          daftarNilai.push({
+            nisn: s.NISN,
+            nama: s.Nama_Lengkap,
+            kelas: kelas,
+            mapel: mapel,
+            formatif: Number(nf),
+            sumatif: Number(ns),
+            akhir: Number(naText),
+            predikat: hitungPredikat(naText),
+            capaian: cp
+          });
+        }
+      });
+
+      if (!daftarNilai.length) {
+        alert("Isi minimal satu nilai murid terlebih dahulu sebelum menyimpan.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSimpanNilaiRapor");
+      const oriHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menyimpan Nilai...</span>`;
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "simpan_nilai_eraport", daftarNilai: daftarNilai })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          muatDataRaporKelas();
+        }
+      } catch (err) {
+        alert("Gagal menyimpan nilai E-Raport ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oriHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function renderLembarCetakRapor() {
+      const nisn = document.getElementById("selectMuridCetak").value;
+      const kelas = document.getElementById("selectKelasRapor").value;
+      const siswa = siswaKelasCache.find(s => String(s.NISN).trim() === String(nisn).trim());
+
+      if (!siswa) return;
+
+      // Tentukan Fase Kurikulum Merdeka
+      let fase = "Fase B";
+      if (kelas === "Kelas 1" || kelas === "Kelas 2") fase = "Fase A";
+      else if (kelas === "Kelas 5" || kelas === "Kelas 6") fase = "Fase C";
+
+      document.getElementById("cetakNamaSiswa").textContent = siswa.Nama_Lengkap;
+      document.getElementById("cetakNisnSiswa").textContent = `${siswa.NISN} / ${siswa.NIK || "-"}`;
+      document.getElementById("cetakKelasFase").textContent = `${kelas} / ${fase}`;
+      document.getElementById("cetakTtdKelas").textContent = kelas;
+      if (siswa.Nama_Ayah && siswa.Nama_Ayah !== "-") {
+        document.getElementById("cetakTtdWali").textContent = siswa.Nama_Ayah;
+      }
+
+      // Render 10 Mata Pelajaran
+      const tbodyCetak = document.getElementById("tbodyCetakMapel");
+      tbodyCetak.innerHTML = DAFTAR_MAPEL_SD.map((mapel, i) => {
+        const rec = nilaiKelasCache.find(n =>
+          String(n.NISN).trim() === String(nisn).trim() &&
+          String(n.Nama_Mapel || n.Kode_Mapel).toLowerCase() === mapel.toLowerCase()
+        );
+        const nilaiAkhir = rec && rec.Nilai_Akhir !== "" ? rec.Nilai_Akhir : "-";
+        const capaian = rec && rec.Capaian_Kompetensi ? rec.Capaian_Kompetensi : "-";
+
+        return `
+          <tr>
+            <td class="border border-slate-800 p-2 text-center">${i + 1}</td>
+            <td class="border border-slate-800 p-2 font-semibold">${mapel}</td>
+            <td class="border border-slate-800 p-2 text-center font-extrabold">${nilaiAkhir}</td>
+            <td class="border border-slate-800 p-2 leading-snug">${capaian}</td>
+          </tr>`;
+      }).join("");
+
+      // Hitung Ketidakhadiran Otomatis dari ABSENSI_HARIAN
+      const absenMurid = absensiKelasCache.filter(a => String(a.NISN).trim() === String(nisn).trim());
+      let s = 0, iz = 0, al = 0;
+      absenMurid.forEach(a => {
+        const st = String(a.Status_Hadir || "").toUpperCase();
+        if (st === "S") s++;
+        else if (st === "I") iz++;
+        else if (st === "A") al++;
+      });
+
+      document.getElementById("cetakSakit").textContent = `${s} hari`;
+      document.getElementById("cetakIzin").textContent = `${iz} hari`;
+      document.getElementById("cetakAlpa").textContent = `${al} hari`;
+    }
+  </script>
+</body>
+</html>
