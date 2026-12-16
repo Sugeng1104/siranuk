@@ -34,7 +34,7 @@
             </div>
             
             <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-center">
-                <!-- Identitas Pengguna Login SSO -->
+                <!-- Identitas Pengguna Login SSO & Deteksi Wali Kelas -->
                 <div id="ssoIdentityCard" class="flex items-center space-x-3 bg-slate-900/75 px-4 py-3.5 rounded-2xl border border-emerald-500/30 backdrop-blur-md shadow-xl w-full sm:w-auto">
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                         <i class="fa-solid fa-user-tie text-lg"></i>
@@ -42,10 +42,21 @@
                     <div class="text-left min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">Wali Kelas Aktif</p>
+                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">Memeriksa Sesi...</p>
                         </div>
                         <p id="ssoUserNameDisplay" class="text-xs font-black mt-0.5 text-slate-100 truncate">Pendidik / Kepala Sekolah</p>
-                        <p id="ssoUserIdDisplay" class="text-[10px] font-mono text-slate-400 truncate">Sesi SSO Terverifikasi</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <p id="ssoUserIdDisplay" class="text-[10px] font-mono text-slate-400 truncate">Sesi SSO Terverifikasi</p>
+                            <!-- Pemilih Kelas Khusus Kepala Sekolah / Admin -->
+                            <select id="adminClassSelector" onchange="gantiKelasManual(this.value)" class="hidden bg-slate-950 border border-blue-500/40 text-blue-300 text-[10px] font-bold rounded-lg px-2 py-0.5 outline-none">
+                                <option value="1">Kelas 1</option>
+                                <option value="2">Kelas 2</option>
+                                <option value="3">Kelas 3</option>
+                                <option value="4">Kelas 4</option>
+                                <option value="5">Kelas 5</option>
+                                <option value="6">Kelas 6</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -203,18 +214,65 @@
     </footer>
 
     <script>
-        const API_SHEET_URL = "https://script.google.com/macros/s/AKfycby8wrF_rxNEyX4Q0IMSrUmadkzzbdasBiZUgi-WKT_vyqHF2YBOU75QfZmkSSjDgrYt/exec";
+        // URL Default Apps Script E-Rapor
+        const DEFAULT_API_SHEET_URL = "https://script.google.com/macros/s/AKfycby8wrF_rxNEyX4Q0IMSrUmadkzzbdasBiZUgi-WKT_vyqHF2YBOU75QfZmkSSjDgrYt/exec";
+
+        // Pemetaan URL Apps Script Khusus Berdasarkan Wali Kelas (Kelas 1 - 6)
+        const CLASS_API_URLS = {
+            "1": DEFAULT_API_SHEET_URL,
+            "2": DEFAULT_API_SHEET_URL,
+            "3": "https://script.google.com/macros/s/AKfycbxhuSt-tHv9GH1PqWURcQLAxwcwgbjjrwD2XenbVkPGcLgGfwN4Hmh4MjxzzMQ3CPeh/exec",
+            "4": DEFAULT_API_SHEET_URL,
+            "5": DEFAULT_API_SHEET_URL,
+            "6": DEFAULT_API_SHEET_URL
+        };
+
+        let activeApiSheetUrl = DEFAULT_API_SHEET_URL;
+        let activeKelasGuru = "";
+
+        // Mengekstrak nomor kelas (1-6) dari string waliKelas / jabatan (misal: "3", "Kelas 3", "III", "3A")
+        function deteksiNomorKelas(teks) {
+            if (!teks) return "";
+            const str = String(teks).toUpperCase().trim();
+            if (str === "-" || str === "SEMUA" || str === "NON-KELAS") return "";
+
+            const digitMatch = str.match(/\b([1-6])[A-Z]?\b/) || str.match(/KELAS\s*([1-6])/);
+            if (digitMatch) return digitMatch[1];
+
+            if (/\bVI\b/.test(str)) return "6";
+            if (/\bV\b/.test(str)) return "5";
+            if (/\bIV\b/.test(str)) return "4";
+            if (/\bIII\b/.test(str)) return "3";
+            if (/\bII\b/.test(str)) return "2";
+            if (/\bI\b/.test(str)) return "1";
+
+            return "";
+        }
+
+        function setEndpointKelas(nomorKelas) {
+            activeKelasGuru = nomorKelas || "";
+            if (nomorKelas && CLASS_API_URLS[nomorKelas]) {
+                activeApiSheetUrl = CLASS_API_URLS[nomorKelas];
+            } else {
+                activeApiSheetUrl = DEFAULT_API_SHEET_URL;
+            }
+            // Simpan endpoint & kelas aktif ke sessionStorage agar sub-halaman E-Rapor otomatis sinkron
+            sessionStorage.setItem("SIRANUK_ACTIVE_ERAPORT_API", activeApiSheetUrl);
+            sessionStorage.setItem("SIRANUK_ACTIVE_KELAS", activeKelasGuru);
+        }
 
         function muatIdentitasSSOGuru() {
             const raw = sessionStorage.getItem("SIRANUK_SESSION");
             const nameEl = document.getElementById("ssoUserNameDisplay");
             const roleEl = document.getElementById("ssoUserRoleLabel");
             const idEl = document.getElementById("ssoUserIdDisplay");
+            const selectorEl = document.getElementById("adminClassSelector");
 
             if (!raw) {
                 nameEl.innerText = "Tamu (Belum Login SSO)";
                 roleEl.innerText = "Akses Terbatas";
                 idEl.innerText = "Silakan login di Portal SIRANUK";
+                setEndpointKelas("");
                 return;
             }
 
@@ -223,14 +281,55 @@
                 const namaLengkap = user.nama || "Pendidik UPT SDN Ranuklindungan I";
                 const roleRaw = String(user.selectedRole || user.role || "GURU").toUpperCase();
                 const jabatan = user.jabatan || (roleRaw === "KEPALA_SEKOLAH" ? "Kepala Sekolah" : "Guru / Wali Kelas");
-                const waliInfo = (user.waliKelas && user.waliKelas !== "-") ? ` • Wali ${user.waliKelas}` : "";
+
+                // Cek wali kelas dari properti waliKelas, kelas, atau jabatan
+                const kelasTerdeteksi =
+                    deteksiNomorKelas(user.waliKelas) ||
+                    deteksiNomorKelas(user.kelas) ||
+                    deteksiNomorKelas(user.jabatan);
+
+                setEndpointKelas(kelasTerdeteksi);
 
                 nameEl.innerText = namaLengkap;
-                roleEl.innerText = `${jabatan}${waliInfo}`;
                 idEl.innerText = user.id && user.id !== "admin" ? `NIP/ID: ${user.id}` : "Administrator Sekolah";
+
+                if (kelasTerdeteksi) {
+                    roleEl.innerText = `${jabatan} • Wali Kelas ${kelasTerdeteksi}`;
+                } else {
+                    roleEl.innerText = jabatan;
+                }
+
+                // Jika Kepala Sekolah atau Admin tanpa kelas tetap, tampilkan pemilih kelas cepat
+                const isKepsekOrAdmin =
+                    roleRaw === "KEPALA_SEKOLAH" ||
+                    roleRaw === "ADMIN" ||
+                    String(jabatan).toUpperCase().includes("KEPALA SEKOLAH");
+
+                if (isKepsekOrAdmin && !kelasTerdeteksi) {
+                    selectorEl.classList.remove("hidden");
+                    selectorEl.value = "3";
+                    setEndpointKelas("3");
+                    roleEl.innerText = `${jabatan} • Tinjauan Kelas 3`;
+                }
             } catch (e) {
                 console.error("Gagal membaca sesi SSO:", e);
+                setEndpointKelas("");
             }
+        }
+
+        function gantiKelasManual(nomorKelas) {
+            setEndpointKelas(nomorKelas);
+            const raw = sessionStorage.getItem("SIRANUK_SESSION");
+            if (raw) {
+                const user = JSON.parse(raw);
+                const jabatan = user.jabatan || "Kepala Sekolah";
+                document.getElementById("ssoUserRoleLabel").innerText = `${jabatan} • Tinjauan Kelas ${nomorKelas}`;
+            }
+            // Reset status & muat ulang ringkasan dari endpoint kelas yang dipilih
+            const statusKoneksi = document.getElementById('statusKoneksi');
+            statusKoneksi.className = "text-xs font-bold text-amber-500 flex items-center space-x-1.5 mt-1";
+            statusKoneksi.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span class="text-[11px] font-mono tracking-wide">SYNCHRONIZING...</span>`;
+            sinkronisasiDataHub();
         }
 
         function jalankanLiveTanggal() {
@@ -241,7 +340,7 @@
 
         async function sinkronisasiDataHub() {
             try {
-                const urlTarget = `${API_SHEET_URL}?action=getDashboardSummary`;
+                const urlTarget = `${activeApiSheetUrl}?action=getDashboardSummary`;
                 
                 const respon = await fetch(urlTarget, {
                     method: "GET",
@@ -264,9 +363,10 @@
                     document.getElementById('summaryEkskul').innerText = (data.totalEkskul || 0) + " Kegiatan";
                     
                     // Set Status Sukses Terhubung
+                    const labelKelas = activeKelasGuru ? ` (KLS ${activeKelasGuru})` : "";
                     const statusKoneksi = document.getElementById('statusKoneksi');
                     statusKoneksi.className = "text-xs font-bold text-emerald-400 flex items-center space-x-1 mt-1";
-                    statusKoneksi.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-[10px] font-mono tracking-wide">ONLINE CONNECTED</span>`;
+                    statusKoneksi.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-[10px] font-mono tracking-wide">ONLINE CONNECTED${labelKelas}</span>`;
                 } else {
                     throw new Error(json.message || "Struktur respon data tidak valid.");
                 }
