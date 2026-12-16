@@ -65,11 +65,19 @@
     .float-anim {
       animation: gentleFloat 3.8s ease-in-out infinite;
     }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP HEADER BIRU TUA (IDENTIK DENGAN DESAIN VISUAL) -->
+  <!-- TOP HEADER BIRU TUA -->
   <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
     <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between">
       <!-- Kiri: Logo Tut Wuri / Sekolah & Identitas -->
@@ -117,7 +125,7 @@
   <!-- BODY UTAMA: SIDEBAR KIRI + AREA DASHBOARD -->
   <div class="flex flex-1">
     
-    <!-- SIDEBAR NAVIGASI KIRI (Tampil di Laptop/Tablet seperti pada desain visual) -->
+    <!-- SIDEBAR NAVIGASI KIRI -->
     <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-5 shrink-0 shadow-inner">
       <a href="index.html" title="Dashboard Utama" class="p-2.5 rounded-xl bg-white/20 text-white shadow">
         <i data-lucide="layout-grid" class="w-5 h-5"></i>
@@ -128,7 +136,7 @@
       <a href="perpustakaan.html" title="2. Perpustakaan Digital" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="book-open" class="w-5 h-5"></i>
       </a>
-      <a href="eraport.html" title="3. E-Raport Online" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+      <a href="eraport.html" onclick="return handleProtectedNav(event, 'eraport.html', '3. E-Raport Online')" title="3. E-Raport Online (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
         <i data-lucide="award" class="w-5 h-5"></i>
       </a>
       <a href="asesmen.html" title="4. Asesmen Sumatif" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
@@ -137,7 +145,7 @@
       <a href="absensi.html" title="5. Absensi Online" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="fingerprint" class="w-5 h-5"></i>
       </a>
-      <a href="kepegawaian.html" title="6. Kepegawaian" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+      <a href="kepegawaian.html" onclick="return handleProtectedNav(event, 'kepegawaian.html', '6. Kepegawaian')" title="6. Kepegawaian (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
         <i data-lucide="users" class="w-5 h-5"></i>
       </a>
       <a href="wali-murid.html" title="7. Orang Tua Murid" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
@@ -148,7 +156,7 @@
     <!-- KONTEN UTAMA DASHBOARD -->
     <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
       
-      <!-- Judul Dashboard Utama (Sesuai Visual Desain) -->
+      <!-- Judul Dashboard Utama -->
       <div class="mb-6">
         <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight uppercase">
           DASHBOARD UTAMA - SIRANUK SDN RANUKLINDUNGAN I
@@ -158,10 +166,7 @@
         </p>
       </div>
 
-      <!-- GRID 7 KARTU VISUAL 3D:
-           - HP (Mobile): 2 Kolom (persis seperti tampilan HP di gambar visual)
-           - Laptop (Desktop lg): 4 Kolom di baris atas, 3 Kolom di baris bawah (persis seperti tampilan Laptop di gambar visual)
-      -->
+      <!-- GRID 7 KARTU VISUAL 3D -->
       <div id="siranukGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 perspective-grid">
         <!-- Kartu akan dirender otomatis oleh JavaScript -->
       </div>
@@ -169,9 +174,36 @@
     </main>
   </div>
 
+  <!-- MODAL POPUP PERINGATAN WAJIB LOGIN SSO (E-RAPORT & KEPEGAWAIAN) -->
+  <div id="accessDeniedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock-keyhole" class="w-7 h-7"></i>
+      </div>
+      
+      <h3 class="text-lg font-extrabold text-slate-800">
+        Mohon Maaf, Akses Terbatas
+      </h3>
+      
+      <p id="accessDeniedMessage" class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+        Mohon maaf, fitur <strong class="text-[#17365D]" id="deniedModuleName">ini</strong> hanya dapat diakses oleh <strong>Guru</strong> dan <strong>Kepala Sekolah</strong>. Silakan login terlebih dahulu melalui klik tombol <strong class="text-[#17365D]">Masuk SSO</strong> yang ada di pojok kanan atas halaman ini.
+      </p>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button type="button" onclick="closeAccessDeniedModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+          Tutup
+        </button>
+        <button type="button" onclick="redirectToLoginFromAlert()" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-300"></i>
+          <span>Klik Masuk SSO Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL LOGIN SSO TERPADU -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <h3 class="font-extrabold text-slate-800 text-base">Masuk ke SIRANUK</h3>
@@ -187,6 +219,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Peran Pengguna</label>
           <select id="loginRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 outline-none">
             <option value="GURU">Guru / Pegawai (NIP/NIK)</option>
+            <option value="KEPALA_SEKOLAH">Kepala Sekolah (NIP)</option>
             <option value="MURID">Murid (NISN)</option>
             <option value="WALI">Orang Tua Murid (NISN Anak)</option>
             <option value="ADMIN">Administrator Sekolah</option>
@@ -216,58 +249,123 @@
     // URL Deployment Google Apps Script Induk SIRANUK
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
 
-    // Daftar 7 Modul SIRANUK sesuai urutan & visual pada ilustrasi
+    // Daftar 7 Modul SIRANUK
     const MODULES = [
       {
         id: 1,
         title: "1. PPDB",
         subtitle: "Penerimaan Peserta Didik Baru",
         image: "assets/1-ppdb.png",
-        url: "ppdb.html"
+        url: "ppdb.html",
+        restricted: false
       },
       {
         id: 2,
         title: "2. Perpustakaan Digital",
         subtitle: "Katalog Buku & E-Book",
         image: "assets/2-perpustakaan.png",
-        url: "perpustakaan.html"
+        url: "perpustakaan.html",
+        restricted: false
       },
       {
         id: 3,
         title: "3. E-Raport Online",
         subtitle: "Laporan Hasil Belajar",
         image: "assets/3-eraport.png",
-        url: "eraport.html"
+        url: "eraport.html",
+        restricted: true
       },
       {
         id: 4,
         title: "4. Asesmen Sumatif",
         subtitle: "Ujian & Evaluasi Online",
         image: "assets/4-asesmen.png",
-        url: "asesmen.html"
+        url: "asesmen.html",
+        restricted: false
       },
       {
         id: 5,
         title: "5. Absensi Online",
         subtitle: "Presensi Kehadiran Murid",
         image: "assets/5-absensi.png",
-        url: "absensi.html"
+        url: "absensi.html",
+        restricted: false
       },
       {
         id: 6,
         title: "6. Kepegawaian",
         subtitle: "Data Guru & Tenaga Kependidikan",
         image: "assets/6-kepegawaian.png",
-        url: "kepegawaian.html"
+        url: "kepegawaian.html",
+        restricted: true
       },
       {
         id: 7,
         title: "7. Orang Tua Murid",
         subtitle: "(Portal Wali)",
         image: "assets/7-orangtua.png",
-        url: "wali-murid.html"
+        url: "wali-murid.html",
+        restricted: false
       }
     ];
+
+    // Cek apakah sesi saat ini adalah Guru atau Kepala Sekolah
+    function isGuruOrKepsekLoggedIn() {
+      const raw = sessionStorage.getItem('SIRANUK_SESSION');
+      if (!raw) return false;
+      try {
+        const user = JSON.parse(raw);
+        const role = String(user.role || "").toUpperCase();
+        const jabatan = String(user.jabatan || "").toUpperCase();
+        return (
+          role === "GURU" ||
+          role === "KEPALA_SEKOLAH" ||
+          role === "ADMIN" ||
+          jabatan.includes("GURU") ||
+          jabatan.includes("KEPALA SEKOLAH")
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Handler Navigasi Terproteksi (untuk Kartu & Sidebar)
+    function navigateModule(url, title, isRestricted) {
+      if (isRestricted && !isGuruOrKepsekLoggedIn()) {
+        openAccessDeniedModal(title);
+        return false;
+      }
+      window.location.href = url;
+      return true;
+    }
+
+    function handleProtectedNav(event, url, title) {
+      if (!isGuruOrKepsekLoggedIn()) {
+        event.preventDefault();
+        openAccessDeniedModal(title);
+        return false;
+      }
+      return true;
+    }
+
+    function openAccessDeniedModal(moduleTitle) {
+      document.getElementById('deniedModuleName').textContent = moduleTitle;
+      const modal = document.getElementById('accessDeniedModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAccessDeniedModal() {
+      const modal = document.getElementById('accessDeniedModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function redirectToLoginFromAlert() {
+      closeAccessDeniedModal();
+      openLoginModal();
+    }
 
     function renderDashboardCards() {
       const grid = document.getElementById('siranukGrid');
@@ -275,10 +373,19 @@
 
       MODULES.forEach((mod, idx) => {
         const card = document.createElement('div');
-        card.className = "siranuk-card p-4 sm:p-5 flex flex-col items-center justify-between text-center cursor-pointer select-none group";
-        card.onclick = () => window.location.href = mod.url;
+        card.className = "siranuk-card p-4 sm:p-5 flex flex-col items-center justify-between text-center cursor-pointer select-none group relative";
+        card.onclick = () => navigateModule(mod.url, mod.title, mod.restricted);
+
+        const lockBadge = mod.restricted
+          ? `<span title="Khusus Guru & Kepala Sekolah" class="absolute top-3 right-3 inline-flex items-center gap-1 bg-slate-100 group-hover:bg-amber-100 text-slate-500 group-hover:text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200 transition">
+               <i data-lucide="lock" class="w-3 h-3"></i>
+               <span>SSO</span>
+             </span>`
+          : '';
 
         card.innerHTML = `
+          ${lockBadge}
+
           <!-- Wadah Gambar Ilustrasi 3D -->
           <div class="w-full aspect-square max-w-[165px] sm:max-w-[190px] flex items-center justify-center my-1 card-3d-object">
             <img 
@@ -290,7 +397,7 @@
             />
           </div>
 
-          <!-- Judul Modul Bersih di Bagian Bawah Kartu (Persis seperti Visual Desain) -->
+          <!-- Judul Modul Bersih di Bagian Bawah Kartu -->
           <div class="mt-2 card-3d-label">
             <h3 class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-[#17365D] transition">
               ${mod.title}
@@ -334,7 +441,9 @@
 
     async function handleSSOLogin(e) {
       e.preventDefault();
-      const role = document.getElementById('loginRole').value;
+      const selectedRole = document.getElementById('loginRole').value;
+      // Normalisasi peran KEPALA_SEKOLAH ke GURU saat mengirim ke backend jika sheet memakai GURU
+      const backendRole = selectedRole === 'KEPALA_SEKOLAH' ? 'GURU' : selectedRole;
       const userId = document.getElementById('loginUserId').value.trim();
       const pin = document.getElementById('loginPin').value.trim();
       const errBox = document.getElementById('loginError');
@@ -347,11 +456,12 @@
       try {
         const res = await fetch(GAS_API_URL, {
           method: 'POST',
-          body: JSON.stringify({ action: 'sso_login', role, userId, pin })
+          body: JSON.stringify({ action: 'sso_login', role: backendRole, userId, pin })
         });
         const json = await res.json();
         if (json.status === 'success') {
-          sessionStorage.setItem('SIRANUK_SESSION', JSON.stringify(json.data));
+          const sessionData = { ...json.data, selectedRole };
+          sessionStorage.setItem('SIRANUK_SESSION', JSON.stringify(sessionData));
           updateSessionUI();
           closeLoginModal();
         } else {
