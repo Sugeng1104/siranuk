@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASAJ - SDN Ranuklindungan I</title>
+  <title>ASAJ - SIRANUK SDN Ranuklindungan I</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   
@@ -27,19 +27,33 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between items-center p-6 text-slate-800 relative">
 
-  <div class="absolute top-4 right-4 z-40">
-    <a href="admin-asaj.html" class="btn-3d inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-[0_4px_0_#1d4ed8] hover:shadow-[0_4px_0_#1e40af] active:translate-y-1 active:shadow-none transition-all">
+  <!-- BAR NAVIGASI ATAS: KEMBALI KE SIRANUK (KIRI) & ADMIN ASAJ (KANAN) -->
+  <div class="w-full max-w-4xl flex items-center justify-between z-40 mb-2">
+    <a href="index.html" class="btn-3d inline-flex items-center gap-2 bg-[#17365D] hover:bg-blue-900 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-[0_4px_0_#0f2440] transition-all">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
       </svg>
-      Admin
+      Portal SIRANUK
     </a>
+
+    <div class="flex items-center gap-2">
+      <span id="ssoBadge" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-emerald-200">
+        ● Sesi Guru Aktif
+      </span>
+      <a href="admin-asaj.html" class="btn-3d inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-[0_4px_0_#1d4ed8] hover:shadow-[0_4px_0_#1e40af] active:translate-y-1 active:shadow-none transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Admin
+      </a>
+    </div>
   </div>
 
-  <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-8 my-auto text-center border-4 border-indigo-100 relative mt-12 sm:mt-auto">
+  <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-8 my-auto text-center border-4 border-indigo-100 relative">
     
     <header class="flex flex-col items-center mb-6">
       <img src="logosd.png" alt="Logo SD" class="w-24 h-24 object-contain mb-4 drop-shadow-md animate-bounce" style="animation-duration: 3s;">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500 mb-1">Modul 4 • SIRANUK Terintegrasi</span>
       <h1 class="text-2xl md:text-4xl font-kids-title text-indigo-600 tracking-wide leading-tight">
         Selamat Datang di Asesmen Sumatif
       </h1>
@@ -94,10 +108,9 @@
   </div>
 
   <script>
-    // URL API yang mengarah langsung ke Web App Google Apps Script Anda
+    // URL API yang mengarah langsung ke Web App Google Apps Script ASAJ Anda
     const API_URL = 'https://script.google.com/macros/s/AKfycbx9wxwe9cgCNS_sG_bBOB3nYAnZEtmgdMIBS2qR4aT72zUWYDH-HqXFWuLRD5ZHWwY8/exec';
 
-    // Daftar pilihan warna cerah acak untuk tombol kelas anak SD
     const paletWarna = [
       { bg: '#FF5964', shadow: '#CC4750', text: '#FFFFFF' }, // Merah
       { bg: '#35A7FF', shadow: '#2A86CC', text: '#FFFFFF' }, // Biru
@@ -108,14 +121,26 @@
       { bg: '#F15BB5', shadow: '#C14991', text: '#FFFFFF' }  // Pink
     ];
 
-    // Ambil data otomatis saat halaman selesai dimuat di browser
     window.addEventListener('DOMContentLoaded', () => {
+      cekSesiSIRANUK();
       muatTombolKelas();
     });
 
-    /**
-     * Memanggil API Apps Script menggunakan Fetch API
-     */
+    // Cek apakah pengguna masuk membawa sesi SSO dari Portal Utama SIRANUK
+    function cekSesiSIRANUK() {
+      const rawSession = sessionStorage.getItem('SIRANUK_SESSION');
+      if (rawSession) {
+        try {
+          const user = JSON.parse(rawSession);
+          if (user.role === 'GURU' || user.role === 'ADMIN') {
+            const badge = document.getElementById('ssoBadge');
+            badge.textContent = `● ${user.nama}`;
+            badge.classList.remove('hidden');
+          }
+        } catch (e) {}
+      }
+    }
+
     function muatTombolKelas() {
       fetch(`${API_URL}?action=ambilKelas`)
         .then(response => response.json())
@@ -127,7 +152,6 @@
             loader.classList.add('hidden');
             container.classList.remove('hidden');
             
-            // Loop data kelas yang dikirim oleh Spreadsheet
             response.data.forEach((kelas, index) => {
               const warna = paletWarna[index % paletWarna.length];
               
@@ -135,14 +159,11 @@
               tombol.innerText = kelas.nama;
               tombol.className = "btn-3d font-bold py-4 px-2 rounded-2xl text-lg md:text-xl transition-all transform hover:scale-105";
               
-              // Memberikan style warna dinamis dan bayangan 3D
               tombol.style.backgroundColor = warna.bg;
               tombol.style.color = warna.text;
               tombol.style.boxShadow = `0 8px 0 ${warna.shadow}`;
               
-              // Mengirim parameter id dan nama kelas ke fungsi navigasi
               tombol.onclick = () => prosesNavigasi(kelas.id, kelas.nama);
-              
               container.appendChild(tombol);
             });
           } else {
@@ -155,26 +176,18 @@
         });
     }
 
-    /**
-     * Logika Navigasi Teroptimasi (Mengizinkan akses ke Kelas 4 dan Kelas 5)
-     */
     function prosesNavigasi(idKelas, namaKelas) {
-      // Normalisasi nama kelas (menghilangkan spasi dan ubah huruf jadi kecil)
       const namaBersih = namaKelas.toLowerCase().replace(/\s+/g, '');
 
-      // Cek apakah tombol yang diklik adalah Kelas 4 (berdasarkan string nama atau ID)
       if (namaBersih.includes('kelas4') || namaBersih.includes('kls4') || idKelas === '4') {
-        // Jika Kelas 4, langsung arahkan ke link GitHub Pages Anda
         window.location.href = 'https://sugeng1104.github.io/asaj-ranu1/asaj-kls-04.html';
       } else if (namaBersih === 'kelas5' || namaBersih === 'kls5' || ['5', '05', 'KLS-05'].includes(String(idKelas).trim().toUpperCase())) {
         window.location.href = 'https://sugeng1104.github.io/asaj-ranu1/asaj-kls-05.html';
       } else {
-        // Jika kelas lainnya, munculkan notifikasi penundaan ramah anak
         alert(`Halo! Ujian untuk ${namaKelas} belum dibuka atau sedang dipersiapkan oleh Bapak/Ibu Guru. Hubungi gurumu ya! 😊`);
       }
     }
 
-    // Fungsi Kontrol Tampilan Modal Petunjuk Penggunaan
     function bukaPetunjuk() {
       const modal = document.getElementById('modalPetunjuk');
       modal.classList.remove('hidden');
