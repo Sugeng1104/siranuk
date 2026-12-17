@@ -126,7 +126,7 @@
   <div class="flex flex-1">
     
     <!-- SIDEBAR NAVIGASI KIRI -->
-    <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-5 shrink-0 shadow-inner">
+    <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-4 shrink-0 shadow-inner">
       <a href="index.html" title="Dashboard Utama" class="p-2.5 rounded-xl bg-white/20 text-white shadow">
         <i data-lucide="layout-grid" class="w-5 h-5"></i>
       </a>
@@ -151,6 +151,9 @@
       <a href="wali-murid.html" title="7. Orang Tua Murid" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="heart-handshake" class="w-5 h-5"></i>
       </a>
+      <a href="kepala-sekolah.html" onclick="return handleProtectedNav(event, 'kepala-sekolah.html', '8. Kepala Sekolah Kepo')" title="8. Kepala Sekolah Kepo (Khusus Kepala Sekolah & Guru)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
+        <i data-lucide="search" class="w-5 h-5"></i>
+      </a>
     </aside>
 
     <!-- KONTEN UTAMA DASHBOARD -->
@@ -166,7 +169,7 @@
         </p>
       </div>
 
-      <!-- GRID 7 KARTU VISUAL 3D -->
+      <!-- GRID 8 KARTU VISUAL 3D (2 Baris x 4 Kolom) -->
       <div id="siranukGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 perspective-grid">
         <!-- Kartu akan dirender otomatis oleh JavaScript -->
       </div>
@@ -174,7 +177,7 @@
     </main>
   </div>
 
-  <!-- MODAL POPUP PERINGATAN WAJIB LOGIN SSO (E-RAPORT & KEPEGAWAIAN) -->
+  <!-- MODAL POPUP PERINGATAN WAJIB LOGIN SSO -->
   <div id="accessDeniedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
       <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
@@ -249,7 +252,7 @@
     // URL Deployment Google Apps Script Induk SIRANUK
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
 
-    // Daftar 7 Modul SIRANUK
+    // Daftar 8 Modul SIRANUK
     const MODULES = [
       {
         id: 1,
@@ -306,21 +309,32 @@
         image: "assets/7-orangtua.png",
         url: "wali-murid.html",
         restricted: false
+      },
+      {
+        id: 8,
+        title: "8. Kepala Sekolah Kepo",
+        subtitle: "Supervisi & Monitoring Sekolah",
+        image: "assets/8-kepsek-kepo.png",
+        url: "kepala-sekolah.html",
+        restricted: true
       }
     ];
 
-    // Cek apakah sesi saat ini adalah Guru atau Kepala Sekolah
+    // Cek apakah sesi saat ini adalah Guru, Kepala Sekolah, atau Admin
     function isGuruOrKepsekLoggedIn() {
       const raw = sessionStorage.getItem('SIRANUK_SESSION');
       if (!raw) return false;
       try {
         const user = JSON.parse(raw);
-        const role = String(user.role || "").toUpperCase();
-        const jabatan = String(user.jabatan || "").toUpperCase();
+        const role = String(user.role || user.Role_Sistem || "").toUpperCase();
+        const selectedRole = String(user.selectedRole || "").toUpperCase();
+        const jabatan = String(user.jabatan || user.Jabatan || "").toUpperCase();
         return (
           role === "GURU" ||
+          role === "KEPSEK" ||
           role === "KEPALA_SEKOLAH" ||
           role === "ADMIN" ||
+          selectedRole === "KEPALA_SEKOLAH" ||
           jabatan.includes("GURU") ||
           jabatan.includes("KEPALA SEKOLAH")
         );
@@ -391,7 +405,7 @@
             <img 
               src="${mod.image}" 
               alt="${mod.title}" 
-              class="w-full h-full object-contain float-anim"
+              class="w-full h-full object-contain float-anim rounded-2xl"
               style="animation-delay: ${idx * 0.3}s;"
               onerror="this.src='https://placehold.co/300x300/ffffff/17365D?text=${encodeURIComponent(mod.title)}'"
             />
@@ -442,7 +456,6 @@
     async function handleSSOLogin(e) {
       e.preventDefault();
       const selectedRole = document.getElementById('loginRole').value;
-      // Normalisasi peran KEPALA_SEKOLAH ke GURU saat mengirim ke backend jika sheet memakai GURU
       const backendRole = selectedRole === 'KEPALA_SEKOLAH' ? 'GURU' : selectedRole;
       const userId = document.getElementById('loginUserId').value.trim();
       const pin = document.getElementById('loginPin').value.trim();
@@ -464,6 +477,12 @@
           sessionStorage.setItem('SIRANUK_SESSION', JSON.stringify(sessionData));
           updateSessionUI();
           closeLoginModal();
+
+          // Jika login sebagai Kepala Sekolah, langsung arahkan ke kepala-sekolah.html
+          const roleServer = String(json.data.role || json.data.Role_Sistem || "").toUpperCase();
+          if (selectedRole === 'KEPALA_SEKOLAH' || roleServer === 'KEPSEK') {
+            window.location.href = 'kepala-sekolah.html';
+          }
         } else {
           errBox.textContent = json.message || 'ID Pengguna atau PIN salah.';
           errBox.classList.remove('hidden');
@@ -483,7 +502,7 @@
       const profileBox = document.getElementById('userProfileBox');
       if (raw) {
         const user = JSON.parse(raw);
-        document.getElementById('userNameDisplay').textContent = user.nama;
+        document.getElementById('userNameDisplay').textContent = user.nama || user.Nama_Lengkap || 'User';
         btnLogin.classList.add('hidden');
         profileBox.classList.remove('hidden');
         profileBox.classList.add('flex');
