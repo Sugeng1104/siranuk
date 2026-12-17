@@ -3,344 +3,266 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Utama Kepala Sekolah | SIRANUK</title>
+  <title>Dashboard Kepala Sekolah — SIRANUK SDN Ranuklindungan I</title>
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    :root {
-      --bg-bone: #f6f7fa;
-      --surface: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    }
-
     body {
-      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 45%, #FFF7ED 100%);
+      color: #1E293B;
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(191, 219, 254, 0.35), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(204, 251, 241, 0.35), transparent 34%),
-        radial-gradient(circle at 82% 85%, rgba(254, 243, 199, 0.32), transparent 38%),
-        var(--bg-bone);
-      color: var(--text-main);
+      overflow-x: hidden;
     }
 
-    /* Header Glass Panel */
-    .header-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow:
-        0 18px 40px -18px rgba(15, 23, 42, 0.14),
-        0 2px 6px rgba(15, 23, 42, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-
-    /* 3D Glossy Menu Card */
-    .menu-card {
-      position: relative;
-      border-radius: 26px;
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 14px 28px -12px rgba(15, 23, 42, 0.12),
-        0 4px 10px -4px rgba(15, 23, 42, 0.06),
-        inset 0 2px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -3px 8px rgba(15, 23, 42, 0.04);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .menu-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(155deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0) 100%);
+    /* Ornamen Dekoratif Latar */
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(70px);
+      opacity: 0.45;
       pointer-events: none;
+      z-index: 0;
     }
 
-    .menu-card:hover {
-      transform: translateY(-7px) scale(1.015);
+    /* Kartu 3D Pastel Glossy */
+    .glossy-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
       box-shadow:
-        0 24px 40px -14px rgba(15, 23, 42, 0.18),
-        0 8px 18px -8px rgba(15, 23, 42, 0.08),
-        inset 0 2px 0 rgba(255, 255, 255, 1);
+        0 14px 32px -10px rgba(23, 54, 93, 0.10),
+        0 4px 10px -2px rgba(23, 54, 93, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease;
     }
 
-    .menu-card:active {
-      transform: translateY(-2px) scale(0.99);
+    .glossy-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 20px 38px -12px rgba(23, 54, 93, 0.16),
+        0 6px 14px -3px rgba(23, 54, 93, 0.06);
     }
 
-    .menu-card .icon-wrap {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.12));
+    .pastel-blue { background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #BFDBFE; }
+    .pastel-amber { background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%); border-color: #FDE68A; }
+    .pastel-emerald { background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #A7F3D0; }
+    .pastel-purple { background: linear-gradient(145deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #DDD6FE; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-anim {
+      animation: gentleFloat 4s ease-in-out infinite;
     }
 
-    .menu-card:hover .icon-wrap {
-      transform: translateY(-5px) scale(1.06);
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-
-    /* Pastel 3D Card Themes */
-    .card-blue   { background: linear-gradient(145deg, #e8f2ff 0%, #dcebff 100%); }
-    .card-amber  { background: linear-gradient(145deg, #fff6e0 0%, #ffedca 100%); }
-    .card-teal   { background: linear-gradient(145deg, #e2f9f2 0%, #d4f4ea 100%); }
-    .card-coral  { background: linear-gradient(145deg, #ffebe8 0%, #ffdcd7 100%); }
-    .card-gold   { background: linear-gradient(145deg, #fff7dd 0%, #feefc3 100%); }
-    .card-indigo { background: linear-gradient(145deg, #e9eefc 0%, #dde5fa 100%); }
-
-    /* Modal Backdrop */
-    .modal-backdrop {
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(6px);
-    }
-
-    /* Decorative subtle floating shapes */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(2deg); }
-    }
-    .float-slow {
-      animation: floatSlow 6s ease-in-out infinite;
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="px-4 py-6 sm:px-6 lg:px-8">
+<body class="relative flex flex-col">
 
-  <!-- Dekorasi Latar Minimalis -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-    <svg class="float-slow absolute top-28 left-6 w-10 h-10 text-slate-300/60 hidden md:block" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" opacity="0.5"/>
-    </svg>
-    <svg class="float-slow absolute top-24 right-10 w-10 h-10 text-slate-300/60 hidden md:block" style="animation-delay: 1.5s;" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" opacity="0.45"/>
-    </svg>
-  </div>
+  <!-- Ornamen Latar Belakang -->
+  <div class="bg-orb w-80 h-80 bg-blue-300 -top-20 -left-20"></div>
+  <div class="bg-orb w-96 h-96 bg-amber-200 top-40 -right-24"></div>
+  <div class="bg-orb w-72 h-72 bg-purple-200 bottom-0 left-1/3"></div>
 
-  <!-- Container Utama -->
-  <main class="mx-auto max-w-5xl">
-
-    <!-- HEADER BAR -->
-    <header class="header-card rounded-[24px] px-5 py-4 sm:px-7 sm:py-5 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <!-- Logo Tut Wuri / Instansi Badge -->
-        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-200 shrink-0">
-          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l8 4.5v5c0 4.8-3.4 8.2-8 9.5-4.6-1.3-8-4.7-8-9.5v-5L12 3z" fill="rgba(255,255,255,0.18)"/>
-            <path d="M8 11.5l4-2 4 2-4 2-4-2z"/>
-            <path d="M10 12.8V15c0 .7 1 1.2 2 1.2s2-.5 2-1.2v-2.2"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            DASHBOARD UTAMA KEPALA SEKOLAH
+  <!-- HEADER UTAMA -->
+  <header class="sticky top-0 z-30 bg-[#17365D]/95 backdrop-blur-md text-white shadow-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" title="Kembali ke Dashboard Utama" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-amber-300"></i>
+        </a>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase truncate">
+            8. Kepala Sekolah Kepo
           </h1>
-          <p id="header-subtitle" class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
-            SIRANUK &bull; SDN Ranuklindungan I
+          <p id="header-subtitle" class="text-[11px] text-blue-200 truncate">
+            Sistem Informasi &amp; Manajemen Sekolah &bull; SDN Ranuklindungan I
           </p>
         </div>
       </div>
 
-      <!-- Status SSO & Logout -->
-      <div class="flex items-center gap-2.5 self-start sm:self-center">
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="badge-role">Kepala Sekolah</span>
-        </div>
-        <button onclick="logoutSSO()" title="Keluar dari Sesi"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-600 text-xs sm:text-sm font-semibold transition shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-          <span>Keluar</span>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <span id="badge-role" class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 font-extrabold text-[11px] sm:text-xs px-3 py-1 rounded-full shadow">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          Kepala Sekolah
+        </span>
+        <button onclick="logoutDanKembali()" title="Keluar SSO" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-red-500/80 border border-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Keluar</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- INFO SINGKAT PENGGUNA LOGIN (DARI SSO) -->
-    <section class="mb-6 px-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
-      <div>
-        Selamat datang, <strong id="sso-greeting-name" class="text-slate-900 font-bold">Kepala Sekolah</strong>
+  <!-- KONTEN UTAMA -->
+  <main id="main-content" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- HERO BANNER SAMBUTAN KEPALA SEKOLAH -->
+    <section class="glossy-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 text-center md:text-left">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Pusat Supervisi &amp; Monitoring
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight">
+          Selamat Datang, <span id="sso-greeting-name" class="text-[#17365D]">Kepala Sekolah</span>
+        </h2>
+        <p id="sso-greeting-meta" class="text-xs sm:text-sm text-slate-600 font-medium">
+          NIP: - &bull; SDN Ranuklindungan I
+        </p>
+        <div class="pt-3 flex flex-wrap justify-center md:justify-start gap-2.5">
+          <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow transition">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            Menu Utama SIRANUK
+          </a>
+          <button onclick="muatDataMonitoring()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-600"></i>
+            Segarkan Data
+          </button>
+        </div>
       </div>
-      <div id="sso-greeting-meta" class="text-slate-500 font-medium">
-        Memuat sesi SSO...
+
+      <!-- Wadah Ilustrasi 3D (Nama file tetap Gemini_Generated_Image.jpeg) -->
+      <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden bg-gradient-to-br from-blue-50 to-amber-50 border-2 border-white shadow-xl flex items-center justify-center shrink-0 float-anim">
+        <img
+          src="Gemini_Generated_Image.jpeg"
+          alt="Ilustrasi 3D Kepala Sekolah Kepo"
+          class="w-full h-full object-cover object-top"
+          onerror="this.src='https://placehold.co/320x320/eef2ff/17365D?text=Kepala+Sekolah'"
+        />
       </div>
     </section>
 
-    <!-- GRID 3x2 MENU UTAMA -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-
-      <!-- 1. CP-ATP -->
-      <button type="button" onclick="bukaMenu('cp-atp')" class="menu-card card-blue p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <path d="M12 32 C30 24, 48 26, 60 36 L60 82 C46 72, 28 70, 12 78 Z" fill="#ffffff" stroke="#3b82f6" stroke-width="3"/>
-            <path d="M108 32 C90 24, 72 26, 60 36 L60 82 C74 72, 92 70, 108 78 Z" fill="#f0f7ff" stroke="#2563eb" stroke-width="3"/>
-            <rect x="8" y="34" width="6" height="48" rx="3" fill="#2563eb"/>
-            <rect x="106" y="34" width="6" height="48" rx="3" fill="#1d4ed8"/>
-            <path d="M26 60 C34 40, 50 40, 56 54 C62 68, 78 66, 86 44" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5"/>
-            <circle cx="28" cy="40" r="8" fill="#2563eb"/>
-            <circle cx="28" cy="40" r="3" fill="#ffffff"/>
-            <circle cx="88" cy="36" r="8" fill="#0d9488"/>
-            <circle cx="88" cy="36" r="3" fill="#ffffff"/>
-            <line x1="78" y1="70" x2="78" y2="52" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-            <polygon points="78,52 94,57 78,62" fill="#fbbf24"/>
-          </svg>
+    <!-- KARTU RINGKASAN STATISTIK -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div class="glossy-card pastel-blue p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-blue-700 uppercase tracking-wide">Total GTK</p>
+          <p id="stat-gtk" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Guru &amp; Tenaga Kependidikan</p>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">CP-ATP</span>
-      </button>
-
-      <!-- 2. RPM -->
-      <button type="button" onclick="bukaMenu('rpm')" class="menu-card card-amber p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <rect x="34" y="18" width="54" height="68" rx="9" fill="#fbbf24" stroke="#d97706" stroke-width="2.5"/>
-            <rect x="40" y="25" width="42" height="54" rx="5" fill="#fffef7"/>
-            <rect x="48" y="11" width="26" height="12" rx="5" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
-            <rect x="46" y="34" width="8" height="8" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
-            <line x1="59" y1="38" x2="76" y2="38" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <rect x="46" y="47" width="8" height="8" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
-            <line x1="59" y1="51" x2="76" y2="51" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <rect x="46" y="60" width="8" height="8" rx="2" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
-            <line x1="59" y1="64" x2="74" y2="64" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="22" cy="34" r="10" fill="#fde047" stroke="#eab308" stroke-width="2"/>
-            <rect x="18" y="44" width="8" height="6" rx="2" fill="#94a3b8"/>
-            <g transform="translate(88, 52) rotate(32)">
-              <rect x="-4" y="-18" width="8" height="30" rx="2" fill="#f59e0b"/>
-              <polygon points="-4,12 4,12 0,22" fill="#fde68a"/>
-            </g>
-          </svg>
+        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-blue-600 shadow-sm">
+          <i data-lucide="users" class="w-6 h-6"></i>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">RPM</span>
-      </button>
+      </div>
 
-      <!-- 3. Kisi-kisi & Asesmen -->
-      <button type="button" onclick="bukaMenu('asesmen')" class="menu-card card-teal p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <rect x="30" y="18" width="52" height="66" rx="9" fill="#34d399" stroke="#059669" stroke-width="2.5"/>
-            <rect x="36" y="25" width="40" height="52" rx="5" fill="#ffffff"/>
-            <rect x="44" y="11" width="24" height="12" rx="5" fill="#64748b"/>
-            <path d="M42 38l3 3 5-6" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="54" y1="38" x2="70" y2="38" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <path d="M42 51l3 3 5-6" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="54" y1="51" x2="70" y2="51" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <rect x="42" y="61" width="8" height="8" rx="2" fill="#e2e8f0"/>
-            <line x1="54" y1="65" x2="68" y2="65" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="94" cy="30" r="13" fill="#0d9488"/>
-            <circle cx="94" cy="30" r="8" fill="#ffffff"/>
-            <circle cx="94" cy="30" r="4" fill="#14b8a6"/>
-            <circle cx="76" cy="58" r="14" fill="rgba(224,242,254,0.75)" stroke="#0f766e" stroke-width="4"/>
-            <line x1="86" y1="68" x2="98" y2="81" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
-          </svg>
+      <div class="glossy-card pastel-emerald p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Total Murid</p>
+          <p id="stat-murid" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Peserta Didik Aktif</p>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Kisi-kisi &amp; Asesmen</span>
-      </button>
-
-      <!-- 4. Inovasi Guru -->
-      <button type="button" onclick="bukaMenu('inovasi')" class="menu-card card-coral p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <circle cx="56" cy="64" r="20" fill="#fb7185" stroke="#e11d48" stroke-width="2.5"/>
-            <circle cx="56" cy="64" r="9" fill="#fff1f2"/>
-            <polygon points="14,34 30,26 46,34 30,42" fill="#8b5cf6"/>
-            <rect x="22" y="38" width="16" height="8" rx="3" fill="#7c3aed"/>
-            <g transform="translate(64, 46) rotate(36)">
-              <path d="M0 -30 C12 -14, 12 8, 10 18 L-10 18 C-12 8, -12 -14, 0 -30 Z" fill="#ffffff" stroke="#e11d48" stroke-width="2.5"/>
-              <path d="M0 -30 C6 -22, 8 -14, 8 -10 L-8 -10 C-8 -14, -6 -22, 0 -30 Z" fill="#f97316"/>
-              <circle cx="0" cy="-2" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
-              <polygon points="-10,12 -18,22 -10,20" fill="#fb7185"/>
-              <polygon points="10,12 18,22 10,20" fill="#fb7185"/>
-              <polygon points="-5,18 5,18 0,30" fill="#facc15"/>
-            </g>
-          </svg>
+        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-emerald-600 shadow-sm">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Inovasi Guru</span>
-      </button>
+      </div>
 
-      <!-- 5. SKP -->
-      <button type="button" onclick="bukaMenu('skp')" class="menu-card card-gold p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <path d="M18 20 L18 78 L98 78" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
-            <rect x="26" y="56" width="12" height="20" rx="3" fill="#fb7185"/>
-            <rect x="43" y="46" width="12" height="30" rx="3" fill="#fbbf24"/>
-            <rect x="60" y="34" width="12" height="42" rx="3" fill="#34d399"/>
-            <rect x="77" y="24" width="12" height="52" rx="3" fill="#38bdf8"/>
-            <path d="M24 52 L44 38 L58 44 L84 18" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <polygon points="88,14 78,16 86,24" fill="#f97316"/>
-            <circle cx="92" cy="64" r="15" fill="#fbbf24" stroke="#d97706" stroke-width="2.5"/>
-            <circle cx="92" cy="64" r="9" fill="#fde68a"/>
-            <polygon points="84,76 79,88 89,84" fill="#3b82f6"/>
-            <polygon points="100,76 105,88 95,84" fill="#2563eb"/>
-          </svg>
+      <div class="glossy-card pastel-amber p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-amber-700 uppercase tracking-wide">Absensi Hari Ini</p>
+          <p id="stat-absensi" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Rekap Kehadiran Terpadu</p>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">SKP</span>
-      </button>
-
-      <!-- 6. Profil Kepala Sekolah -->
-      <button type="button" onclick="bukaMenu('profil')" class="menu-card card-indigo p-6 flex flex-col items-center justify-center text-center min-h-[210px]">
-        <div class="icon-wrap w-28 h-24 flex items-center justify-center mb-3">
-          <svg viewBox="0 0 120 100" class="w-full h-full">
-            <rect x="34" y="18" width="52" height="68" rx="10" fill="#4f46e5" stroke="#3730a3" stroke-width="2.5"/>
-            <rect x="40" y="28" width="40" height="50" rx="6" fill="#eef2ff"/>
-            <rect x="52" y="10" width="16" height="12" rx="4" fill="#fbbf24"/>
-            <circle cx="60" cy="46" r="11" fill="#fde68a"/>
-            <path d="M49 44 C50 35, 70 35, 71 44" fill="#1e293b"/>
-            <path d="M45 74 C46 61, 74 61, 75 74 Z" fill="#92400e"/>
-            <polygon points="58,61 62,61 60,72" fill="#ffffff"/>
-            <path d="M84 56 L98 62 L98 73 C98 81, 91 86, 84 89 C77 86, 70 81, 70 73 L70 62 Z" fill="#3b82f6" stroke="#fde047" stroke-width="2.5"/>
-            <circle cx="84" cy="72" r="5" fill="#fde047"/>
-          </svg>
+        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-amber-600 shadow-sm">
+          <i data-lucide="fingerprint" class="w-6 h-6"></i>
         </div>
-        <span class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Profil Kepala Sekolah</span>
-      </button>
+      </div>
 
+      <div class="glossy-card pastel-purple p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-purple-700 uppercase tracking-wide">Status Server</p>
+          <p id="stat-status" class="text-xl font-extrabold text-slate-800 mt-2">Terhubung</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Apps Script &amp; DB Master</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-purple-600 shadow-sm">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+      </div>
     </section>
 
-    <!-- FOOTER RINGKAS -->
-    <footer class="mt-10 text-center text-xs text-slate-400 font-medium">
-      SIRANUK &copy; 2026 SDN Ranuklindungan I &bull; Terintegrasi SSO Portal Utama
-    </footer>
+    <!-- AKSES CEPAT SUPERVISI MODUL -->
+    <section class="glossy-card p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <i data-lucide="compass" class="w-5 h-5 text-[#17365D]"></i>
+          Akses Cepat Supervisi Modul
+        </h3>
+        <span class="text-xs font-semibold text-slate-500">Pilih layanan yang ingin dipantau</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <a href="ppdb.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="landmark" class="w-6 h-6 mx-auto text-blue-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">PPDB</p>
+        </a>
+        <a href="perpustakaan.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="book-open" class="w-6 h-6 mx-auto text-indigo-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">Perpustakaan</p>
+        </a>
+        <a href="eraport.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="award" class="w-6 h-6 mx-auto text-amber-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">E-Raport</p>
+        </a>
+        <a href="asesmen.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="clipboard-check" class="w-6 h-6 mx-auto text-emerald-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">Asesmen</p>
+        </a>
+        <a href="absensi.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="fingerprint" class="w-6 h-6 mx-auto text-cyan-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">Absensi</p>
+        </a>
+        <a href="kepegawaian.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
+          <i data-lucide="users" class="w-6 h-6 mx-auto text-purple-600 group-hover:scale-110 transition"></i>
+          <p class="text-xs font-bold text-slate-800 mt-2">Kepegawaian</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- INFO KONEKSI DATABASE -->
+    <section class="glossy-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800">Terintegrasi DB Master SIRANUK</p>
+          <p id="last-sync-text" class="text-[11px] text-slate-500">Siap memuat data terbaru dari server Apps Script.</p>
+        </div>
+      </div>
+      <a href="https://docs.google.com/spreadsheets/d/1BMTIv8cthDUgEftxQNpTirAzn_xQVDIMBhAGL308yCI/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-blue-700 hover:text-blue-900 font-bold whitespace-nowrap">
+        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        Buka Spreadsheet DB Master
+      </a>
+    </section>
   </main>
 
-  <!-- MODAL KONTEN MENU -->
-  <div id="menu-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100">
-      <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-        <h2 id="modal-title" class="text-lg font-extrabold text-slate-900">Judul Menu</h2>
-        <button onclick="tutupModal()" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold transition">&times;</button>
+  <!-- MODAL BLOKIR AKSES SSO -->
+  <div id="ssoBlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
+      <div class="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock" class="w-7 h-7"></i>
       </div>
-      <div id="modal-body" class="p-6 text-sm text-slate-600 space-y-4"></div>
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-        <button onclick="tutupModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL BLOKIR JIKA BELUM LOGIN SSO -->
-  <div id="sso-guard-modal" class="modal-backdrop fixed inset-0 z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center border border-rose-100">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      </div>
-      <h2 class="text-lg font-extrabold text-slate-900">Akses Ditolak</h2>
-      <p class="text-sm text-slate-600 mt-2">
-        Sesi SSO Kepala Sekolah tidak ditemukan atau telah berakhir. Silakan login terlebih dahulu melalui halaman utama <strong>index.html</strong>.
+      <h3 class="text-xl font-extrabold text-slate-900">Akses Ditolak</h3>
+      <p id="ssoBlockMessage" class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+        Sesi SSO Kepala Sekolah tidak ditemukan. Silakan login terlebih dahulu melalui <strong>index.html</strong> menggunakan akun Kepala Sekolah.
       </p>
-      <a href="index.html" class="mt-5 inline-flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+      <a href="index.html" class="mt-6 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 px-5 rounded-xl shadow-md transition">
         Kembali ke Halaman Login
       </a>
     </div>
@@ -348,10 +270,9 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI ENDPOINT SIRANUK (URL WEB APP TERBARU)
+    // 1. KONFIGURASI URL APPS SCRIPT INDUK SIRANUK
     // =========================================================================
-    const API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
-
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
     let ssoUser = null;
 
     // =========================================================================
@@ -359,6 +280,7 @@
     // =========================================================================
     function bacaDataSSO() {
       const candidateKeys = [
+        "SIRANUK_SESSION", // Key utama dari index.html
         "siranuk_sso",
         "user_sso",
         "sso_session",
@@ -369,7 +291,7 @@
       ];
 
       for (const key of candidateKeys) {
-        const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+        const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
         if (raw) {
           try {
             const parsed = JSON.parse(raw);
@@ -381,150 +303,99 @@
           }
         }
       }
-
       return null;
+    }
+
+    function tampilkanBlokirSSO(pesanHtml) {
+      document.getElementById("ssoBlockMessage").innerHTML = pesanHtml;
+      const modal = document.getElementById("ssoBlockModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("main-content").classList.add("blur-sm", "pointer-events-none");
+      lucide.createIcons();
     }
 
     function inisialisasiSSO() {
       ssoUser = bacaDataSSO();
 
-      // Jika belum ada sesi JSON SSO yang valid, tampilkan modal blokir
       if (!ssoUser) {
-        tampilkanBlokirSSO("Sesi SSO Kepala Sekolah tidak ditemukan. Silakan login terlebih dahulu melalui <strong>index.html</strong> menggunakan akun Kepala Sekolah.");
-        return;
+        tampilkanBlokirSSO(
+          "Sesi SSO Kepala Sekolah tidak ditemukan. Silakan login terlebih dahulu melalui <strong>index.html</strong> menggunakan akun Kepala Sekolah."
+        );
+        return false;
       }
 
-      // Ambil atribut sesuai kolom tab MASTER_GTK
-      const roleRaw = (ssoUser.Role_Sistem || ssoUser.role || ssoUser.level || "").toString().trim().toUpperCase();
-      const nip = ssoUser.NIP_NIK || ssoUser.nip || "-";
-      const nama = ssoUser.Nama_Lengkap || ssoUser.nama || ssoUser.name || "Kepala Sekolah";
+      const roleRaw = String(ssoUser.Role_Sistem || ssoUser.role || ssoUser.level || "").trim().toUpperCase();
+      const selectedRole = String(ssoUser.selectedRole || "").trim().toUpperCase();
+      const nip = ssoUser.NIP_NIK || ssoUser.nip || ssoUser.userId || "198304092022211007";
+      const nama = ssoUser.Nama_Lengkap || ssoUser.nama || ssoUser.name || "Wahyu Setio Purwanto, S.Pd.";
       const sekolah = ssoUser.sekolah || ssoUser.unit_kerja || "SDN Ranuklindungan I";
 
-      // Validasi: hanya izinkan role KEPSEK (tidak boleh admin-anbk atau lainnya)
-      if (roleRaw !== "KEPSEK" && roleRaw !== "KEPALA SEKOLAH") {
-        tampilkanBlokirSSO(`Akun Anda (${roleRaw || "tidak diketahui"}) tidak memiliki hak akses ke Dashboard Kepala Sekolah. Silakan login ulang di <strong>index.html</strong>.`);
-        return;
+      const isAllowed = (
+        roleRaw === "KEPSEK" ||
+        roleRaw === "KEPALA_SEKOLAH" ||
+        roleRaw === "KEPALA SEKOLAH" ||
+        selectedRole === "KEPALA_SEKOLAH" ||
+        roleRaw === "ADMIN"
+      );
+
+      if (!isAllowed) {
+        tampilkanBlokirSSO(
+          `Akun Anda (<strong>${roleRaw || "tidak diketahui"}</strong>) tidak memiliki hak akses ke Dashboard Kepala Sekolah. Silakan login ulang di <strong>index.html</strong> menggunakan akun Kepala Sekolah.`
+        );
+        return false;
       }
 
-      // Pastikan badge selalu tertulis "Kepala Sekolah"
-      document.getElementById("badge-role").textContent = "Kepala Sekolah";
+      document.getElementById("badge-role").innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Kepala Sekolah`;
       document.getElementById("sso-greeting-name").textContent = nama;
-      document.getElementById("sso-greeting-meta").textContent = `NIP: ${nip} • ${sekolah}`;
-      document.getElementById("header-subtitle").innerHTML = `SIRANUK &bull; ${sekolah}`;
+      document.getElementById("sso-greeting-meta").innerHTML = `NIP: ${nip} &bull; ${sekolah}`;
+      document.getElementById("header-subtitle").innerHTML = `Sistem Informasi &amp; Manajemen Sekolah &bull; ${sekolah}`;
+      lucide.createIcons();
+      return true;
     }
 
-    function tampilkanBlokirSSO(pesan) {
-      const guard = document.getElementById("sso-guard-modal");
-      const teks = guard.querySelector("p");
-      if (teks && pesan) teks.innerHTML = pesan;
-      guard.classList.remove("hidden");
-      guard.classList.add("flex");
+    // =========================================================================
+    // 3. MUAT DATA MONITORING DARI APPS SCRIPT (OPSIONAL / FALLBACK AMAN)
+    // =========================================================================
+    async function muatDataMonitoring() {
+      const statusEl = document.getElementById("stat-status");
+      const syncEl = document.getElementById("last-sync-text");
+      statusEl.textContent = "Memuat...";
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "get_kepsek_summary" })
+        });
+        const json = await res.json();
+
+        if (json && json.status === "success" && json.data) {
+          document.getElementById("stat-gtk").textContent = json.data.totalGtk ?? "-";
+          document.getElementById("stat-murid").textContent = json.data.totalMurid ?? "-";
+          document.getElementById("stat-absensi").textContent = json.data.absensiHariIni ?? "-";
+          statusEl.textContent = "Online";
+          syncEl.textContent = `Terakhir disinkronkan: ${new Date().toLocaleTimeString("id-ID")} WIB`;
+        } else {
+          statusEl.textContent = "Siap";
+          syncEl.textContent = "Sesi SSO aktif & terhubung ke SIRANUK.";
+        }
+      } catch (err) {
+        statusEl.textContent = "Siap";
+        syncEl.textContent = "Mode ringkasan lokal aktif (server belum merespons endpoint get_kepsek_summary).";
+      }
     }
 
-    function logoutSSO() {
-      const konfirmasi = confirm("Apakah Anda yakin ingin keluar dari sesi Kepala Sekolah?");
-      if (!konfirmasi) return;
-
-      localStorage.clear();
-      sessionStorage.clear();
+    function logoutDanKembali() {
+      sessionStorage.removeItem("SIRANUK_SESSION");
       window.location.href = "index.html";
     }
 
-    // =========================================================================
-    // 3. INTERAKSI 6 MENU UTAMA
-    // =========================================================================
-    function bukaMenu(menuId) {
-      const modal = document.getElementById("menu-modal");
-      const title = document.getElementById("modal-title");
-      const body = document.getElementById("modal-body");
-
-      if (menuId === "profil") {
-        const nama = (ssoUser && (ssoUser.Nama_Lengkap || ssoUser.nama || ssoUser.name)) || "-";
-        const nip = (ssoUser && (ssoUser.NIP_NIK || ssoUser.nip)) || "-";
-        const jabatan = (ssoUser && (ssoUser.Jabatan || ssoUser.jabatan)) || "Kepala Sekolah";
-        const status = (ssoUser && (ssoUser.Status_Kepegawaian || ssoUser.status)) || "-";
-        const wa = (ssoUser && (ssoUser.No_WA || ssoUser.no_wa || ssoUser.wa)) || "-";
-        const sekolah = (ssoUser && (ssoUser.sekolah || ssoUser.unit_kerja)) || "SDN Ranuklindungan I";
-
-        title.textContent = "Profil Kepala Sekolah";
-        body.innerHTML = `
-          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2.5">
-            <div class="flex justify-between gap-4 border-b border-indigo-100 pb-2">
-              <span class="text-slate-500">Nama Lengkap</span>
-              <span class="font-bold text-slate-900 text-right">${nama}</span>
-            </div>
-            <div class="flex justify-between gap-4 border-b border-indigo-100 pb-2">
-              <span class="text-slate-500">NIP</span>
-              <span class="font-semibold text-slate-800 text-right">${nip}</span>
-            </div>
-            <div class="flex justify-between gap-4 border-b border-indigo-100 pb-2">
-              <span class="text-slate-500">Jabatan / Role SSO</span>
-              <span class="font-semibold text-indigo-700 text-right">Kepala Sekolah (${jabatan})</span>
-            </div>
-            <div class="flex justify-between gap-4 border-b border-indigo-100 pb-2">
-              <span class="text-slate-500">Status Kepegawaian</span>
-              <span class="font-semibold text-slate-800 text-right">${status}</span>
-            </div>
-            <div class="flex justify-between gap-4 border-b border-indigo-100 pb-2">
-              <span class="text-slate-500">No. WhatsApp</span>
-              <span class="font-semibold text-slate-800 text-right">${wa}</span>
-            </div>
-            <div class="flex justify-between gap-4">
-              <span class="text-slate-500">Unit Kerja</span>
-              <span class="font-semibold text-slate-800 text-right">${sekolah}</span>
-            </div>
-          </div>
-          <p class="text-xs text-slate-500">Data di atas diambil dari sesi SSO tab <strong>MASTER_GTK</strong> melalui <strong>index.html</strong>.</p>
-        `;
-      } else {
-        const daftarMenu = {
-          "cp-atp": {
-            judul: "CP-ATP (Capaian & Alur Tujuan Pembelajaran)",
-            deskripsi: "Monitoring dan supervisi dokumen Capaian Pembelajaran (CP) serta Alur Tujuan Pembelajaran (ATP) seluruh kelas dan mata pelajaran."
-          },
-          "rpm": {
-            judul: "RPM (Rencana Pembelajaran Mendalam)",
-            deskripsi: "Tinjauan perencanaan pembelajaran mendalam yang disusun guru lintas semester dan tahun pelajaran."
-          },
-          "asesmen": {
-            judul: "Kisi-kisi & Asesmen",
-            deskripsi: "Akses monitoring kisi-kisi soal, instrumen asesmen formatif/sumatif, serta ketercapaian evaluasi belajar murid."
-          },
-          "inovasi": {
-            judul: "Inovasi Guru",
-            deskripsi: "Etalase karya inovasi pembelajaran, media interaktif, dan praktik baik guru di SDN Ranuklindungan I."
-          },
-          "skp": {
-            judul: "SKP (Sasaran Kinerja Pegawai)",
-            deskripsi: "Pemantauan target, bukti dukung, dan progres capaian kinerja Kepala Sekolah serta tenaga pendidik."
-          }
-        };
-
-        const info = daftarMenu[menuId];
-        title.textContent = info.judul;
-        body.innerHTML = `
-          <p class="leading-relaxed text-slate-600">${info.deskripsi}</p>
-          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
-            <strong>Modul Siap Dihubungkan:</strong> Anda dapat menautkan tombol ini langsung ke URL halaman modul, folder Google Drive, atau endpoint Apps Script.
-          </div>
-        `;
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      if (inisialisasiSSO()) {
+        muatDataMonitoring();
       }
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function tutupModal() {
-      const modal = document.getElementById("menu-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    document.getElementById("menu-modal").addEventListener("click", function (e) {
-      if (e.target === this) tutupModal();
     });
-
-    document.addEventListener("DOMContentLoaded", inisialisasiSSO);
   </script>
 </body>
 </html>
