@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Kepala Sekolah — SIRANUK SDN Ranuklindungan I</title>
+  <title>DASHBOARD UTAMA KEPALA SEKOLAH — SIRANUK</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,242 +15,165 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 45%, #FFF7ED 100%);
+      background-color: #F4F6F9;
       color: #1E293B;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* Ornamen Dekoratif Latar */
-    .bg-orb {
-      position: fixed;
-      border-radius: 9999px;
-      filter: blur(70px);
-      opacity: 0.45;
-      pointer-events: none;
-      z-index: 0;
+    /* Perspektif 3D pada Grid Kartu (sama seperti index.html) */
+    .perspective-grid {
+      perspective: 1200px;
     }
 
     /* Kartu 3D Pastel Glossy */
-    .glossy-card {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 24px;
+    .siranuk-card {
+      border-radius: 22px;
+      border: 2px solid #FFFFFF;
       box-shadow:
-        0 14px 32px -10px rgba(23, 54, 93, 0.10),
-        0 4px 10px -2px rgba(23, 54, 93, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease;
+        0 10px 24px -6px rgba(15, 23, 42, 0.08),
+        0 4px 10px -2px rgba(15, 23, 42, 0.04),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
-    .glossy-card:hover {
-      transform: translateY(-4px);
+    .siranuk-card:hover {
       box-shadow:
-        0 20px 38px -12px rgba(23, 54, 93, 0.16),
-        0 6px 14px -3px rgba(23, 54, 93, 0.06);
+        0 22px 34px -8px rgba(23, 54, 93, 0.16),
+        0 10px 18px -4px rgba(23, 54, 93, 0.08);
     }
 
-    .pastel-blue { background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #BFDBFE; }
-    .pastel-amber { background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%); border-color: #FDE68A; }
-    .pastel-emerald { background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #A7F3D0; }
-    .pastel-purple { background: linear-gradient(145deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #DDD6FE; }
+    /* Tema Warna Pastel sesuai Referensi */
+    .card-pastel-blue    { background: linear-gradient(155deg, #F0F7FF 0%, #DBEAFE 100%); }
+    .card-pastel-yellow  { background: linear-gradient(155deg, #FFFDF0 0%, #FEF3C7 100%); }
+    .card-pastel-mint    { background: linear-gradient(155deg, #F0FDFA 0%, #CCFBF1 100%); }
+    .card-pastel-pink    { background: linear-gradient(155deg, #FFF1F2 0%, #FFE4E6 100%); }
+    .card-pastel-gold    { background: linear-gradient(155deg, #FEFCE8 0%, #FDE68A 100%); }
+    .card-pastel-sky     { background: linear-gradient(155deg, #F0F9FF 0%, #E0E7FF 100%); }
+
+    /* Objek 3D Melayang di Tengah Kartu */
+    .card-3d-object {
+      transform: translateZ(32px);
+      transition: transform 0.3s ease;
+    }
+
+    .siranuk-card:hover .card-3d-object {
+      transform: translateZ(48px) scale(1.07);
+    }
+
+    .card-3d-label {
+      transform: translateZ(18px);
+    }
 
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
     .float-anim {
-      animation: gentleFloat 4s ease-in-out infinite;
+      animation: gentleFloat 3.8s ease-in-out infinite;
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop-in {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="relative flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Ornamen Latar Belakang -->
-  <div class="bg-orb w-80 h-80 bg-blue-300 -top-20 -left-20"></div>
-  <div class="bg-orb w-96 h-96 bg-amber-200 top-40 -right-24"></div>
-  <div class="bg-orb w-72 h-72 bg-purple-200 bottom-0 left-1/3"></div>
-
-  <!-- HEADER UTAMA -->
-  <header class="sticky top-0 z-30 bg-[#17365D]/95 backdrop-blur-md text-white shadow-lg border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- TOP HEADER BIRU TUA (Sama persis dengan index.html) -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Kiri: Logo Sekolah & Identitas -->
       <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" title="Kembali ke Dashboard Utama" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition shrink-0">
-          <i data-lucide="arrow-left" class="w-4 h-4 text-amber-300"></i>
-        </a>
+        <div class="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i data-lucide="school" class="w-5 h-5 text-amber-300"></i>
+        </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase truncate">
-            8. Kepala Sekolah Kepo
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase leading-tight truncate">
+            DASHBOARD UTAMA KEPALA SEKOLAH
           </h1>
-          <p id="header-subtitle" class="text-[11px] text-blue-200 truncate">
-            Sistem Informasi &amp; Manajemen Sekolah &bull; SDN Ranuklindungan I
+          <p id="header-subtitle" class="text-[11px] sm:text-xs text-blue-200 leading-tight truncate">
+            Sistem Informasi &amp; Manajemen Sekolah • SDN Ranuklindungan I
           </p>
         </div>
       </div>
 
+      <!-- Kanan: Badge Peran & Tombol Keluar -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <span id="badge-role" class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 font-extrabold text-[11px] sm:text-xs px-3 py-1 rounded-full shadow">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          Kepala Sekolah
-        </span>
-        <button onclick="logoutDanKembali()" title="Keluar SSO" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-red-500/80 border border-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Keluar</span>
-        </button>
+        <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
+          <div class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          </div>
+          <span id="badge-role" class="text-xs font-bold hidden sm:inline">Kepala Sekolah</span>
+          <button onclick="logoutDanKembali()" title="Keluar SSO" class="text-blue-200 hover:text-red-300 ml-1 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- KONTEN UTAMA -->
-  <main id="main-content" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+  <!-- BODY UTAMA: SIDEBAR KIRI + AREA DASHBOARD (Sama persis dengan index.html) -->
+  <div class="flex flex-1">
 
-    <!-- HERO BANNER SAMBUTAN KEPALA SEKOLAH -->
-    <section class="glossy-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="space-y-2 text-center md:text-left">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          Pusat Supervisi &amp; Monitoring
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight">
-          Selamat Datang, <span id="sso-greeting-name" class="text-[#17365D]">Kepala Sekolah</span>
-        </h2>
-        <p id="sso-greeting-meta" class="text-xs sm:text-sm text-slate-600 font-medium">
-          NIP: - &bull; SDN Ranuklindungan I
-        </p>
-        <div class="pt-3 flex flex-wrap justify-center md:justify-start gap-2.5">
-          <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow transition">
-            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-            Menu Utama SIRANUK
-          </a>
-          <button onclick="muatDataMonitoring()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition">
-            <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-600"></i>
-            Segarkan Data
-          </button>
-        </div>
-      </div>
-
-      <!-- Wadah Ilustrasi 3D (Nama file tetap Gemini_Generated_Image.jpeg) -->
-      <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden bg-gradient-to-br from-blue-50 to-amber-50 border-2 border-white shadow-xl flex items-center justify-center shrink-0 float-anim">
-        <img
-          src="Gemini_Generated_Image.jpeg"
-          alt="Ilustrasi 3D Kepala Sekolah Kepo"
-          class="w-full h-full object-cover object-top"
-          onerror="this.src='https://placehold.co/320x320/eef2ff/17365D?text=Kepala+Sekolah'"
-        />
-      </div>
-    </section>
-
-    <!-- KARTU RINGKASAN STATISTIK -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      <div class="glossy-card pastel-blue p-5 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-blue-700 uppercase tracking-wide">Total GTK</p>
-          <p id="stat-gtk" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Guru &amp; Tenaga Kependidikan</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-blue-600 shadow-sm">
-          <i data-lucide="users" class="w-6 h-6"></i>
-        </div>
-      </div>
-
-      <div class="glossy-card pastel-emerald p-5 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Total Murid</p>
-          <p id="stat-murid" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Peserta Didik Aktif</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-emerald-600 shadow-sm">
-          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
-        </div>
-      </div>
-
-      <div class="glossy-card pastel-amber p-5 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-amber-700 uppercase tracking-wide">Absensi Hari Ini</p>
-          <p id="stat-absensi" class="text-3xl font-extrabold text-slate-800 mt-1">-</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Rekap Kehadiran Terpadu</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-amber-600 shadow-sm">
-          <i data-lucide="fingerprint" class="w-6 h-6"></i>
-        </div>
-      </div>
-
-      <div class="glossy-card pastel-purple p-5 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-purple-700 uppercase tracking-wide">Status Server</p>
-          <p id="stat-status" class="text-xl font-extrabold text-slate-800 mt-2">Terhubung</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Apps Script &amp; DB Master</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-purple-600 shadow-sm">
-          <i data-lucide="activity" class="w-6 h-6"></i>
-        </div>
-      </div>
-    </section>
-
-    <!-- AKSES CEPAT SUPERVISI MODUL -->
-    <section class="glossy-card p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
-          <i data-lucide="compass" class="w-5 h-5 text-[#17365D]"></i>
-          Akses Cepat Supervisi Modul
-        </h3>
-        <span class="text-xs font-semibold text-slate-500">Pilih layanan yang ingin dipantau</span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <a href="ppdb.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="landmark" class="w-6 h-6 mx-auto text-blue-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">PPDB</p>
-        </a>
-        <a href="perpustakaan.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="book-open" class="w-6 h-6 mx-auto text-indigo-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">Perpustakaan</p>
-        </a>
-        <a href="eraport.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="award" class="w-6 h-6 mx-auto text-amber-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">E-Raport</p>
-        </a>
-        <a href="asesmen.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="clipboard-check" class="w-6 h-6 mx-auto text-emerald-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">Asesmen</p>
-        </a>
-        <a href="absensi.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="fingerprint" class="w-6 h-6 mx-auto text-cyan-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">Absensi</p>
-        </a>
-        <a href="kepegawaian.html" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-center transition group">
-          <i data-lucide="users" class="w-6 h-6 mx-auto text-purple-600 group-hover:scale-110 transition"></i>
-          <p class="text-xs font-bold text-slate-800 mt-2">Kepegawaian</p>
-        </a>
-      </div>
-    </section>
-
-    <!-- INFO KONEKSI DATABASE -->
-    <section class="glossy-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-600">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-          <i data-lucide="database" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <p class="font-bold text-slate-800">Terintegrasi DB Master SIRANUK</p>
-          <p id="last-sync-text" class="text-[11px] text-slate-500">Siap memuat data terbaru dari server Apps Script.</p>
-        </div>
-      </div>
-      <a href="https://docs.google.com/spreadsheets/d/1BMTIv8cthDUgEftxQNpTirAzn_xQVDIMBhAGL308yCI/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-blue-700 hover:text-blue-900 font-bold whitespace-nowrap">
-        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-        Buka Spreadsheet DB Master
+    <!-- SIDEBAR NAVIGASI KIRI -->
+    <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-4 shrink-0 shadow-inner">
+      <a href="index.html" title="Kembali ke Dashboard Utama SIRANUK" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
       </a>
-    </section>
-  </main>
+      <a href="kepala-sekolah.html" title="Dashboard Kepala Sekolah" class="p-2.5 rounded-xl bg-white/20 text-white shadow">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('cp-atp')" title="CP-ATP" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="map" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('rpm')" title="RPM" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('kisi-asesmen')" title="Kisi-kisi & Asesmen" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="file-search" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('inovasi-guru')" title="Inovasi Guru" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="rocket" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('skp')" title="SKP" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="trending-up" class="w-5 h-5"></i>
+      </a>
+      <a href="#" onclick="bukaModulKepsek('profil-kepsek')" title="Profil Kepala Sekolah" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+        <i data-lucide="id-card" class="w-5 h-5"></i>
+      </a>
+    </aside>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <main id="main-content" class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
+
+      <!-- Baris Judul + Pill Akses Pimpinan (Sesuai Referensi) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight uppercase">
+            DASHBOARD UTAMA KEPALA SEKOLAH
+          </h2>
+          <p id="sso-greeting-meta" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+            Selamat datang, <span id="sso-greeting-name" class="font-bold text-[#17365D]">Kepala Sekolah</span> • Sistem Informasi &amp; Manajemen Sekolah
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 self-start sm:self-auto bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-extrabold text-slate-700">Akses Pimpinan</span>
+        </div>
+      </div>
+
+      <!-- GRID 6 KARTU VISUAL 3D (2 Baris x 3 Kolom di Desktop) -->
+      <div id="kepsekGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7 perspective-grid">
+        <!-- Kartu dirender otomatis oleh JavaScript -->
+      </div>
+
+    </main>
+  </div>
 
   <!-- MODAL BLOKIR AKSES SSO -->
   <div id="ssoBlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -262,25 +185,93 @@
       <p id="ssoBlockMessage" class="text-sm text-slate-600 mt-2.5 leading-relaxed">
         Sesi SSO Kepala Sekolah tidak ditemukan. Silakan login terlebih dahulu melalui <strong>index.html</strong> menggunakan akun Kepala Sekolah.
       </p>
-      <a href="index.html" class="mt-6 w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 px-5 rounded-xl shadow-md transition">
+      <a href="index.html" class="mt-6 w-full inline-flex items-center justify-center gap-2 bg-[#17365D] hover:bg-blue-800 text-white font-bold text-sm py-3 px-5 rounded-xl shadow-md transition">
         Kembali ke Halaman Login
       </a>
     </div>
   </div>
 
+  <!-- MODAL INFORMASI / PROFIL KEPALA SEKOLAH -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="infoModalTitle" class="font-extrabold text-slate-800 text-base">Informasi Modul</h3>
+        <button onclick="tutupInfoModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="infoModalBody" class="mt-4 text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="tutupInfoModal()" class="px-5 py-2 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. KONFIGURASI URL APPS SCRIPT INDUK SIRANUK
+    // 1. KONFIGURASI MODUL KEPALA SEKOLAH (Gambar disimpan di folder assets/)
     // =========================================================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
+    const KEPSEK_MODULES = [
+      {
+        id: "cp-atp",
+        title: "CP-ATP",
+        subtitle: "Capaian & Alur Tujuan Pembelajaran",
+        image: "assets/kepsek-cp-atp.png",
+        cardClass: "card-pastel-blue",
+        url: "" // Isi nama file halaman tujuan jika sudah tersedia, misal: "cp-atp.html"
+      },
+      {
+        id: "rpm",
+        title: "RPM",
+        subtitle: "Rencana Pembelajaran Mendalam",
+        image: "assets/kepsek-rpm.png",
+        cardClass: "card-pastel-yellow",
+        url: ""
+      },
+      {
+        id: "kisi-asesmen",
+        title: "Kisi-kisi & Asesmen",
+        subtitle: "Supervisi Instrumen Evaluasi",
+        image: "assets/kepsek-kisi-asesmen.png",
+        cardClass: "card-pastel-mint",
+        url: ""
+      },
+      {
+        id: "inovasi-guru",
+        title: "Inovasi Guru",
+        subtitle: "Karya & Praktik Baik Pendidik",
+        image: "assets/kepsek-inovasi-guru.png",
+        cardClass: "card-pastel-pink",
+        url: ""
+      },
+      {
+        id: "skp",
+        title: "SKP",
+        subtitle: "Sasaran Kinerja Pegawai",
+        image: "assets/kepsek-skp.png",
+        cardClass: "card-pastel-gold",
+        url: ""
+      },
+      {
+        id: "profil-kepsek",
+        title: "Profil Kepala Sekolah",
+        subtitle: "Identitas & Data Pimpinan",
+        image: "assets/kepsek-profil.png",
+        cardClass: "card-pastel-sky",
+        url: ""
+      }
+    ];
+
     let ssoUser = null;
 
     // =========================================================================
-    // 2. VALIDASI & PEMBACAAN DATA SSO DARI index.html (Sesuai MASTER_GTK)
+    // 2. VALIDASI & PEMBACAAN DATA SSO DARI index.html (SIRANUK_SESSION)
     // =========================================================================
     function bacaDataSSO() {
       const candidateKeys = [
-        "SIRANUK_SESSION", // Key utama dari index.html
+        "SIRANUK_SESSION",
         "siranuk_sso",
         "user_sso",
         "sso_session",
@@ -298,9 +289,7 @@
             if (parsed && typeof parsed === "object") {
               return parsed;
             }
-          } catch (e) {
-            // Abaikan jika bukan JSON valid
-          }
+          } catch (e) {}
         }
       }
       return null;
@@ -346,43 +335,112 @@
         return false;
       }
 
-      document.getElementById("badge-role").innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Kepala Sekolah`;
+      document.getElementById("badge-role").textContent = "Kepala Sekolah";
       document.getElementById("sso-greeting-name").textContent = nama;
-      document.getElementById("sso-greeting-meta").innerHTML = `NIP: ${nip} &bull; ${sekolah}`;
+      document.getElementById("sso-greeting-meta").innerHTML = `Selamat datang, <strong class="text-[#17365D]">${nama}</strong> &bull; NIP: ${nip} &bull; ${sekolah}`;
       document.getElementById("header-subtitle").innerHTML = `Sistem Informasi &amp; Manajemen Sekolah &bull; ${sekolah}`;
-      lucide.createIcons();
       return true;
     }
 
     // =========================================================================
-    // 3. MUAT DATA MONITORING DARI APPS SCRIPT (OPSIONAL / FALLBACK AMAN)
+    // 3. RENDER 6 KARTU VISUAL 3D (Sama mekanisme tilt & float dengan index.html)
     // =========================================================================
-    async function muatDataMonitoring() {
-      const statusEl = document.getElementById("stat-status");
-      const syncEl = document.getElementById("last-sync-text");
-      statusEl.textContent = "Memuat...";
+    function renderKepsekCards() {
+      const grid = document.getElementById("kepsekGrid");
+      grid.innerHTML = "";
 
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "get_kepsek_summary" })
+      KEPSEK_MODULES.forEach((mod, idx) => {
+        const card = document.createElement("div");
+        card.className = `siranuk-card ${mod.cardClass} p-6 sm:p-7 flex flex-col items-center justify-between text-center cursor-pointer select-none group relative`;
+        card.onclick = () => bukaModulKepsek(mod.id);
+
+        card.innerHTML = `
+          <!-- Wadah Gambar Ilustrasi 3D -->
+          <div class="w-full aspect-square max-w-[165px] sm:max-w-[190px] flex items-center justify-center my-1 card-3d-object">
+            <img
+              src="${mod.image}"
+              alt="${mod.title}"
+              class="w-full h-full object-contain float-anim rounded-2xl"
+              style="animation-delay: ${idx * 0.3}s;"
+              onerror="this.src='https://placehold.co/300x300/ffffff/17365D?text=${encodeURIComponent(mod.title)}'"
+            />
+          </div>
+
+          <!-- Judul Modul Bersih di Bagian Bawah Kartu -->
+          <div class="mt-2 card-3d-label">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#17365D] transition">
+              ${mod.title}
+            </h3>
+            <p class="text-[11px] sm:text-xs text-slate-600 font-medium mt-0.5">
+              ${mod.subtitle}
+            </p>
+          </div>
+        `;
+
+        // Efek 3D Tilt Interaktif saat kursor bergerak di atas kartu
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotateX = (((y - rect.height / 2) / (rect.height / 2)) * -8).toFixed(2);
+          const rotateY = (((x - rect.width / 2) / (rect.width / 2)) * 8).toFixed(2);
+          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
         });
-        const json = await res.json();
 
-        if (json && json.status === "success" && json.data) {
-          document.getElementById("stat-gtk").textContent = json.data.totalGtk ?? "-";
-          document.getElementById("stat-murid").textContent = json.data.totalMurid ?? "-";
-          document.getElementById("stat-absensi").textContent = json.data.absensiHariIni ?? "-";
-          statusEl.textContent = "Online";
-          syncEl.textContent = `Terakhir disinkronkan: ${new Date().toLocaleTimeString("id-ID")} WIB`;
-        } else {
-          statusEl.textContent = "Siap";
-          syncEl.textContent = "Sesi SSO aktif & terhubung ke SIRANUK.";
-        }
-      } catch (err) {
-        statusEl.textContent = "Siap";
-        syncEl.textContent = "Mode ringkasan lokal aktif (server belum merespons endpoint get_kepsek_summary).";
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+        });
+
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function bukaModulKepsek(id) {
+      const mod = KEPSEK_MODULES.find((m) => m.id === id);
+      if (!mod) return;
+
+      if (mod.url) {
+        window.location.href = mod.url;
+        return;
       }
+
+      const titleEl = document.getElementById("infoModalTitle");
+      const bodyEl = document.getElementById("infoModalBody");
+
+      if (id === "profil-kepsek" && ssoUser) {
+        const nama = ssoUser.Nama_Lengkap || ssoUser.nama || "Wahyu Setio Purwanto, S.Pd.";
+        const nip = ssoUser.NIP_NIK || ssoUser.nip || ssoUser.userId || "198304092022211007";
+        const sekolah = ssoUser.sekolah || ssoUser.unit_kerja || "SDN Ranuklindungan I";
+
+        titleEl.textContent = "Profil Kepala Sekolah";
+        bodyEl.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+            <p><span class="font-bold text-slate-800">Nama:</span> ${nama}</p>
+            <p><span class="font-bold text-slate-800">NIP:</span> ${nip}</p>
+            <p><span class="font-bold text-slate-800">Jabatan:</span> Kepala Sekolah</p>
+            <p><span class="font-bold text-slate-800">Unit Kerja:</span> ${sekolah}</p>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = mod.title;
+        bodyEl.innerHTML = `
+          <p>Halaman modul <strong>${mod.title}</strong> (${mod.subtitle}) siap dihubungkan.</p>
+          <p class="text-xs text-slate-500">Nanti cukup isi properti <code>url</code> pada array <code>KEPSEK_MODULES</code> di dalam kode <code>kepala-sekolah.html</code>.</p>
+        `;
+      }
+
+      const modal = document.getElementById("infoModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function tutupInfoModal() {
+      const modal = document.getElementById("infoModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     function logoutDanKembali() {
@@ -391,10 +449,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      lucide.createIcons();
-      if (inisialisasiSSO()) {
-        muatDataMonitoring();
-      }
+      renderKepsekCards();
+      inisialisasiSSO();
     });
   </script>
 </body>
