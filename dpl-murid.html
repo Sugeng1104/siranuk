@@ -37,6 +37,11 @@
       text-align: center;
       white-space: nowrap;
     }
+    .table-black-border thead th.th-wrap {
+      white-space: normal;
+      min-width: 165px;
+      line-height: 1.3;
+    }
     .table-black-border tbody tr:hover {
       background-color: #F8FAFC;
     }
@@ -116,7 +121,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 no-print">
-        <button onclick="muatDataPredikat()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-full transition">
+        <button onclick="muatSemuaData()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-full transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Muat Ulang</span>
         </button>
@@ -207,14 +212,14 @@
       </section>
 
       <!-- PANEL 2: sheet dpl -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 no-print">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-              2. Pembaruan Data Rubrik DPL (<span class="text-[#17365D]">sheet dpl</span>)
+              2. Pembaruan Data Rubrik DPL
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Kolom <strong>predikat</strong> tidak diubah; kolom <strong>dpl</strong> sampai <strong>dpl8</strong> langsung diperbarui sesuai isi file.
+              Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Kolom <strong>predikat</strong> tidak diubah; data mulai ditulis di <strong>B2</strong> (kolom <strong>Elemen</strong> sampai <strong>Komunikasi</strong>).
             </p>
           </div>
 
@@ -232,12 +237,32 @@
           </div>
         </div>
 
-        <div id="previewDPLWrapper" class="hidden space-y-2">
-          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku — predikat asli dipertahankan, dpl–dpl8 diperbarui):</p>
+        <!-- TABEL PRATINJAU HASIL UNGGAHAN (JIKA ADA FILE DIUNGGAH) -->
+        <div id="previewDPLWrapper" class="hidden space-y-2 p-3 rounded-xl bg-amber-50/70 border border-amber-300 no-print">
+          <p class="text-xs font-bold text-amber-900">
+            Pratinjau Data File yang Siap Disimpan ke Sheet <code>dpl</code> (mulai B2 — klik "Simpan Perubahan ke Sheet dpl" untuk menerapkan):
+          </p>
           <div class="overflow-x-auto">
             <table class="table-black-border" id="tabelPreviewDPL">
               <thead id="theadPreviewDPL"></thead>
               <tbody id="tbodyPreviewDPL"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABEL DATA AKTIF SHEET dpl (RENTANG MULAI B) -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-700">
+            Data Aktif Sheet <code>dpl</code> (rentang kolom B–J: Elemen s.d. Komunikasi):
+          </p>
+          <div class="overflow-x-auto pb-2">
+            <table class="table-black-border" id="tabelSheetDPL">
+              <thead id="theadSheetDPL"></thead>
+              <tbody id="tbodySheetDPL">
+                <tr>
+                  <td colspan="9" class="text-center py-6 text-slate-500">Memuat data dari sheet dpl...</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -265,12 +290,23 @@
 
     const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan", "Tidak Ada"];
     const PREDIKAT_HEADERS = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
-    const DPL_HEADERS = ["predikat", "dpl", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
+
+    // Header tampilan untuk rentang kolom B..J (dpl s.d. dpl8)
+    const DPL_DISPLAY_HEADERS = [
+      "Elemen",
+      "Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+      "Kewargaan",
+      "Penalaran Kritis",
+      "Kreativitas",
+      "Kolaborasi",
+      "Kemandirian",
+      "Kesehatan",
+      "Komunikasi"
+    ];
 
     let dataPredikat = [];
     let dataRubrikDPL = [];
 
-    // Normalisasi nilai predikat: jika kosong / tidak dikenali -> "Tidak Ada"
     function normalisasiPredikat(val) {
       const bersih = (val !== undefined && val !== null) ? String(val).trim() : "";
       if (!bersih) return "Tidak Ada";
@@ -287,7 +323,6 @@
       }
     }
 
-    // HELPER POST ASLI (TANPA FALLBACK NO-CORS PALSU)
     async function kirimPostStabil(payload) {
       const res = await fetch(GAS_API_URL, {
         method: "POST",
@@ -308,26 +343,32 @@
       }
     }
 
-    // SIMPAN APA ADANYA: predikat TIDAK diubah, dpl..dpl8 langsung diambil dari file
+    function isHeaderReferensi(rowArray) {
+      const joined = rowArray.map(c => String(c || "").trim().toLowerCase()).join(" ");
+      const firstCell = String(rowArray[0] || "").trim().toLowerCase();
+      const secondCell = String(rowArray[1] || "").trim().toLowerCase();
+
+      if (firstCell === "predikat" && joined.includes("dpl1")) return true;
+      if (firstCell === "elemen" && secondCell.includes("sub-elemen")) return true;
+      if (joined.includes("belum berkembang") && joined.includes("mulai berkembang") && joined.includes("sangat berkembang")) return true;
+      return false;
+    }
+
+    // Ekstrak 9 kolom (Elemen / dpl s.d. dpl8) dari file unggahan & filter header referensi
     function transformasiMatriksDPL(rawMatrix) {
       if (!Array.isArray(rawMatrix) || rawMatrix.length === 0) return [];
-
-      const headerRow = (rawMatrix[0] || []).map(c => String(c || "").trim().toLowerCase());
-      const hasHeader = headerRow[0] === "predikat" || headerRow.includes("dpl") || headerRow.includes("dpl1");
-      const startIndex = hasHeader ? 1 : 0;
-
-      const hasil = [DPL_HEADERS];
-      rawMatrix.slice(startIndex).forEach(r => {
+      const hasil = [];
+      rawMatrix.forEach(r => {
         const src = Array.isArray(r) ? r : [];
         if (src.every(c => String(c || "").trim() === "")) return;
+        if (isHeaderReferensi(src)) return;
 
-        const row10 = [];
-        for (let i = 0; i < DPL_HEADERS.length; i++) {
-          row10.push(src[i] !== undefined && src[i] !== null ? String(src[i]).trim() : "");
+        const row9 = [];
+        for (let i = 0; i < DPL_DISPLAY_HEADERS.length; i++) {
+          row9.push(src[i] !== undefined && src[i] !== null ? String(src[i]).trim() : "");
         }
-        hasil.push(row10);
+        hasil.push(row9);
       });
-
       return hasil;
     }
 
@@ -419,6 +460,88 @@
       modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
+    function buildHeaderDPL(theadEl) {
+      theadEl.innerHTML = "";
+      const tr = document.createElement("tr");
+      DPL_DISPLAY_HEADERS.forEach((label, idx) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        if (idx === 0) {
+          th.className = "min-w-[150px]";
+        } else {
+          th.className = "th-wrap";
+        }
+        tr.appendChild(th);
+      });
+      theadEl.appendChild(tr);
+    }
+
+    // MUAT DATA SHEET dpl (TAMPILKAN RENTANG MULAI B:J)
+    async function muatDataSheetDPL() {
+      const thead = document.getElementById("theadSheetDPL");
+      const tbody = document.getElementById("tbodySheetDPL");
+      buildHeaderDPL(thead);
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-500">Memuat data dari sheet dpl...</td></tr>`;
+
+      try {
+        const res = await fetch(`${GAS_API_URL}?action=get_dpl`, { redirect: "follow" });
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
+          renderTabelSheetDPL(json.data);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=dpl`;
+        const csvRes = await fetch(gvizUrl);
+        const csvText = await csvRes.text();
+        const wb = XLSX.read(csvText, { type: "string" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        if (matrix.length > 0) {
+          renderTabelSheetDPL(matrix);
+        } else {
+          throw new Error("Data kosong");
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data dari sheet dpl.</td></tr>`;
+      }
+    }
+
+    function renderTabelSheetDPL(rawMatrix) {
+      const tbody = document.getElementById("tbodySheetDPL");
+      tbody.innerHTML = "";
+
+      // Lewati baris 1 (header sheet), ambil mulai baris 2 kolom B (indeks 1) s.d. J (indeks 9)
+      const dataRows = rawMatrix.slice(1).filter(row => {
+        if (!Array.isArray(row)) return false;
+        const sliceBJ = row.slice(1, 10);
+        return sliceBJ.some(c => String(c || "").trim() !== "");
+      });
+
+      if (dataRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-500">Belum ada data rubrik di rentang B2:J sheet dpl.</td></tr>`;
+        return;
+      }
+
+      dataRows.forEach(row => {
+        const tr = document.createElement("tr");
+        for (let colIdx = 1; colIdx <= 9; colIdx++) {
+          const td = document.createElement("td");
+          const val = (row[colIdx] !== undefined && row[colIdx] !== null) ? String(row[colIdx]).trim() : "";
+          td.textContent = val;
+          if (colIdx === 1) {
+            td.className = "font-semibold min-w-[150px]";
+          } else {
+            td.className = "text-xs min-w-[165px] align-top";
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
     // MUAT DATA predikat_dpl
     async function muatDataPredikat() {
       const tbody = document.getElementById("tbodyPredikat");
@@ -469,6 +592,11 @@
         tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data. Pastikan spreadsheet berstatus publik lihat atau URL Apps Script aktif.</td></tr>`;
         tampilkanStatus("Gagal terhubung ke sheet predikat_dpl.", "error");
       }
+    }
+
+    function muatSemuaData() {
+      muatDataPredikat();
+      muatDataSheetDPL();
     }
 
     function renderTabelPredikat() {
@@ -569,7 +697,7 @@
             }));
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses("Dokumen Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl (predikat asli dipertahankan, dpl–dpl8 diperbarui).`);
+            tampilkanModalSukses("Dokumen Diproses!", `${dataRubrikDPL.length} baris siap disimpan ke sheet dpl mulai B2.`);
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Word", err.message || "Format .docx tidak valid.");
           } finally { event.target.value = ""; }
@@ -586,7 +714,7 @@
             }
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses("Excel Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl (predikat asli dipertahankan, dpl–dpl8 diperbarui).`);
+            tampilkanModalSukses("Excel Diproses!", `${dataRubrikDPL.length} baris siap disimpan ke sheet dpl mulai B2.`);
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Excel", err.message || "Format file Excel tidak valid.");
           } finally { event.target.value = ""; }
@@ -603,19 +731,17 @@
       const thead = document.getElementById("theadPreviewDPL");
       const tbody = document.getElementById("tbodyPreviewDPL");
       const btnSimpan = document.getElementById("btnSimpanDPL");
-      thead.innerHTML = ""; tbody.innerHTML = "";
-      if (!matrix || matrix.length <= 1) return;
+      buildHeaderDPL(thead);
+      tbody.innerHTML = "";
+      if (!matrix || matrix.length === 0) return;
 
-      const hr = document.createElement("tr");
-      DPL_HEADERS.forEach(h => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
-      thead.appendChild(hr);
-
-      matrix.slice(1, 26).forEach(r => {
+      matrix.slice(0, 25).forEach(r => {
         const tr = document.createElement("tr");
-        for (let i = 0; i < DPL_HEADERS.length; i++) {
+        for (let i = 0; i < DPL_DISPLAY_HEADERS.length; i++) {
           const td = document.createElement("td");
           td.textContent = r[i] !== undefined ? r[i] : "";
-          if (i >= 2) td.className = "text-xs min-w-[180px]";
+          if (i === 0) td.className = "font-semibold min-w-[150px]";
+          else td.className = "text-xs min-w-[165px] align-top";
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
@@ -626,19 +752,22 @@
     }
 
     async function simpanRubrikDPLKeSheet() {
-      if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length <= 1) {
+      if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length === 0) {
         return tampilkanModalGagal("Tidak Ada Data", "Silakan unggah file Word (.docx) atau Excel (.xlsx) terlebih dahulu.");
       }
 
       const btn = document.getElementById("btnSimpanDPL");
       btn.disabled = true;
-      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length - 1} baris rubrik ke Google Sheets.`);
+      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length} baris rubrik ke Google Sheets.`);
 
       try {
         const json = await kirimPostStabil({ action: "save_dpl", matrix: dataRubrikDPL });
         if (json.status === "success") {
           tampilkanModalSukses("Berhasil Disimpan!", json.message);
           tampilkanStatus(json.message, "success");
+          document.getElementById("previewDPLWrapper").classList.add("hidden");
+          document.getElementById("btnSimpanDPL").classList.add("hidden");
+          muatDataSheetDPL();
         } else {
           tampilkanModalGagal("Gagal Menyimpan ke Sheet dpl", json.message || "Terjadi kesalahan di server Apps Script.");
           tampilkanStatus(json.message || "Gagal menyimpan.", "error");
@@ -653,7 +782,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
-      muatDataPredikat();
+      muatSemuaData();
     });
   </script>
 </body>
