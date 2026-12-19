@@ -233,7 +233,7 @@
               2. Pembaruan Data Rubrik DPL (<span class="text-[#17365D]">sheet dpl</span>)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Unggah dokumen Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>) dengan struktur 10 kolom (<code>predikat</code>, <code>dpl</code>, <code>dpl1</code> s.d. <code>dpl8</code>) untuk otomatis memperbarui sheet <strong>dpl</strong>.
+              Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Sistem otomatis mengonversi <strong>predikat</strong>, mengisi kolom <strong>dpl</strong> dari kolom <strong>Elemen</strong>, dan menyusun narasi <strong>dpl1–dpl8</strong>.
             </p>
           </div>
 
@@ -253,7 +253,7 @@
 
         <!-- Pratinjau Hasil Pembacaan File -->
         <div id="previewDPLWrapper" class="hidden space-y-2">
-          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku):</p>
+          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku + Narasi Otomatis):</p>
           <div class="overflow-x-auto">
             <table class="table-black-border" id="tabelPreviewDPL">
               <thead id="theadPreviewDPL"></thead>
@@ -296,9 +296,104 @@
     const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan"];
     const PREDIKAT_HEADERS = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
     const DPL_HEADERS = ["predikat", "dpl", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
+    const DPL_DIMENSION_NAMES = [
+      "Keimanan dan Ketakwaan terhadap Tuhan YME",
+      "Kewargaan",
+      "Penalaran Kritis",
+      "Kreativitas",
+      "Kolaborasi",
+      "Kemandirian",
+      "Kesehatan",
+      "Komunikasi"
+    ];
 
     let dataPredikat = [];
-    let dataRubrikDPL = [];
+    let dataRubrikDPL = []; // Selalu menyimpan matriks 10 kolom yang sudah dinormalisasi + narasi
+
+    // =========================================================================
+    // HELPER: NORMALISASI PREDIKAT & GENERATOR NARASI dpl1..dpl8
+    // =========================================================================
+    function normalisasiPredikatDPL(nilai) {
+      const raw = String(nilai || "").trim();
+      const key = raw.toLowerCase();
+
+      if (key.includes("sangat baik") || key.includes("sangat berkembang")) return "Sangat Berkembang";
+      if (key.includes("mulai berkembang") || key.includes("cukup")) return "Mulai Berkembang";
+      if (key.includes("belum berkembang") || key.includes("perlu bimbingan")) return "Belum Berkembang";
+      if (key.includes("baik") || key.includes("berkembang sesuai harapan")) return "Berkembang Sesuai Harapan";
+
+      return raw || "Berkembang Sesuai Harapan";
+    }
+
+    function buatNarasiDPL(predikat, elemen, isiReferensi, indexDpl) {
+      const p = normalisasiPredikatDPL(predikat);
+      const el = String(elemen || "").trim();
+      const ref = String(isiReferensi || "").trim();
+      const dimensi = DPL_DIMENSION_NAMES[indexDpl] || `DPL ${indexDpl + 1}`;
+
+      // Jika di file referensi sudah ada kalimat narasi panjang, pertahankan
+      if (ref.length > 45 && !/^[-_•\s]+$/.test(ref)) {
+        return ref;
+      }
+
+      const fokus = ref || el || dimensi;
+
+      if (p === "Sangat Berkembang") {
+        return `Menunjukkan perkembangan yang sangat baik dalam ${fokus} serta konsisten menjadi teladan positif bagi teman-temannya.`;
+      }
+      if (p === "Berkembang Sesuai Harapan") {
+        return `Berkembang sesuai harapan dalam ${fokus} dan mampu menerapkannya dengan baik dalam kegiatan sehari-hari.`;
+      }
+      if (p === "Mulai Berkembang") {
+        return `Mulai menunjukkan perkembangan dalam ${fokus}, namun masih perlu penguatan dan pembiasaan secara bertahap.`;
+      }
+      if (p === "Belum Berkembang") {
+        return `Memerlukan bimbingan dan pendampingan lebih lanjut dalam mengembangkan aspek ${fokus}.`;
+      }
+
+      return ref || el || `Perkembangan pada aspek ${dimensi}.`;
+    }
+
+    /**
+     * Mengubah matriks mentah dari .docx/.xlsx menjadi matriks baku 10 kolom:
+     * - predikat: dinormalisasi (Sangat Berkembang, Berkembang Sesuai Harapan, Mulai Berkembang, Belum Berkembang)
+     * - dpl: diambil dari kolom "Elemen" pada file referensi (atau kolom ke-2 jika header tidak ditemukan)
+     * - dpl1..dpl8: narasi otomatis yang dibangun dari predikat, elemen, dan isi referensi
+     */
+    function transformasiMatriksDPL(rawMatrix) {
+      if (!Array.isArray(rawMatrix) || rawMatrix.length === 0) return [];
+
+      const headerRow = (rawMatrix[0] || []).map(c => String(c || "").trim().toLowerCase());
+      const idxPredikat = headerRow.findIndex(h => h.includes("predikat") || h.includes("kategori") || h.includes("capaian") || h.includes("kriteria"));
+      const idxElemen = headerRow.findIndex(h => h.includes("elemen") || h.includes("dpl") || h.includes("aspek") || h.includes("dimensi"));
+
+      const hasHeader = idxPredikat !== -1 || idxElemen !== -1;
+      const startIndex = hasHeader ? 1 : 0;
+
+      const colPredikat = idxPredikat !== -1 ? idxPredikat : 0;
+      const colElemen = idxElemen !== -1 ? idxElemen : 1;
+
+      const hasil = [DPL_HEADERS];
+      rawMatrix.slice(startIndex).forEach(r => {
+        const src = Array.isArray(r) ? r : [];
+        if (src.every(c => String(c || "").trim() === "")) return;
+
+        const predikat = normalisasiPredikatDPL(src[colPredikat]);
+        const elemen = String(src[colElemen] || "").trim();
+
+        const row10 = [predikat, elemen];
+        for (let i = 0; i < 8; i++) {
+          // Cari kolom dpl1..dpl8 berdasarkan header, jika tidak ada pakai urutan setelah kolom standar
+          const dplHeaderKey = `dpl${i + 1}`;
+          const colDpl = headerRow.findIndex(h => h.replace(/\s+/g, "") === dplHeaderKey);
+          const refText = colDpl !== -1 ? src[colDpl] : (src[i + 2] !== undefined ? src[i + 2] : "");
+          row10.push(buatNarasiDPL(predikat, elemen, refText, i));
+        }
+        hasil.push(row10);
+      });
+
+      return hasil;
+    }
 
     function tampilkanStatus(pesan, tipe = "info") {
       const banner = document.getElementById("statusBanner");
@@ -586,7 +681,7 @@
       const ext = file.name.split(".").pop().toLowerCase();
       const reader = new FileReader();
 
-      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dari file "${file.name}". Mohon tunggu sebentar.`);
+      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dan menyusun narasi DPL dari file "${file.name}".`);
 
       if (ext === "docx") {
         reader.onload = async function (e) {
@@ -618,11 +713,11 @@
               return;
             }
 
-            dataRubrikDPL = rowsMatrix;
-            renderPreviewDPL(rowsMatrix);
+            dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
+            renderPreviewDPL(dataRubrikDPL);
             tampilkanModalSukses(
-              "Dokumen Berhasil Dibaca!",
-              `Berhasil mengekstrak ${rowsMatrix.length} baris dari "${file.name}". Silakan klik tombol "Simpan Perubahan ke Sheet dpl".`
+              "Dokumen Berhasil Diproses!",
+              `Berhasil mengonversi ${dataRubrikDPL.length - 1} baris dari "${file.name}" lengkap dengan kolom Elemen dan narasi otomatis dpl1–dpl8. Silakan klik "Simpan Perubahan ke Sheet dpl".`
             );
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca File Word", err.message || "Format .docx tidak valid atau rusak.");
@@ -645,11 +740,11 @@
               return;
             }
 
-            dataRubrikDPL = rowsMatrix;
-            renderPreviewDPL(rowsMatrix);
+            dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
+            renderPreviewDPL(dataRubrikDPL);
             tampilkanModalSukses(
-              "Excel Berhasil Dibaca!",
-              `Berhasil membaca ${rowsMatrix.length} baris dari "${file.name}". Silakan klik tombol "Simpan Perubahan ke Sheet dpl".`
+              "Excel Berhasil Diproses!",
+              `Berhasil mengonversi ${dataRubrikDPL.length - 1} baris dari "${file.name}" lengkap dengan kolom Elemen dan narasi otomatis dpl1–dpl8. Silakan klik "Simpan Perubahan ke Sheet dpl".`
             );
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Excel", err.message || "Format file Excel tidak valid.");
@@ -672,7 +767,7 @@
 
       thead.innerHTML = "";
       tbody.innerHTML = "";
-      if (!matrix.length) return;
+      if (!matrix || matrix.length <= 1) return;
 
       // Render header baku 10 kolom
       const headerRow = document.createElement("tr");
@@ -683,17 +778,14 @@
       });
       thead.appendChild(headerRow);
 
-      // Deteksi apakah baris pertama file sudah berupa header
-      const firstRowLower = (matrix[0] || []).map((c) => String(c || "").trim().toLowerCase());
-      const startIndex = (firstRowLower[0] === "predikat" && firstRowLower[1] === "dpl") ? 1 : 0;
-
-      // Normalisasi isi agar pas 10 kolom
-      const bodyRows = matrix.slice(startIndex, startIndex + 25);
+      // Render maksimal 25 baris pratinjau
+      const bodyRows = matrix.slice(1, 26);
       bodyRows.forEach((r) => {
         const tr = document.createElement("tr");
         for (let i = 0; i < DPL_HEADERS.length; i++) {
           const td = document.createElement("td");
           td.textContent = r[i] !== undefined ? r[i] : "";
+          if (i >= 2) td.className = "text-xs min-w-[180px]";
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
@@ -704,14 +796,14 @@
     }
 
     async function simpanRubrikDPLKeSheet() {
-      if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length === 0) {
+      if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length <= 1) {
         tampilkanModalGagal("Tidak Ada Data", "Silakan unggah file Word (.docx) atau Excel (.xlsx) terlebih dahulu.");
         return;
       }
 
       const btn = document.getElementById("btnSimpanDPL");
       btn.disabled = true;
-      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length} baris rubrik ke Google Sheets. Mohon jangan tutup halaman ini.`);
+      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length - 1} baris rubrik ke Google Sheets. Mohon jangan tutup halaman ini.`);
 
       try {
         const res = await fetch(GAS_API_URL, {
@@ -737,7 +829,7 @@
         if (json.status === "success") {
           tampilkanModalSukses(
             "Berhasil Disimpan!",
-            json.message || `${dataRubrikDPL.length} baris rubrik berhasil diperbarui di sheet dpl.`
+            json.message || `${dataRubrikDPL.length - 1} baris rubrik berhasil diperbarui di sheet dpl.`
           );
           tampilkanStatus("Sukses! Sheet dpl berhasil diperbarui secara otomatis.", "success");
         } else {
