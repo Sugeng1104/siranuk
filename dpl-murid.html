@@ -230,7 +230,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-              2. Pembaruan Data Rubrik DPL
+              2. Pembaruan Data Rubrik DPL (<span class="text-[#17365D]">sheet dpl</span>)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Sistem otomatis mengonversi <strong>predikat</strong>, mengisi kolom <strong>dpl</strong> dari kolom <strong>Elemen</strong>, dan menyusun narasi <strong>dpl1–dpl8</strong>.
@@ -289,7 +289,6 @@
     // =========================================================================
     // 1. KONFIGURASI URL APPS SCRIPT DPL MANDIRI & ID SPREADSHEET Nilai_ASAS_Smt1
     // =========================================================================
-    // GANTI URL DI BAWAH DENGAN URL WEB APP DARI DEPLOYMENT Kode.gs DPL ANDA:
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyD636SxpbEqnzLg5aZ0abX9Sj4xw_FW1FQAYA25BOBHsL89eMCMjRWaeI6-4OW3nQy/exec";
     const SPREADSHEET_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc";
 
@@ -383,7 +382,6 @@
 
         const row10 = [predikat, elemen];
         for (let i = 0; i < 8; i++) {
-          // Cari kolom dpl1..dpl8 berdasarkan header, jika tidak ada pakai urutan setelah kolom standar
           const dplHeaderKey = `dpl${i + 1}`;
           const colDpl = headerRow.findIndex(h => h.replace(/\s+/g, "") === dplHeaderKey);
           const refText = colDpl !== -1 ? src[colDpl] : (src[i + 2] !== undefined ? src[i + 2] : "");
@@ -516,7 +514,7 @@
       tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-slate-500">Memuat data dari sheet predikat_dpl...</td></tr>`;
 
       try {
-        const res = await fetch(`${GAS_API_URL}?action=get_predikat_dpl`);
+        const res = await fetch(`${GAS_API_URL}?action=get_predikat_dpl`, { redirect: "follow" });
         const json = await res.json();
         if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
           dataPredikat = json.data;
@@ -525,7 +523,7 @@
           return;
         }
       } catch (e) {
-        // Fallback jika Web App belum diatur
+        // Fallback jika Web App belum merespons
       }
 
       try {
@@ -650,6 +648,8 @@
       try {
         const res = await fetch(GAS_API_URL, {
           method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "save_predikat_dpl",
             rows: dataPredikat
@@ -808,6 +808,8 @@
       try {
         const res = await fetch(GAS_API_URL, {
           method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "save_dpl",
             matrix: dataRubrikDPL
