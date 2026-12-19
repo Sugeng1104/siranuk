@@ -56,6 +56,10 @@
       border-color: #17365D;
       box-shadow: 0 0 0 2px rgba(23, 54, 93, 0.15);
     }
+    .select-predikat.is-empty {
+      color: #64748B;
+      background-color: #F1F5F9;
+    }
 
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.9); }
@@ -88,7 +92,7 @@
     @media print {
       header, aside, .no-print { display: none !important; }
       body { background: #FFFFFF; }
-      .select-predikat { border: none; appearance: none; -webkit-appearance: none; text-align: center; }
+      .select-predikat { border: none; appearance: none; -webkit-appearance: none; text-align: center; background: transparent !important; }
     }
   </style>
 </head>
@@ -150,10 +154,10 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-              1. Tabel Predikat DPL Murid (<span class="text-[#17365D]">predikat_dpl</span>)
+              1. Tabel Predikat DPL Murid
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Ubah predikat langsung di tabel atau tarik ke Excel, edit massal, lalu unggah kembali.
+              Ubah predikat langsung di tabel atau tarik ke Excel, edit massal, lalu unggah kembali. Jika data kosong, otomatis terpilih <strong>Tidak Ada</strong>.
             </p>
           </div>
 
@@ -259,12 +263,29 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyD636SxpbEqnzLg5aZ0abX9Sj4xw_FW1FQAYA25BOBHsL89eMCMjRWaeI6-4OW3nQy/exec";
     const SPREADSHEET_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc";
 
-    const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan"];
+    const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan", "Tidak Ada"];
     const PREDIKAT_HEADERS = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
     const DPL_HEADERS = ["predikat", "dpl", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
 
     let dataPredikat = [];
     let dataRubrikDPL = [];
+
+    // Normalisasi nilai predikat: jika kosong / tidak dikenali -> "Tidak Ada"
+    function normalisasiPredikat(val) {
+      const bersih = (val !== undefined && val !== null) ? String(val).trim() : "";
+      if (!bersih) return "Tidak Ada";
+      const cocok = PREDIKAT_OPTIONS.find(opt => opt.toLowerCase() === bersih.toLowerCase());
+      return cocok || "Tidak Ada";
+    }
+
+    function ubahPredikat(idx, key, selectEl) {
+      dataPredikat[idx][key] = selectEl.value;
+      if (selectEl.value === "Tidak Ada") {
+        selectEl.classList.add("is-empty");
+      } else {
+        selectEl.classList.remove("is-empty");
+      }
+    }
 
     // HELPER POST ASLI (TANPA FALLBACK NO-CORS PALSU)
     async function kirimPostStabil(payload) {
@@ -407,7 +428,15 @@
         const res = await fetch(`${GAS_API_URL}?action=get_predikat_dpl`, { redirect: "follow" });
         const json = await res.json();
         if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
-          dataPredikat = json.data;
+          dataPredikat = json.data.map(r => ({
+            "No Absen": r["No Absen"] ?? "",
+            "NISN": r["NISN"] ?? "",
+            "Nama Siswa": r["Nama Siswa"] ?? "",
+            "dpl1": normalisasiPredikat(r["dpl1"]), "dpl2": normalisasiPredikat(r["dpl2"]),
+            "dpl3": normalisasiPredikat(r["dpl3"]), "dpl4": normalisasiPredikat(r["dpl4"]),
+            "dpl5": normalisasiPredikat(r["dpl5"]), "dpl6": normalisasiPredikat(r["dpl6"]),
+            "dpl7": normalisasiPredikat(r["dpl7"]), "dpl8": normalisasiPredikat(r["dpl8"])
+          }));
           renderTabelPredikat();
           tampilkanStatus(`Berhasil memuat ${dataPredikat.length} data siswa dari sheet predikat_dpl.`, "success");
           return;
@@ -426,10 +455,10 @@
             "No Absen": r["No Absen"] ?? "",
             "NISN": r["NISN"] ?? "",
             "Nama Siswa": r["Nama Siswa"] ?? "",
-            "dpl1": r["dpl1"] || "Baik", "dpl2": r["dpl2"] || "Baik",
-            "dpl3": r["dpl3"] || "Baik", "dpl4": r["dpl4"] || "Baik",
-            "dpl5": r["dpl5"] || "Baik", "dpl6": r["dpl6"] || "Baik",
-            "dpl7": r["dpl7"] || "Baik", "dpl8": r["dpl8"] || "Baik"
+            "dpl1": normalisasiPredikat(r["dpl1"]), "dpl2": normalisasiPredikat(r["dpl2"]),
+            "dpl3": normalisasiPredikat(r["dpl3"]), "dpl4": normalisasiPredikat(r["dpl4"]),
+            "dpl5": normalisasiPredikat(r["dpl5"]), "dpl6": normalisasiPredikat(r["dpl6"]),
+            "dpl7": normalisasiPredikat(r["dpl7"]), "dpl8": normalisasiPredikat(r["dpl8"])
           }));
           renderTabelPredikat();
           tampilkanStatus(`Berhasil memuat ${dataPredikat.length} data siswa dari sheet predikat_dpl.`, "success");
@@ -453,9 +482,11 @@
           <td class="text-left font-semibold">${row["Nama Siswa"]}</td>`;
         for (let i = 1; i <= 8; i++) {
           const key = `dpl${i}`;
-          const val = row[key] || "Baik";
+          const val = normalisasiPredikat(row[key]);
+          row[key] = val;
+          const emptyClass = val === "Tidak Ada" ? " is-empty" : "";
           const opts = PREDIKAT_OPTIONS.map(opt => `<option value="${opt}" ${val === opt ? "selected" : ""}>${opt}</option>`).join("");
-          html += `<td class="text-center p-1"><select class="select-predikat" onchange="dataPredikat[${idx}]['${key}'] = this.value">${opts}</select></td>`;
+          html += `<td class="text-center p-1"><select class="select-predikat${emptyClass}" onchange="ubahPredikat(${idx}, '${key}', this)">${opts}</select></td>`;
         }
         tr.innerHTML = html;
         tbody.appendChild(tr);
@@ -481,8 +512,10 @@
         if (!rows.length) return tampilkanStatus("File Excel kosong atau format tidak sesuai.", "error");
         dataPredikat = rows.map(r => ({
           "No Absen": r["No Absen"] ?? "", "NISN": r["NISN"] ?? "", "Nama Siswa": r["Nama Siswa"] ?? "",
-          "dpl1": r["dpl1"] || "Baik", "dpl2": r["dpl2"] || "Baik", "dpl3": r["dpl3"] || "Baik", "dpl4": r["dpl4"] || "Baik",
-          "dpl5": r["dpl5"] || "Baik", "dpl6": r["dpl6"] || "Baik", "dpl7": r["dpl7"] || "Baik", "dpl8": r["dpl8"] || "Baik"
+          "dpl1": normalisasiPredikat(r["dpl1"]), "dpl2": normalisasiPredikat(r["dpl2"]),
+          "dpl3": normalisasiPredikat(r["dpl3"]), "dpl4": normalisasiPredikat(r["dpl4"]),
+          "dpl5": normalisasiPredikat(r["dpl5"]), "dpl6": normalisasiPredikat(r["dpl6"]),
+          "dpl7": normalisasiPredikat(r["dpl7"]), "dpl8": normalisasiPredikat(r["dpl8"])
         }));
         renderTabelPredikat();
         tampilkanStatus(`Berhasil membaca ${dataPredikat.length} baris dari Excel. Klik "Simpan ke Sheet predikat_dpl" untuk menyimpan.`, "info");
