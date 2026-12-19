@@ -233,7 +233,7 @@
               2. Pembaruan Data Rubrik DPL (<span class="text-[#17365D]">sheet dpl</span>)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Unggah dokumen Word (<strong>.docx</strong> seperti <em>Instrumen Observasi Kokurikuler Siteek.docx</em>) atau Excel (<strong>.xlsx</strong>) untuk otomatis memperbarui sheet <strong>dpl</strong>.
+              Unggah dokumen Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>) dengan struktur 10 kolom (<code>predikat</code>, <code>dpl</code>, <code>dpl1</code> s.d. <code>dpl8</code>) untuk otomatis memperbarui sheet <strong>dpl</strong>.
             </p>
           </div>
 
@@ -253,7 +253,7 @@
 
         <!-- Pratinjau Hasil Pembacaan File -->
         <div id="previewDPLWrapper" class="hidden space-y-2">
-          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code>:</p>
+          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku):</p>
           <div class="overflow-x-auto">
             <table class="table-black-border" id="tabelPreviewDPL">
               <thead id="theadPreviewDPL"></thead>
@@ -290,11 +290,12 @@
     // 1. KONFIGURASI URL APPS SCRIPT DPL MANDIRI & ID SPREADSHEET Nilai_ASAS_Smt1
     // =========================================================================
     // GANTI URL DI BAWAH DENGAN URL WEB APP DARI DEPLOYMENT Kode.gs DPL ANDA:
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyD636SxpbEqnzLg5aZ0abX9Sj4xw_FW1FQAYA25BOBHsL89eMCMjRWaeI6-4OW3nQy/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/URL_BARU_DPL_ANDA/exec";
     const SPREADSHEET_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc";
 
     const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan"];
     const PREDIKAT_HEADERS = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
+    const DPL_HEADERS = ["predikat", "dpl", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
 
     let dataPredikat = [];
     let dataRubrikDPL = [];
@@ -673,21 +674,28 @@
       tbody.innerHTML = "";
       if (!matrix.length) return;
 
+      // Render header baku 10 kolom
       const headerRow = document.createElement("tr");
-      matrix[0].forEach((h) => {
+      DPL_HEADERS.forEach((h) => {
         const th = document.createElement("th");
         th.textContent = h;
         headerRow.appendChild(th);
       });
       thead.appendChild(headerRow);
 
-      matrix.slice(1, 25).forEach((r) => {
+      // Deteksi apakah baris pertama file sudah berupa header
+      const firstRowLower = (matrix[0] || []).map((c) => String(c || "").trim().toLowerCase());
+      const startIndex = (firstRowLower[0] === "predikat" && firstRowLower[1] === "dpl") ? 1 : 0;
+
+      // Normalisasi isi agar pas 10 kolom
+      const bodyRows = matrix.slice(startIndex, startIndex + 25);
+      bodyRows.forEach((r) => {
         const tr = document.createElement("tr");
-        r.forEach((c) => {
+        for (let i = 0; i < DPL_HEADERS.length; i++) {
           const td = document.createElement("td");
-          td.textContent = c;
+          td.textContent = r[i] !== undefined ? r[i] : "";
           tr.appendChild(td);
-        });
+        }
         tbody.appendChild(tr);
       });
 
