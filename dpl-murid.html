@@ -150,7 +150,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-              1. Tabel Predikat DPL Murid
+              1. Tabel Predikat DPL Murid (<span class="text-[#17365D]">predikat_dpl</span>)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Ubah predikat langsung di tabel atau tarik ke Excel, edit massal, lalu unggah kembali.
@@ -207,10 +207,10 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-              2. Pembaruan Data Rubrik DPL
+              2. Pembaruan Data Rubrik DPL (<span class="text-[#17365D]">sheet dpl</span>)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Sistem otomatis mengonversi <strong>predikat</strong>, mengisi kolom <strong>dpl</strong> dari kolom <strong>Elemen</strong>, dan menyusun narasi <strong>dpl1–dpl8</strong>.
+              Unggah file Word (<strong>.docx</strong>) atau Excel (<strong>.xlsx</strong>). Kolom <strong>predikat</strong> tidak diubah; kolom <strong>dpl</strong> sampai <strong>dpl8</strong> langsung diperbarui sesuai isi file.
             </p>
           </div>
 
@@ -229,7 +229,7 @@
         </div>
 
         <div id="previewDPLWrapper" class="hidden space-y-2">
-          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku + Narasi Otomatis):</p>
+          <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku — predikat asli dipertahankan, dpl–dpl8 diperbarui):</p>
           <div class="overflow-x-auto">
             <table class="table-black-border" id="tabelPreviewDPL">
               <thead id="theadPreviewDPL"></thead>
@@ -262,16 +262,6 @@
     const PREDIKAT_OPTIONS = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan"];
     const PREDIKAT_HEADERS = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
     const DPL_HEADERS = ["predikat", "dpl", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
-    const DPL_DIMENSION_NAMES = [
-      "Keimanan dan Ketakwaan terhadap Tuhan YME",
-      "Kewargaan",
-      "Penalaran Kritis",
-      "Kreativitas",
-      "Kolaborasi",
-      "Kemandirian",
-      "Kesehatan",
-      "Komunikasi"
-    ];
 
     let dataPredikat = [];
     let dataRubrikDPL = [];
@@ -309,68 +299,26 @@
       }
     }
 
-    function normalisasiPredikatDPL(nilai) {
-      const raw = String(nilai || "").trim();
-      const key = raw.toLowerCase();
-      if (key.includes("sangat baik") || key.includes("sangat berkembang")) return "Sangat Berkembang";
-      if (key.includes("mulai berkembang") || key.includes("cukup")) return "Mulai Berkembang";
-      if (key.includes("belum berkembang") || key.includes("perlu bimbingan")) return "Belum Berkembang";
-      if (key.includes("baik") || key.includes("berkembang sesuai harapan")) return "Berkembang Sesuai Harapan";
-      return raw || "Berkembang Sesuai Harapan";
-    }
-
-    function buatNarasiDPL(predikat, elemen, isiReferensi, indexDpl) {
-      const p = normalisasiPredikatDPL(predikat);
-      const el = String(elemen || "").trim();
-      const ref = String(isiReferensi || "").trim();
-      const dimensi = DPL_DIMENSION_NAMES[indexDpl] || `DPL ${indexDpl + 1}`;
-
-      if (ref.length > 45 && !/^[-_•\s]+$/.test(ref)) return ref;
-      const fokus = ref || el || dimensi;
-
-      if (p === "Sangat Berkembang") {
-        return `Menunjukkan perkembangan yang sangat baik dalam ${fokus} serta konsisten menjadi teladan positif bagi teman-temannya.`;
-      }
-      if (p === "Berkembang Sesuai Harapan") {
-        return `Berkembang sesuai harapan dalam ${fokus} dan mampu menerapkannya dengan baik dalam kegiatan sehari-hari.`;
-      }
-      if (p === "Mulai Berkembang") {
-        return `Mulai menunjukkan perkembangan dalam ${fokus}, namun masih perlu penguatan dan pembiasaan secara bertahap.`;
-      }
-      if (p === "Belum Berkembang") {
-        return `Memerlukan bimbingan dan pendampingan lebih lanjut dalam mengembangkan aspek ${fokus}.`;
-      }
-      return ref || el || `Perkembangan pada aspek ${dimensi}.`;
-    }
-
+    // SIMPAN APA ADANYA: predikat TIDAK diubah, dpl..dpl8 langsung diambil dari file
     function transformasiMatriksDPL(rawMatrix) {
       if (!Array.isArray(rawMatrix) || rawMatrix.length === 0) return [];
-      const headerRow = (rawMatrix[0] || []).map(c => String(c || "").trim().toLowerCase());
-      const idxPredikat = headerRow.findIndex(h => h.includes("predikat") || h.includes("kategori") || h.includes("capaian") || h.includes("kriteria"));
-      const idxElemen = headerRow.findIndex(h => h.includes("elemen") || h.includes("dpl") || h.includes("aspek") || h.includes("dimensi"));
 
-      const hasHeader = idxPredikat !== -1 || idxElemen !== -1;
+      const headerRow = (rawMatrix[0] || []).map(c => String(c || "").trim().toLowerCase());
+      const hasHeader = headerRow[0] === "predikat" || headerRow.includes("dpl") || headerRow.includes("dpl1");
       const startIndex = hasHeader ? 1 : 0;
-      const colPredikat = idxPredikat !== -1 ? idxPredikat : 0;
-      const colElemen = idxElemen !== -1 ? idxElemen : 1;
 
       const hasil = [DPL_HEADERS];
       rawMatrix.slice(startIndex).forEach(r => {
         const src = Array.isArray(r) ? r : [];
         if (src.every(c => String(c || "").trim() === "")) return;
 
-        const predikat = normalisasiPredikatDPL(src[colPredikat]);
-        const elemen = String(src[colElemen] || "").trim();
-        const row10 = [predikat, elemen];
-
-        for (let i = 0; i < 8; i++) {
-          const dplHeaderKey = `dpl${i + 1}`;
-          const colDpl = headerRow.findIndex(h => h.replace(/\s+/g, "") === dplHeaderKey);
-          const refText = colDpl !== -1 ? src[colDpl] : (src[i + 2] !== undefined ? src[i + 2] : "");
-          row10.push(buatNarasiDPL(predikat, elemen, refText, i));
+        const row10 = [];
+        for (let i = 0; i < DPL_HEADERS.length; i++) {
+          row10.push(src[i] !== undefined && src[i] !== null ? String(src[i]).trim() : "");
         }
         hasil.push(row10);
       });
+
       return hasil;
     }
 
@@ -580,7 +528,7 @@
       if (!file) return;
       const ext = file.name.split(".").pop().toLowerCase();
       const reader = new FileReader();
-      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dan menyusun narasi DPL dari "${file.name}".`);
+      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel DPL dari "${file.name}".`);
 
       if (ext === "docx") {
         reader.onload = async e => {
@@ -599,7 +547,7 @@
             }));
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses("Dokumen Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl.`);
+            tampilkanModalSukses("Dokumen Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl (predikat asli dipertahankan, dpl–dpl8 diperbarui).`);
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Word", err.message || "Format .docx tidak valid.");
           } finally { event.target.value = ""; }
@@ -616,7 +564,7 @@
             }
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses("Excel Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl.`);
+            tampilkanModalSukses("Excel Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl (predikat asli dipertahankan, dpl–dpl8 diperbarui).`);
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Excel", err.message || "Format file Excel tidak valid.");
           } finally { event.target.value = ""; }
