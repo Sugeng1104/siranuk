@@ -63,6 +63,46 @@
       box-shadow: 0 0 0 2px rgba(23, 54, 93, 0.15);
     }
 
+    /* Animasi Modal Status (Proses, Checklist Hijau, Silang Merah) */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    .check-circle, .cross-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: drawStroke 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .check-mark {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 0.35s 0.4s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .cross-mark {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 0.3s 0.35s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    .spinner-ring {
+      width: 68px;
+      height: 68px;
+      border: 6px solid #E2E8F0;
+      border-top-color: #17365D;
+      border-radius: 9999px;
+      animation: spinRing 0.85s linear infinite;
+    }
+
     @media print {
       header, aside, .no-print { display: none !important; }
       body { background: #FFFFFF; }
@@ -226,10 +266,30 @@
     </main>
   </div>
 
+  <!-- MODAL POPUP PROSES / SUKSES / GAGAL -->
+  <div id="prosesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
+      <!-- Wadah Ikon Animasi -->
+      <div id="prosesModalIcon" class="flex items-center justify-center mx-auto mb-4 h-20"></div>
+
+      <!-- Judul -->
+      <h3 id="prosesModalTitle" class="text-lg font-extrabold text-slate-900">Memproses...</h3>
+
+      <!-- Pesan / Alasan Gagal -->
+      <p id="prosesModalMessage" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line"></p>
+
+      <!-- Tombol Tutup (muncul hanya saat Sukses atau Gagal) -->
+      <button id="prosesModalBtn" onclick="tutupModalProses()" class="hidden mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#17365D] hover:bg-blue-900 transition shadow-md">
+        Tutup
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. KONFIGURASI URL APPS SCRIPT & ID SPREADSHEET Nilai_ASAS_Smt1
+    // 1. KONFIGURASI URL APPS SCRIPT DPL MANDIRI & ID SPREADSHEET Nilai_ASAS_Smt1
     // =========================================================================
+    // GANTI URL DI BAWAH DENGAN URL WEB APP DARI DEPLOYMENT Kode.gs DPL ANDA:
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyD636SxpbEqnzLg5aZ0abX9Sj4xw_FW1FQAYA25BOBHsL89eMCMjRWaeI6-4OW3nQy/exec";
     const SPREADSHEET_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc";
 
@@ -251,6 +311,108 @@
     }
 
     // =========================================================================
+    // EFEK SUARA (WEB AUDIO API - Tanpa File MP3)
+    // =========================================================================
+    function mainkanSuara(tipe) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (tipe === "sukses") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.15, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.3);
+          });
+        } else if (tipe === "gagal") {
+          const freqs = [240, 175];
+          freqs.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + i * 0.18);
+            gain.gain.setValueAtTime(0.12, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.25);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio otomatis
+      }
+    }
+
+    // =========================================================================
+    // KONTROL MODAL PROSES / SUKSES / GAGAL
+    // =========================================================================
+    function tampilkanModalProses(judul, pesan) {
+      const modal = document.getElementById("prosesModal");
+      document.getElementById("prosesModalIcon").innerHTML = `<div class="spinner-ring"></div>`;
+      document.getElementById("prosesModalTitle").textContent = judul;
+      document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-slate-900";
+      document.getElementById("prosesModalMessage").textContent = pesan;
+      document.getElementById("prosesModalBtn").classList.add("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function tampilkanModalSukses(judul, pesan) {
+      const modal = document.getElementById("prosesModal");
+      document.getElementById("prosesModalIcon").innerHTML = `
+        <svg viewBox="0 0 52 52" class="w-20 h-20">
+          <circle class="check-circle" cx="26" cy="26" r="24" fill="#ECFDF5" stroke="#10B981" stroke-width="3.5" />
+          <path class="check-mark" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7.5 7.5L38 18" />
+        </svg>
+      `;
+      document.getElementById("prosesModalTitle").textContent = judul;
+      document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-emerald-700";
+      document.getElementById("prosesModalMessage").textContent = pesan;
+      const btn = document.getElementById("prosesModalBtn");
+      btn.className = "mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-md";
+      btn.classList.remove("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      mainkanSuara("sukses");
+    }
+
+    function tampilkanModalGagal(judul, alasan) {
+      const modal = document.getElementById("prosesModal");
+      document.getElementById("prosesModalIcon").innerHTML = `
+        <svg viewBox="0 0 52 52" class="w-20 h-20">
+          <circle class="cross-circle" cx="26" cy="26" r="24" fill="#FEF2F2" stroke="#EF4444" stroke-width="3.5" />
+          <path class="cross-mark" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" d="M17 17l18 18M35 17L17 35" />
+        </svg>
+      `;
+      document.getElementById("prosesModalTitle").textContent = judul;
+      document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-rose-700";
+      document.getElementById("prosesModalMessage").textContent = `Alasan: ${alasan}`;
+      const btn = document.getElementById("prosesModalBtn");
+      btn.className = "mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 transition shadow-md";
+      btn.classList.remove("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      mainkanSuara("gagal");
+    }
+
+    function tutupModalProses() {
+      const modal = document.getElementById("prosesModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
     // 2. MUAT DATA DARI SHEET predikat_dpl (Apps Script -> Fallback CSV Publik)
     // =========================================================================
     async function muatDataPredikat() {
@@ -267,10 +429,9 @@
           return;
         }
       } catch (e) {
-        // Fallback jika Web App belum ditambahkan endpoint get_predikat_dpl
+        // Fallback jika Web App belum diatur
       }
 
-      // Fallback langsung baca sheet predikat_dpl via Google Visualization CSV (jika sheet dibagikan)
       try {
         const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=predikat_dpl`;
         const csvRes = await fetch(gvizUrl);
@@ -298,7 +459,7 @@
           throw new Error("Data kosong");
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data. Pastikan Web App Apps Script sudah di-update dengan action <code>get_predikat_dpl</code> atau spreadsheet berstatus publik lihat.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data. Pastikan URL <code>GAS_API_URL</code> sudah benar atau spreadsheet berstatus publik lihat.</td></tr>`;
         tampilkanStatus("Gagal terhubung ke sheet predikat_dpl.", "error");
       }
     }
@@ -388,7 +549,7 @@
     async function simpanPredikatKeSheet() {
       const btn = document.getElementById("btnSimpanPredikat");
       btn.disabled = true;
-      tampilkanStatus("Menyimpan perubahan ke sheet predikat_dpl...", "info");
+      tampilkanModalProses("Menyimpan Predikat...", `Mengirim ${dataPredikat.length} data siswa ke sheet predikat_dpl.`);
 
       try {
         const res = await fetch(GAS_API_URL, {
@@ -400,12 +561,15 @@
         });
         const json = await res.json();
         if (json.status === "success") {
+          tampilkanModalSukses("Berhasil Disimpan!", json.message || "Data predikat_dpl berhasil disimpan ke Google Sheets.");
           tampilkanStatus("Sukses! Data predikat_dpl berhasil disimpan ke Google Sheets.", "success");
         } else {
+          tampilkanModalGagal("Gagal Menyimpan Predikat", json.message || "Terjadi kesalahan di server Apps Script.");
           tampilkanStatus(json.message || "Gagal menyimpan ke server.", "error");
         }
       } catch (err) {
-        tampilkanStatus("Gagal terhubung ke Apps Script. Pastikan kode server sudah diperbarui.", "error");
+        tampilkanModalGagal("Koneksi Gagal", err.message || "Pastikan URL GAS_API_URL sudah benar dan aktif.");
+        tampilkanStatus("Gagal terhubung ke Apps Script.", "error");
       } finally {
         btn.disabled = false;
       }
@@ -421,6 +585,8 @@
       const ext = file.name.split(".").pop().toLowerCase();
       const reader = new FileReader();
 
+      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dari file "${file.name}". Mohon tunggu sebentar.`);
+
       if (ext === "docx") {
         reader.onload = async function (e) {
           try {
@@ -430,7 +596,8 @@
             const tables = doc.querySelectorAll("table");
 
             if (!tables.length) {
-              tampilkanStatus("Tidak ditemukan tabel di dalam file Word tersebut.", "error");
+              tampilkanModalGagal("Gagal Membaca Word", "Tidak ditemukan tabel apa pun di dalam dokumen Word tersebut.");
+              event.target.value = "";
               return;
             }
 
@@ -444,25 +611,55 @@
               });
             });
 
+            if (!rowsMatrix.length) {
+              tampilkanModalGagal("Data Kosong", "Tabel ditemukan, tetapi seluruh sel di dalamnya kosong.");
+              event.target.value = "";
+              return;
+            }
+
             dataRubrikDPL = rowsMatrix;
             renderPreviewDPL(rowsMatrix);
-            tampilkanStatus(`Berhasil mengekstrak ${rowsMatrix.length} baris dari ${file.name}. Klik "Simpan Perubahan ke Sheet dpl".`, "success");
+            tampilkanModalSukses(
+              "Dokumen Berhasil Dibaca!",
+              `Berhasil mengekstrak ${rowsMatrix.length} baris dari "${file.name}". Silakan klik tombol "Simpan Perubahan ke Sheet dpl".`
+            );
           } catch (err) {
-            tampilkanStatus("Gagal membaca file Word (.docx): " + err.message, "error");
+            tampilkanModalGagal("Gagal Membaca File Word", err.message || "Format .docx tidak valid atau rusak.");
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else if (ext === "xlsx" || ext === "xls") {
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+            if (!rowsMatrix.length) {
+              tampilkanModalGagal("File Excel Kosong", "Tidak ada baris data yang dapat dibaca pada sheet pertama.");
+              event.target.value = "";
+              return;
+            }
+
+            dataRubrikDPL = rowsMatrix;
+            renderPreviewDPL(rowsMatrix);
+            tampilkanModalSukses(
+              "Excel Berhasil Dibaca!",
+              `Berhasil membaca ${rowsMatrix.length} baris dari "${file.name}". Silakan klik tombol "Simpan Perubahan ke Sheet dpl".`
+            );
+          } catch (err) {
+            tampilkanModalGagal("Gagal Membaca Excel", err.message || "Format file Excel tidak valid.");
+          } finally {
+            event.target.value = "";
           }
         };
         reader.readAsArrayBuffer(file);
       } else {
-        reader.onload = function (e) {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-          dataRubrikDPL = rowsMatrix;
-          renderPreviewDPL(rowsMatrix);
-          tampilkanStatus(`Berhasil membaca ${rowsMatrix.length} baris dari ${file.name}. Klik "Simpan Perubahan ke Sheet dpl".`, "success");
-        };
-        reader.readAsArrayBuffer(file);
+        tampilkanModalGagal("Format Tidak Didukung", `Ekstensi ".${ext}" tidak didukung. Gunakan file .docx, .xlsx, atau .xls.`);
+        event.target.value = "";
       }
     }
 
@@ -499,9 +696,14 @@
     }
 
     async function simpanRubrikDPLKeSheet() {
+      if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length === 0) {
+        tampilkanModalGagal("Tidak Ada Data", "Silakan unggah file Word (.docx) atau Excel (.xlsx) terlebih dahulu.");
+        return;
+      }
+
       const btn = document.getElementById("btnSimpanDPL");
       btn.disabled = true;
-      tampilkanStatus("Menyimpan data rubrik ke sheet dpl...", "info");
+      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length} baris rubrik ke Google Sheets. Mohon jangan tutup halaman ini.`);
 
       try {
         const res = await fetch(GAS_API_URL, {
@@ -511,14 +713,32 @@
             matrix: dataRubrikDPL
           })
         });
-        const json = await res.json();
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} — Server Apps Script menolak permintaan.`);
+        }
+
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respons server bukan JSON valid. Pastikan URL GAS_API_URL benar dan Deploy Web App diatur ke 'Anyone'.");
+        }
+
         if (json.status === "success") {
+          tampilkanModalSukses(
+            "Berhasil Disimpan!",
+            json.message || `${dataRubrikDPL.length} baris rubrik berhasil diperbarui di sheet dpl.`
+          );
           tampilkanStatus("Sukses! Sheet dpl berhasil diperbarui secara otomatis.", "success");
         } else {
+          tampilkanModalGagal("Gagal Menyimpan ke Sheet dpl", json.message || "Terjadi kesalahan di server Apps Script.");
           tampilkanStatus(json.message || "Gagal menyimpan ke sheet dpl.", "error");
         }
       } catch (err) {
-        tampilkanStatus("Gagal terhubung ke Apps Script.", "error");
+        tampilkanModalGagal("Koneksi Gagal", err.message || "Tidak dapat terhubung ke server Apps Script.");
+        tampilkanStatus("Gagal terhubung ke Apps Script: " + err.message, "error");
       } finally {
         btn.disabled = false;
       }
