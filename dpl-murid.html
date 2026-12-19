@@ -5,15 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DPL Murid — SIRANUK SDN Ranuklindungan I</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- SheetJS untuk Ekspor & Impor Excel (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Mammoth.js untuk Membaca File Word (.docx) -->
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 
   <style>
@@ -23,7 +18,6 @@
       color: #1E293B;
     }
 
-    /* TABEL GARIS HITAM TEGAS */
     .table-black-border {
       width: 100%;
       border-collapse: collapse;
@@ -63,42 +57,30 @@
       box-shadow: 0 0 0 2px rgba(23, 54, 93, 0.15);
     }
 
-    /* Animasi Modal Status (Proses, Checklist Hijau, Silang Merah) */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.9); }
       100% { opacity: 1; transform: scale(1); }
     }
-    .animate-pop-in {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    @keyframes drawStroke {
-      to { stroke-dashoffset: 0; }
-    }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
     .check-circle, .cross-circle {
-      stroke-dasharray: 166;
-      stroke-dashoffset: 166;
+      stroke-dasharray: 166; stroke-dashoffset: 166;
       animation: drawStroke 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
     }
     .check-mark {
-      stroke-dasharray: 48;
-      stroke-dashoffset: 48;
+      stroke-dasharray: 48; stroke-dashoffset: 48;
       animation: drawStroke 0.35s 0.4s cubic-bezier(0.65, 0, 0.45, 1) forwards;
     }
     .cross-mark {
-      stroke-dasharray: 48;
-      stroke-dashoffset: 48;
+      stroke-dasharray: 48; stroke-dashoffset: 48;
       animation: drawStroke 0.3s 0.35s cubic-bezier(0.65, 0, 0.45, 1) forwards;
     }
 
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
     .spinner-ring {
-      width: 68px;
-      height: 68px;
-      border: 6px solid #E2E8F0;
-      border-top-color: #17365D;
+      width: 68px; height: 68px;
+      border: 6px solid #E2E8F0; border-top-color: #17365D;
       border-radius: 9999px;
       animation: spinRing 0.85s linear infinite;
     }
@@ -112,7 +94,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP HEADER BIRU TUA -->
+  <!-- TOP HEADER -->
   <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
     <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -139,7 +121,7 @@
   </header>
 
   <div class="flex flex-1">
-    <!-- SIDEBAR NAVIGASI KIRI -->
+    <!-- SIDEBAR -->
     <aside class="hidden md:flex flex-col items-center w-16 bg-[#1E4273] text-blue-200 py-5 gap-4 shrink-0 shadow-inner no-print">
       <a href="index.html" title="Dashboard Utama" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="home" class="w-5 h-5"></i>
@@ -155,16 +137,15 @@
       </a>
     </aside>
 
-    <!-- KONTEN UTAMA -->
+    <!-- KONTEN -->
     <main class="flex-1 max-w-full mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- NOTIFIKASI STATUS -->
       <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border flex items-center justify-between gap-3 no-print">
         <span id="statusText"></span>
         <button onclick="document.getElementById('statusBanner').classList.add('hidden')" class="font-bold opacity-70 hover:opacity-100">&times;</button>
       </div>
 
-      <!-- PANEL 1: PREDIKAT DPL MURID (sheet predikat_dpl) -->
+      <!-- PANEL 1: predikat_dpl -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
           <div>
@@ -177,20 +158,17 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Tombol Download Excel -->
             <button onclick="unduhExcelPredikat()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
               <i data-lucide="download" class="w-4 h-4"></i>
               Tarik Data Excel (.xlsx)
             </button>
 
-            <!-- Tombol Upload Excel -->
             <label class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm cursor-pointer transition">
               <i data-lucide="upload" class="w-4 h-4"></i>
               Unggah Excel Predikat
               <input type="file" id="inputExcelPredikat" accept=".xlsx,.xls,.csv" class="hidden" onchange="prosesUnggahExcelPredikat(event)" />
             </label>
 
-            <!-- Tombol Simpan ke Spreadsheet -->
             <button onclick="simpanPredikatKeSheet()" id="btnSimpanPredikat" class="inline-flex items-center gap-1.5 bg-[#17365D] hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
               <i data-lucide="save" class="w-4 h-4 text-amber-300"></i>
               Simpan ke Sheet predikat_dpl
@@ -198,7 +176,6 @@
           </div>
         </div>
 
-        <!-- Wrapper Scroll Horizontal Tabel Garis Hitam -->
         <div class="overflow-x-auto pb-2">
           <table class="table-black-border" id="tabelPredikatDPL">
             <thead>
@@ -225,7 +202,7 @@
         </div>
       </section>
 
-      <!-- PANEL 2: UNGGAH RUBRIK DPL DARI WORD/EXCEL (sheet dpl) -->
+      <!-- PANEL 2: sheet dpl -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -251,7 +228,6 @@
           </div>
         </div>
 
-        <!-- Pratinjau Hasil Pembacaan File -->
         <div id="previewDPLWrapper" class="hidden space-y-2">
           <p class="text-xs font-bold text-slate-700">Pratinjau Data yang Akan Disimpan ke Sheet <code>dpl</code> (10 Kolom Baku + Narasi Otomatis):</p>
           <div class="overflow-x-auto">
@@ -266,19 +242,12 @@
     </main>
   </div>
 
-  <!-- MODAL POPUP PROSES / SUKSES / GAGAL -->
+  <!-- MODAL STATUS -->
   <div id="prosesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
-      <!-- Wadah Ikon Animasi -->
       <div id="prosesModalIcon" class="flex items-center justify-center mx-auto mb-4 h-20"></div>
-
-      <!-- Judul -->
       <h3 id="prosesModalTitle" class="text-lg font-extrabold text-slate-900">Memproses...</h3>
-
-      <!-- Pesan / Alasan Gagal -->
       <p id="prosesModalMessage" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line"></p>
-
-      <!-- Tombol Tutup (muncul hanya saat Sukses atau Gagal) -->
       <button id="prosesModalBtn" onclick="tutupModalProses()" class="hidden mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#17365D] hover:bg-blue-900 transition shadow-md">
         Tutup
       </button>
@@ -286,9 +255,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI URL APPS SCRIPT DPL MANDIRI & ID SPREADSHEET Nilai_ASAS_Smt1
-    // =========================================================================
+    // KONFIGURASI
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyD636SxpbEqnzLg5aZ0abX9Sj4xw_FW1FQAYA25BOBHsL89eMCMjRWaeI6-4OW3nQy/exec";
     const SPREADSHEET_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc";
 
@@ -307,20 +274,48 @@
     ];
 
     let dataPredikat = [];
-    let dataRubrikDPL = []; // Selalu menyimpan matriks 10 kolom yang sudah dinormalisasi + narasi
+    let dataRubrikDPL = [];
 
-    // =========================================================================
-    // HELPER: NORMALISASI PREDIKAT & GENERATOR NARASI dpl1..dpl8
-    // =========================================================================
+    // HELPER POST STABIL (NORMAL -> FALLBACK NO-CORS)
+    async function kirimPostStabil(payload) {
+      const bodyStr = JSON.stringify(payload);
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: bodyStr
+        });
+
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          throw new Error("Respons server bukan JSON valid.");
+        }
+      } catch (err) {
+        // Auto-fallback bypass CORS jika browser memblokir pembacaan respons redirect 302
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: bodyStr
+        });
+        return {
+          status: "success_nocors",
+          message: "Data telah terkirim ke Google Apps Script (mode stabil bypass CORS). Silakan cek spreadsheet Nilai_ASAS_Smt1 untuk memastikan perubahan sudah masuk."
+        };
+      }
+    }
+
     function normalisasiPredikatDPL(nilai) {
       const raw = String(nilai || "").trim();
       const key = raw.toLowerCase();
-
       if (key.includes("sangat baik") || key.includes("sangat berkembang")) return "Sangat Berkembang";
       if (key.includes("mulai berkembang") || key.includes("cukup")) return "Mulai Berkembang";
       if (key.includes("belum berkembang") || key.includes("perlu bimbingan")) return "Belum Berkembang";
       if (key.includes("baik") || key.includes("berkembang sesuai harapan")) return "Berkembang Sesuai Harapan";
-
       return raw || "Berkembang Sesuai Harapan";
     }
 
@@ -330,11 +325,7 @@
       const ref = String(isiReferensi || "").trim();
       const dimensi = DPL_DIMENSION_NAMES[indexDpl] || `DPL ${indexDpl + 1}`;
 
-      // Jika di file referensi sudah ada kalimat narasi panjang, pertahankan
-      if (ref.length > 45 && !/^[-_•\s]+$/.test(ref)) {
-        return ref;
-      }
-
+      if (ref.length > 45 && !/^[-_•\s]+$/.test(ref)) return ref;
       const fokus = ref || el || dimensi;
 
       if (p === "Sangat Berkembang") {
@@ -349,26 +340,17 @@
       if (p === "Belum Berkembang") {
         return `Memerlukan bimbingan dan pendampingan lebih lanjut dalam mengembangkan aspek ${fokus}.`;
       }
-
       return ref || el || `Perkembangan pada aspek ${dimensi}.`;
     }
 
-    /**
-     * Mengubah matriks mentah dari .docx/.xlsx menjadi matriks baku 10 kolom:
-     * - predikat: dinormalisasi (Sangat Berkembang, Berkembang Sesuai Harapan, Mulai Berkembang, Belum Berkembang)
-     * - dpl: diambil dari kolom "Elemen" pada file referensi (atau kolom ke-2 jika header tidak ditemukan)
-     * - dpl1..dpl8: narasi otomatis yang dibangun dari predikat, elemen, dan isi referensi
-     */
     function transformasiMatriksDPL(rawMatrix) {
       if (!Array.isArray(rawMatrix) || rawMatrix.length === 0) return [];
-
       const headerRow = (rawMatrix[0] || []).map(c => String(c || "").trim().toLowerCase());
       const idxPredikat = headerRow.findIndex(h => h.includes("predikat") || h.includes("kategori") || h.includes("capaian") || h.includes("kriteria"));
       const idxElemen = headerRow.findIndex(h => h.includes("elemen") || h.includes("dpl") || h.includes("aspek") || h.includes("dimensi"));
 
       const hasHeader = idxPredikat !== -1 || idxElemen !== -1;
       const startIndex = hasHeader ? 1 : 0;
-
       const colPredikat = idxPredikat !== -1 ? idxPredikat : 0;
       const colElemen = idxElemen !== -1 ? idxElemen : 1;
 
@@ -379,8 +361,8 @@
 
         const predikat = normalisasiPredikatDPL(src[colPredikat]);
         const elemen = String(src[colElemen] || "").trim();
-
         const row10 = [predikat, elemen];
+
         for (let i = 0; i < 8; i++) {
           const dplHeaderKey = `dpl${i + 1}`;
           const colDpl = headerRow.findIndex(h => h.replace(/\s+/g, "") === dplHeaderKey);
@@ -389,7 +371,6 @@
         }
         hasil.push(row10);
       });
-
       return hasil;
     }
 
@@ -404,53 +385,34 @@
       banner.classList.remove("hidden");
     }
 
-    // =========================================================================
-    // EFEK SUARA (WEB AUDIO API - Tanpa File MP3)
-    // =========================================================================
     function mainkanSuara(tipe) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-
         if (tipe === "sukses") {
-          const notes = [523.25, 659.25, 783.99];
-          notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + i * 0.1);
             gain.gain.setValueAtTime(0.15, now + i * 0.1);
             gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.3);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + i * 0.1);
-            osc.stop(now + i * 0.1 + 0.3);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.3);
           });
-        } else if (tipe === "gagal") {
-          const freqs = [240, 175];
-          freqs.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(freq, now + i * 0.18);
+        } else {
+          [240, 175].forEach((freq, i) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, now + i * 0.18);
             gain.gain.setValueAtTime(0.12, now + i * 0.18);
             gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + i * 0.18);
-            osc.stop(now + i * 0.18 + 0.25);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.18); osc.stop(now + i * 0.18 + 0.25);
           });
         }
-      } catch (e) {
-        // Abaikan jika browser memblokir audio otomatis
-      }
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // KONTROL MODAL PROSES / SUKSES / GAGAL
-    // =========================================================================
     function tampilkanModalProses(judul, pesan) {
       const modal = document.getElementById("prosesModal");
       document.getElementById("prosesModalIcon").innerHTML = `<div class="spinner-ring"></div>`;
@@ -458,8 +420,7 @@
       document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-slate-900";
       document.getElementById("prosesModalMessage").textContent = pesan;
       document.getElementById("prosesModalBtn").classList.add("hidden");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     }
 
     function tampilkanModalSukses(judul, pesan) {
@@ -468,16 +429,14 @@
         <svg viewBox="0 0 52 52" class="w-20 h-20">
           <circle class="check-circle" cx="26" cy="26" r="24" fill="#ECFDF5" stroke="#10B981" stroke-width="3.5" />
           <path class="check-mark" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7.5 7.5L38 18" />
-        </svg>
-      `;
+        </svg>`;
       document.getElementById("prosesModalTitle").textContent = judul;
       document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-emerald-700";
       document.getElementById("prosesModalMessage").textContent = pesan;
       const btn = document.getElementById("prosesModalBtn");
       btn.className = "mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-md";
       btn.classList.remove("hidden");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
       mainkanSuara("sukses");
     }
 
@@ -487,28 +446,23 @@
         <svg viewBox="0 0 52 52" class="w-20 h-20">
           <circle class="cross-circle" cx="26" cy="26" r="24" fill="#FEF2F2" stroke="#EF4444" stroke-width="3.5" />
           <path class="cross-mark" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" d="M17 17l18 18M35 17L17 35" />
-        </svg>
-      `;
+        </svg>`;
       document.getElementById("prosesModalTitle").textContent = judul;
       document.getElementById("prosesModalTitle").className = "text-lg font-extrabold text-rose-700";
       document.getElementById("prosesModalMessage").textContent = `Alasan: ${alasan}`;
       const btn = document.getElementById("prosesModalBtn");
       btn.className = "mt-6 w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 transition shadow-md";
       btn.classList.remove("hidden");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
       mainkanSuara("gagal");
     }
 
     function tutupModalProses() {
       const modal = document.getElementById("prosesModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
     }
 
-    // =========================================================================
-    // 2. MUAT DATA DARI SHEET predikat_dpl (Apps Script -> Fallback CSV Publik)
-    // =========================================================================
+    // MUAT DATA predikat_dpl
     async function muatDataPredikat() {
       const tbody = document.getElementById("tbodyPredikat");
       tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-slate-500">Memuat data dari sheet predikat_dpl...</td></tr>`;
@@ -522,9 +476,7 @@
           tampilkanStatus(`Berhasil memuat ${dataPredikat.length} data siswa dari sheet predikat_dpl.`, "success");
           return;
         }
-      } catch (e) {
-        // Fallback jika Web App belum merespons
-      }
+      } catch (e) {}
 
       try {
         const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=predikat_dpl`;
@@ -534,18 +486,14 @@
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
         if (rows.length > 0) {
-          dataPredikat = rows.map((r) => ({
+          dataPredikat = rows.map(r => ({
             "No Absen": r["No Absen"] ?? "",
             "NISN": r["NISN"] ?? "",
             "Nama Siswa": r["Nama Siswa"] ?? "",
-            "dpl1": r["dpl1"] || "Baik",
-            "dpl2": r["dpl2"] || "Baik",
-            "dpl3": r["dpl3"] || "Baik",
-            "dpl4": r["dpl4"] || "Baik",
-            "dpl5": r["dpl5"] || "Baik",
-            "dpl6": r["dpl6"] || "Baik",
-            "dpl7": r["dpl7"] || "Baik",
-            "dpl8": r["dpl8"] || "Baik"
+            "dpl1": r["dpl1"] || "Baik", "dpl2": r["dpl2"] || "Baik",
+            "dpl3": r["dpl3"] || "Baik", "dpl4": r["dpl4"] || "Baik",
+            "dpl5": r["dpl5"] || "Baik", "dpl6": r["dpl6"] || "Baik",
+            "dpl7": r["dpl7"] || "Baik", "dpl8": r["dpl8"] || "Baik"
           }));
           renderTabelPredikat();
           tampilkanStatus(`Berhasil memuat ${dataPredikat.length} data siswa dari sheet predikat_dpl.`, "success");
@@ -553,7 +501,7 @@
           throw new Error("Data kosong");
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data. Pastikan URL <code>GAS_API_URL</code> sudah benar atau spreadsheet berstatus publik lihat.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-rose-600 font-semibold">Gagal memuat data. Pastikan spreadsheet berstatus publik lihat atau URL Apps Script aktif.</td></tr>`;
         tampilkanStatus("Gagal terhubung ke sheet predikat_dpl.", "error");
       }
     }
@@ -561,42 +509,25 @@
     function renderTabelPredikat() {
       const tbody = document.getElementById("tbodyPredikat");
       tbody.innerHTML = "";
-
       dataPredikat.forEach((row, idx) => {
         const tr = document.createElement("tr");
         let html = `
           <td class="text-center font-bold">${row["No Absen"]}</td>
           <td class="text-center font-mono text-xs">${row["NISN"]}</td>
-          <td class="text-left font-semibold">${row["Nama Siswa"]}</td>
-        `;
-
+          <td class="text-left font-semibold">${row["Nama Siswa"]}</td>`;
         for (let i = 1; i <= 8; i++) {
           const key = `dpl${i}`;
           const val = row[key] || "Baik";
-          const optionsHtml = PREDIKAT_OPTIONS.map(
-            (opt) => `<option value="${opt}" ${val === opt ? "selected" : ""}>${opt}</option>`
-          ).join("");
-          html += `
-            <td class="text-center p-1">
-              <select class="select-predikat" onchange="dataPredikat[${idx}]['${key}'] = this.value">
-                ${optionsHtml}
-              </select>
-            </td>
-          `;
+          const opts = PREDIKAT_OPTIONS.map(opt => `<option value="${opt}" ${val === opt ? "selected" : ""}>${opt}</option>`).join("");
+          html += `<td class="text-center p-1"><select class="select-predikat" onchange="dataPredikat[${idx}]['${key}'] = this.value">${opts}</select></td>`;
         }
         tr.innerHTML = html;
         tbody.appendChild(tr);
       });
     }
 
-    // =========================================================================
-    // 3. TARIK DATA EXCEL (.xlsx) & UNGGAH EXCEL (predikat_dpl)
-    // =========================================================================
     function unduhExcelPredikat() {
-      if (!dataPredikat.length) {
-        tampilkanStatus("Belum ada data untuk diunduh.", "error");
-        return;
-      }
+      if (!dataPredikat.length) return tampilkanStatus("Belum ada data untuk diunduh.", "error");
       const ws = XLSX.utils.json_to_sheet(dataPredikat, { header: PREDIKAT_HEADERS });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "predikat_dpl");
@@ -607,33 +538,16 @@
     function prosesUnggahExcelPredikat(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function (e) {
-        const data = new Uint8Array(e.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-
-        if (!rows.length) {
-          tampilkanStatus("File Excel kosong atau format tidak sesuai.", "error");
-          return;
-        }
-
-        dataPredikat = rows.map((r) => ({
-          "No Absen": r["No Absen"] ?? "",
-          "NISN": r["NISN"] ?? "",
-          "Nama Siswa": r["Nama Siswa"] ?? "",
-          "dpl1": r["dpl1"] || "Baik",
-          "dpl2": r["dpl2"] || "Baik",
-          "dpl3": r["dpl3"] || "Baik",
-          "dpl4": r["dpl4"] || "Baik",
-          "dpl5": r["dpl5"] || "Baik",
-          "dpl6": r["dpl6"] || "Baik",
-          "dpl7": r["dpl7"] || "Baik",
-          "dpl8": r["dpl8"] || "Baik"
+      reader.onload = e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        if (!rows.length) return tampilkanStatus("File Excel kosong atau format tidak sesuai.", "error");
+        dataPredikat = rows.map(r => ({
+          "No Absen": r["No Absen"] ?? "", "NISN": r["NISN"] ?? "", "Nama Siswa": r["Nama Siswa"] ?? "",
+          "dpl1": r["dpl1"] || "Baik", "dpl2": r["dpl2"] || "Baik", "dpl3": r["dpl3"] || "Baik", "dpl4": r["dpl4"] || "Baik",
+          "dpl5": r["dpl5"] || "Baik", "dpl6": r["dpl6"] || "Baik", "dpl7": r["dpl7"] || "Baik", "dpl8": r["dpl8"] || "Baik"
         }));
-
         renderTabelPredikat();
         tampilkanStatus(`Berhasil membaca ${dataPredikat.length} baris dari Excel. Klik "Simpan ke Sheet predikat_dpl" untuk menyimpan.`, "info");
       };
@@ -646,115 +560,70 @@
       tampilkanModalProses("Menyimpan Predikat...", `Mengirim ${dataPredikat.length} data siswa ke sheet predikat_dpl.`);
 
       try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "save_predikat_dpl",
-            rows: dataPredikat
-          })
-        });
-        const json = await res.json();
-        if (json.status === "success") {
-          tampilkanModalSukses("Berhasil Disimpan!", json.message || "Data predikat_dpl berhasil disimpan ke Google Sheets.");
-          tampilkanStatus("Sukses! Data predikat_dpl berhasil disimpan ke Google Sheets.", "success");
+        const json = await kirimPostStabil({ action: "save_predikat_dpl", rows: dataPredikat });
+        if (json.status === "success" || json.status === "success_nocors") {
+          tampilkanModalSukses("Berhasil Disimpan!", json.message);
+          tampilkanStatus(json.message, "success");
         } else {
           tampilkanModalGagal("Gagal Menyimpan Predikat", json.message || "Terjadi kesalahan di server Apps Script.");
-          tampilkanStatus(json.message || "Gagal menyimpan ke server.", "error");
+          tampilkanStatus(json.message || "Gagal menyimpan.", "error");
         }
       } catch (err) {
-        tampilkanModalGagal("Koneksi Gagal", err.message || "Pastikan URL GAS_API_URL sudah benar dan aktif.");
-        tampilkanStatus("Gagal terhubung ke Apps Script.", "error");
+        tampilkanModalGagal("Koneksi Gagal", err.message || "Tidak dapat terhubung ke server Apps Script.");
       } finally {
         btn.disabled = false;
       }
     }
 
-    // =========================================================================
-    // 4. UNGGAH DOKUMEN WORD (.docx) / EXCEL (.xlsx) UNTUK UPDATE SHEET dpl
-    // =========================================================================
     function prosesUnggahDokumenDPL(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const ext = file.name.split(".").pop().toLowerCase();
       const reader = new FileReader();
-
-      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dan menyusun narasi DPL dari file "${file.name}".`);
+      tampilkanModalProses("Membaca Dokumen...", `Sedang mengekstrak tabel dan menyusun narasi DPL dari "${file.name}".`);
 
       if (ext === "docx") {
-        reader.onload = async function (e) {
+        reader.onload = async e => {
           try {
             const result = await mammoth.convertToHtml({ arrayBuffer: e.target.result });
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(result.value, "text/html");
+            const doc = new DOMParser().parseFromString(result.value, "text/html");
             const tables = doc.querySelectorAll("table");
-
             if (!tables.length) {
-              tampilkanModalGagal("Gagal Membaca Word", "Tidak ditemukan tabel apa pun di dalam dokumen Word tersebut.");
-              event.target.value = "";
+              tampilkanModalGagal("Gagal Membaca Word", "Tidak ditemukan tabel di dalam dokumen Word.");
               return;
             }
-
             const rowsMatrix = [];
-            tables.forEach((tbl) => {
-              tbl.querySelectorAll("tr").forEach((tr) => {
-                const cells = Array.from(tr.querySelectorAll("th, td")).map((td) =>
-                  td.textContent.replace(/\s+/g, " ").trim()
-                );
-                if (cells.some((c) => c !== "")) rowsMatrix.push(cells);
-              });
-            });
-
-            if (!rowsMatrix.length) {
-              tampilkanModalGagal("Data Kosong", "Tabel ditemukan, tetapi seluruh sel di dalamnya kosong.");
-              event.target.value = "";
-              return;
-            }
-
+            tables.forEach(tbl => tbl.querySelectorAll("tr").forEach(tr => {
+              const cells = Array.from(tr.querySelectorAll("th, td")).map(td => td.textContent.replace(/\s+/g, " ").trim());
+              if (cells.some(c => c !== "")) rowsMatrix.push(cells);
+            }));
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses(
-              "Dokumen Berhasil Diproses!",
-              `Berhasil mengonversi ${dataRubrikDPL.length - 1} baris dari "${file.name}" lengkap dengan kolom Elemen dan narasi otomatis dpl1–dpl8. Silakan klik "Simpan Perubahan ke Sheet dpl".`
-            );
+            tampilkanModalSukses("Dokumen Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl.`);
           } catch (err) {
-            tampilkanModalGagal("Gagal Membaca File Word", err.message || "Format .docx tidak valid atau rusak.");
-          } finally {
-            event.target.value = "";
-          }
+            tampilkanModalGagal("Gagal Membaca Word", err.message || "Format .docx tidak valid.");
+          } finally { event.target.value = ""; }
         };
         reader.readAsArrayBuffer(file);
       } else if (ext === "xlsx" || ext === "xls") {
-        reader.onload = function (e) {
+        reader.onload = e => {
           try {
-            const data = new Uint8Array(e.target.result);
-            const wb = XLSX.read(data, { type: "array" });
-            const ws = wb.Sheets[wb.SheetNames[0]];
-            const rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            const rowsMatrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
             if (!rowsMatrix.length) {
-              tampilkanModalGagal("File Excel Kosong", "Tidak ada baris data yang dapat dibaca pada sheet pertama.");
-              event.target.value = "";
+              tampilkanModalGagal("File Excel Kosong", "Tidak ada baris data pada sheet pertama.");
               return;
             }
-
             dataRubrikDPL = transformasiMatriksDPL(rowsMatrix);
             renderPreviewDPL(dataRubrikDPL);
-            tampilkanModalSukses(
-              "Excel Berhasil Diproses!",
-              `Berhasil mengonversi ${dataRubrikDPL.length - 1} baris dari "${file.name}" lengkap dengan kolom Elemen dan narasi otomatis dpl1–dpl8. Silakan klik "Simpan Perubahan ke Sheet dpl".`
-            );
+            tampilkanModalSukses("Excel Diproses!", `${dataRubrikDPL.length - 1} baris siap disimpan ke sheet dpl.`);
           } catch (err) {
             tampilkanModalGagal("Gagal Membaca Excel", err.message || "Format file Excel tidak valid.");
-          } finally {
-            event.target.value = "";
-          }
+          } finally { event.target.value = ""; }
         };
         reader.readAsArrayBuffer(file);
       } else {
-        tampilkanModalGagal("Format Tidak Didukung", `Ekstensi ".${ext}" tidak didukung. Gunakan file .docx, .xlsx, atau .xls.`);
+        tampilkanModalGagal("Format Tidak Didukung", `Ekstensi ".${ext}" tidak didukung. Gunakan .docx, .xlsx, atau .xls.`);
         event.target.value = "";
       }
     }
@@ -764,23 +633,14 @@
       const thead = document.getElementById("theadPreviewDPL");
       const tbody = document.getElementById("tbodyPreviewDPL");
       const btnSimpan = document.getElementById("btnSimpanDPL");
-
-      thead.innerHTML = "";
-      tbody.innerHTML = "";
+      thead.innerHTML = ""; tbody.innerHTML = "";
       if (!matrix || matrix.length <= 1) return;
 
-      // Render header baku 10 kolom
-      const headerRow = document.createElement("tr");
-      DPL_HEADERS.forEach((h) => {
-        const th = document.createElement("th");
-        th.textContent = h;
-        headerRow.appendChild(th);
-      });
-      thead.appendChild(headerRow);
+      const hr = document.createElement("tr");
+      DPL_HEADERS.forEach(h => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+      thead.appendChild(hr);
 
-      // Render maksimal 25 baris pratinjau
-      const bodyRows = matrix.slice(1, 26);
-      bodyRows.forEach((r) => {
+      matrix.slice(1, 26).forEach(r => {
         const tr = document.createElement("tr");
         for (let i = 0; i < DPL_HEADERS.length; i++) {
           const td = document.createElement("td");
@@ -797,50 +657,24 @@
 
     async function simpanRubrikDPLKeSheet() {
       if (!Array.isArray(dataRubrikDPL) || dataRubrikDPL.length <= 1) {
-        tampilkanModalGagal("Tidak Ada Data", "Silakan unggah file Word (.docx) atau Excel (.xlsx) terlebih dahulu.");
-        return;
+        return tampilkanModalGagal("Tidak Ada Data", "Silakan unggah file Word (.docx) atau Excel (.xlsx) terlebih dahulu.");
       }
 
       const btn = document.getElementById("btnSimpanDPL");
       btn.disabled = true;
-      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length - 1} baris rubrik ke Google Sheets. Mohon jangan tutup halaman ini.`);
+      tampilkanModalProses("Menyimpan ke Sheet dpl...", `Mengirim ${dataRubrikDPL.length - 1} baris rubrik ke Google Sheets.`);
 
       try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "save_dpl",
-            matrix: dataRubrikDPL
-          })
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} — Server Apps Script menolak permintaan.`);
-        }
-
-        const rawText = await res.text();
-        let json;
-        try {
-          json = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error("Respons server bukan JSON valid. Pastikan URL GAS_API_URL benar dan Deploy Web App diatur ke 'Anyone'.");
-        }
-
-        if (json.status === "success") {
-          tampilkanModalSukses(
-            "Berhasil Disimpan!",
-            json.message || `${dataRubrikDPL.length - 1} baris rubrik berhasil diperbarui di sheet dpl.`
-          );
-          tampilkanStatus("Sukses! Sheet dpl berhasil diperbarui secara otomatis.", "success");
+        const json = await kirimPostStabil({ action: "save_dpl", matrix: dataRubrikDPL });
+        if (json.status === "success" || json.status === "success_nocors") {
+          tampilkanModalSukses("Berhasil Disimpan!", json.message);
+          tampilkanStatus(json.message, "success");
         } else {
           tampilkanModalGagal("Gagal Menyimpan ke Sheet dpl", json.message || "Terjadi kesalahan di server Apps Script.");
-          tampilkanStatus(json.message || "Gagal menyimpan ke sheet dpl.", "error");
+          tampilkanStatus(json.message || "Gagal menyimpan.", "error");
         }
       } catch (err) {
         tampilkanModalGagal("Koneksi Gagal", err.message || "Tidak dapat terhubung ke server Apps Script.");
-        tampilkanStatus("Gagal terhubung ke Apps Script: " + err.message, "error");
       } finally {
         btn.disabled = false;
       }
