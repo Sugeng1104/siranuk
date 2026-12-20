@@ -13,7 +13,6 @@
         ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
 
-        /* Animasi berputar untuk loading spinner */
         @keyframes putar_loading {
             to { transform: rotate(360deg); }
         }
@@ -21,7 +20,6 @@
             animation: putar_loading 0.8s linear infinite;
         }
 
-        /* Style khusus untuk memastikan border tabel Nilai Murni berwarna hitam tegas dan tebal */
         .border-tabel-hitam {
             border: 2px solid #000000 !important;
             border-collapse: collapse;
@@ -53,7 +51,6 @@
             </div>
             
             <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-center">
-                <!-- Identitas Pengguna Login SSO (Tunggal & Bersih Tanpa Duplikasi Kelas) -->
                 <div class="flex items-center space-x-3 bg-slate-900/75 px-4 py-3 rounded-2xl border border-emerald-500/30 backdrop-blur-md shadow-xl w-full sm:w-auto">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                         <i class="fa-solid fa-user-tie text-base"></i>
@@ -61,19 +58,17 @@
                     <div class="text-left min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">GURU KELAS 3</p>
+                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">GURU KELAS</p>
                         </div>
                         <p id="ssoUserNameDisplay" class="text-xs font-black mt-0.5 text-slate-100 truncate">Pendidik / Kepala Sekolah</p>
                     </div>
                 </div>
 
-                <!-- Tombol Kembali ke Hub E-Rapor -->
                 <a href="eraport.html" class="flex items-center justify-center gap-2 bg-slate-800/80 hover:bg-blue-600 border border-slate-700 hover:border-blue-400 text-slate-200 hover:text-white px-4 py-3.5 rounded-2xl text-xs font-extrabold transition shadow-lg w-full sm:w-auto">
                     <i class="fa-solid fa-arrow-left"></i>
                     <span>Hub E-Rapor</span>
                 </a>
 
-                <!-- Tombol Kembali ke Portal Utama SIRANUK -->
                 <a href="index.html" title="Kembali ke Dashboard Utama SIRANUK" class="flex items-center justify-center gap-2 bg-blue-600/20 hover:bg-blue-600 border border-blue-500/40 text-blue-300 hover:text-white px-4 py-3.5 rounded-2xl text-xs font-extrabold transition shadow-lg w-full sm:w-auto">
                     <i class="fa-solid fa-house"></i>
                     <span>SIRANUK</span>
@@ -90,10 +85,16 @@
                 <span id="dotStatusServer" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • SHEET RAPOR_SISWA</span>
             </div>
-            <a href="data-kompetensi-siswa.html" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 hover:text-cyan-400 transition">
-                <i class="fa-solid fa-bullseye text-cyan-400"></i>
-                <span>Kelola Input UH & ASAS</span>
-            </a>
+            <div class="flex items-center gap-3">
+                <select id="pilihKelasManual" onchange="gantiKelasManual(this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <option value="3">Kelas 3 (III)</option>
+                    <option value="4">Kelas 4 (IV)</option>
+                </select>
+                <a href="data-kompetensi-siswa.html" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 hover:text-cyan-400 transition">
+                    <i class="fa-solid fa-bullseye text-cyan-400"></i>
+                    <span>Kelola Input UH & ASAS</span>
+                </a>
+            </div>
         </div>
         
         <!-- PANEL PENGHITUNG & INPUT RAPOR -->
@@ -148,8 +149,7 @@
                             <th class="p-3 text-center w-48">Nilai Murni ASAS</th>
                         </tr>
                     </thead>
-                    <tbody id="rowNilaiMurni" class="font-bold text-slate-800">
-                    </tbody>
+                    <tbody id="rowNilaiMurni" class="font-bold text-slate-800"></tbody>
                     <tfoot>
                         <tr class="bg-amber-50 font-bold text-slate-800">
                             <td colspan="3" class="p-3 pl-4 text-left text-[11px] text-amber-900">
@@ -225,11 +225,20 @@
     </footer>
 
     <script>
-        // URL Web Utama halaman rapor-siswa.html (mengambil & menulis ke sheet rapor_siswa)
-        const RAPOR_SISWA_API_URL = "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec";
+        // MAPPING URL WEB APP PER KELAS (KELAS 3 & KELAS 4)
+        const API_URL_BY_KELAS = {
+            "3": "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec",
+            "4": "https://script.google.com/macros/s/AKfycbyt9IjHzrlUUYXfu1ZKrC-H0vGS-44HFV67e84uE_Mo4ruCuRpEtjFc_v94N4HfKURL/exec"
+        };
+
+        function getActiveKelas() {
+            const rawKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS");
+            return (rawKelas === "4" || rawKelas === "3") ? rawKelas : "3";
+        }
 
         function getActiveApiUrl() {
-            return sessionStorage.getItem("SIRANUK_ACTIVE_RAPOR_SISWA_API") || RAPOR_SISWA_API_URL;
+            const kelas = getActiveKelas();
+            return API_URL_BY_KELAS[kelas] || API_URL_BY_KELAS["3"];
         }
 
         function angkaKeRomawi(kelas) {
@@ -237,14 +246,26 @@
             return map[String(kelas)] || "III";
         }
 
+        function gantiKelasManual(kelas) {
+            sessionStorage.setItem("SIRANUK_ACTIVE_KELAS", String(kelas));
+            sessionStorage.setItem("SIRANUK_ACTIVE_RAPOR_SISWA_API", API_URL_BY_KELAS[String(kelas)] || API_URL_BY_KELAS["3"]);
+            document.getElementById('boxTabelAtas').classList.add('hidden');
+            document.getElementById('outputGenerator').classList.add('hidden');
+            muatIdentitasSSO();
+            muatStatusCetakSemuaSiswa();
+        }
+
         function muatIdentitasSSO() {
             const raw = sessionStorage.getItem("SIRANUK_SESSION");
-            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+            const activeKelas = getActiveKelas();
             const activeKelasRomawi = angkaKeRomawi(activeKelas);
 
             const nameEl = document.getElementById("ssoUserNameDisplay");
             const roleEl = document.getElementById("ssoUserRoleLabel");
             const serverLabelEl = document.getElementById("labelStatusServer");
+            const selectKelasEl = document.getElementById("pilihKelasManual");
+
+            if (selectKelasEl) selectKelasEl.value = activeKelas;
 
             if (raw) {
                 try {
@@ -271,6 +292,8 @@
         }
 
         window.addEventListener('DOMContentLoaded', function() {
+            // Bersihkan URL lama yang mungkin tersimpan di sessionStorage
+            sessionStorage.setItem("SIRANUK_ACTIVE_RAPOR_SISWA_API", getActiveApiUrl());
             muatIdentitasSSO();
             muatStatusCetakSemuaSiswa();
         });
@@ -286,20 +309,20 @@
                     <td colspan="4" class="p-8 text-center text-slate-400 font-medium">
                         <div class="flex items-center justify-center gap-2.5 text-xs">
                             <div class="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animasi-spinner"></div>
-                            Sedang memuat status data siswa dari server...
+                            Sedang memuat status data siswa dari server Kelas ${getActiveKelas()}...
                         </div>
                     </td>
                 </tr>`;
 
             try {
-                const res = await fetch(`${getActiveApiUrl()}?action=get_status_cetak`);
+                const res = await fetch(`${getActiveApiUrl()}?action=get_status_cetak`, { redirect: "follow" });
                 const data = await res.json();
                 
                 if (data.status === "SUCCESS") {
                     tbody.innerHTML = "";
                     
                     if (!data.dataSiswa || data.dataSiswa.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400 italic">Belum ada data siswa pada sheet rapor_siswa.</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400 italic">Belum ada data siswa pada sheet rapor_siswa Kelas ${getActiveKelas()}.</td></tr>`;
                         return;
                     }
 
@@ -328,7 +351,7 @@
                     tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-400 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat: ${data.message}</td></tr>`;
                 }
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-400 font-bold"><i class="fa-solid fa-wifi mr-1"></i> Gagal terhubung dengan cloud server database.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-rose-400 font-bold"><i class="fa-solid fa-wifi mr-1"></i> Gagal terhubung dengan cloud server database Kelas ${getActiveKelas()}.</td></tr>`;
             }
         }
 
@@ -346,7 +369,7 @@
             document.getElementById('outputGenerator').classList.add('hidden');
 
             try {
-                const res = await fetch(`${getActiveApiUrl()}?action=read&no_absen=${encodeURIComponent(noAbsen)}`);
+                const res = await fetch(`${getActiveApiUrl()}?action=read&no_absen=${encodeURIComponent(noAbsen)}`, { redirect: "follow" });
                 const data = await res.json();
                 
                 if (data.status === "SUCCESS") {
@@ -359,7 +382,6 @@
                     function dapatkanNilaiToleran(objekData, namaMapel) {
                         if (!objekData) return "-";
                         const cleanCari = namaMapel.toLowerCase().replace(/[\s_.]+/g, "");
-                        
                         for (let key in objekData) {
                             const cleanKey = key.toLowerCase().replace(/[\s_.]+/g, "");
                             if (cleanKey === cleanCari || cleanKey.includes(cleanCari) || cleanCari.includes(cleanKey)) {
@@ -371,10 +393,8 @@
                     
                     mapelList.forEach(m => {
                         const tr = document.createElement('tr');
-                        
                         const nSumatif = dapatkanNilaiToleran(data.dataSumatif, m);
                         const nAsas = dapatkanNilaiToleran(data.dataAsas, m);
-                        
                         tr.innerHTML = `
                             <td class="p-2.5 pl-4 font-extrabold text-slate-900">${m}</td>
                             <td class="p-2.5 text-center text-emerald-700 font-black text-sm font-mono bg-emerald-50/40">${nSumatif}</td>
@@ -408,7 +428,7 @@
             document.getElementById('outputGenerator').classList.add('hidden');
 
             try {
-                const res = await fetch(`${getActiveApiUrl()}?action=generate&no_absen=${encodeURIComponent(noAbsen)}`);
+                const res = await fetch(`${getActiveApiUrl()}?action=generate&no_absen=${encodeURIComponent(noAbsen)}`, { redirect: "follow" });
                 const data = await res.json();
                 
                 if (data.status === "SUCCESS") {
@@ -437,7 +457,7 @@
             }
 
             try {
-                const res = await fetch(`${getActiveApiUrl()}?action=generate&no_absen=${encodeURIComponent(noAbsen)}`);
+                const res = await fetch(`${getActiveApiUrl()}?action=generate&no_absen=${encodeURIComponent(noAbsen)}`, { redirect: "follow" });
                 const data = await res.json();
                 
                 if (data.status === "SUCCESS") {
