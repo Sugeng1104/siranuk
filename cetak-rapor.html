@@ -7,65 +7,92 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    body { 
-      font-family: 'Calibri', 'Arial', sans-serif; 
-      background-color: #0f172a; 
-      color: #000; 
+    body {
+      font-family: 'Calibri', 'Arial', sans-serif;
+      background-color: #0f172a;
+      color: #000;
       margin: 0;
       padding: 0;
     }
+
     .lembar-rapor {
-      background: white;
+      background: #ffffff;
       width: 210mm;
       min-height: 297mm;
-      padding: 18mm 18mm 15mm 18mm;
-      margin: 24px auto;
+      padding: 12mm 14mm 12mm 14mm;
+      margin: 20px auto;
       box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.45);
       box-sizing: border-box;
     }
-    .tabel-border-tegas, .tabel-border-tegas th, .tabel-border-tegas td {
-      border: 1.5px solid #000000 !important;
+
+    .tabel-border-tegas,
+    .tabel-border-tegas th,
+    .tabel-border-tegas td {
+      border: 1.2px solid #000000 !important;
+      border-collapse: collapse;
     }
+
+    .tabel-border-tegas tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
     .bg-hijau-rapor {
-      background-color: rgba(220, 252, 231, 0.75) !important;
+      background-color: rgba(220, 252, 231, 0.85) !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+
     .tabel-kenaikan {
-      border: 2px dashed #0284c7 !important;
-      background-color: rgba(240, 249, 255, 0.85) !important;
+      border: 1.8px dashed #0284c7 !important;
+      background-color: rgba(240, 249, 255, 0.9) !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+
+    .halaman-identitas td {
+      vertical-align: top;
+      padding: 1.5px 2px;
+      line-height: 1.3;
     }
 
     @page {
-      size: A4;            
-      margin: 0mm;        
+      size: A4 portrait;
+      margin: 0mm;
     }
 
     @media print {
-      .no-print, #navigasiAtas, [class*="no-print"] { 
-        display: none !important; 
+      .no-print, #navigasiAtas {
+        display: none !important;
         height: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
         visibility: hidden !important;
       }
-      body { 
-        background: #ffffff !important; 
-        margin: 0 !important; 
-        padding: 0 !important; 
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
-      .lembar-rapor { 
-        box-shadow: none !important; 
-        margin: 0 auto !important; 
-        padding: 15mm 15mm 15mm 15mm !important; 
-        width: 210mm !important; 
-        min-height: auto !important; 
+
+      .lembar-rapor {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 10mm 13mm 10mm 13mm !important;
+        width: 210mm !important;
+        min-height: auto !important;
       }
+
       .blok-anti-pisah {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+      }
+
+      .halaman-baru {
+        page-break-before: always !important;
+        break-before: page !important;
+        padding-top: 2mm;
       }
     }
   </style>
@@ -73,7 +100,7 @@
 <body>
 
   <!-- BAR NAVIGASI PRATINJAU (TIDAK IKUT TERCETAK) -->
-  <div id="navigasiAtas" class="no-print bg-slate-950/95 border-b border-slate-800 px-6 py-3.5 text-white flex flex-col sm:flex-row justify-between items-center gap-3 sticky top-0 shadow-xl z-50 backdrop-blur-md">
+  <div id="navigasiAtas" class="no-print bg-slate-950/95 border-b border-slate-800 px-6 py-3 text-white flex flex-col sm:flex-row justify-between items-center gap-3 sticky top-0 shadow-xl z-50 backdrop-blur-md">
     <div class="flex items-center gap-3 text-xs font-sans">
       <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 font-extrabold tracking-wide">
         <i class="fa-solid fa-file-pdf mr-1"></i> E-RAPOR SIRANUK
@@ -92,212 +119,221 @@
 
   <!-- LEMBAR KERTAS A4 RAPOR -->
   <div class="lembar-rapor" id="kontenRapor">
-    
+
     <div id="loader" class="text-center text-slate-600 font-bold text-sm pt-24 animate-pulse font-sans">
       <i class="fa-solid fa-circle-notch fa-spin text-blue-600 text-2xl mb-3 block"></i>
       Menghubungkan ke Database Rapor UPT SDN Ranuklindungan I...
     </div>
 
     <div id="coreRapor" class="hidden">
-      
+
+      <!-- =============================================================== -->
+      <!-- HALAMAN 1: KOP + IDENTITAS + MAPEL UTAMA + MUATAN LOKAL         -->
+      <!-- =============================================================== -->
+
       <!-- KOP JUDUL RAPOR -->
-      <div class="flex items-center justify-start gap-6 border-b-2 border-black pb-4 mb-4">
-        <img src="img/Logo_SD_Ranu_1.png" class="w-16 h-auto object-contain" alt="Logo SDN Ranuklindungan I">
-        <div class="text-center flex-1 pr-16">
-          <h1 class="text-lg font-bold tracking-wide">LAPORAN HASIL BELAJAR</h1>
-          <h2 class="text-base font-bold tracking-wider">(RAPOR)</h2>
+      <div class="flex items-center justify-between border-b-2 border-black pb-2.5 mb-3">
+        <img src="img/Logo_SD_Ranu_1.png" class="w-14 h-14 object-contain" alt="Logo SDN Ranuklindungan I">
+        <div class="text-center flex-1 px-2">
+          <h1 class="text-[16px] font-bold tracking-wide leading-tight uppercase">LAPORAN HASIL BELAJAR</h1>
+          <h2 class="text-[14px] font-bold tracking-wider leading-tight">(RAPOR)</h2>
         </div>
+        <div class="w-14"></div>
       </div>
 
-      <!-- IDENTITAS PESERTA DIDIK & SEMESTER -->
-      <div class="grid grid-cols-2 gap-x-8 text-[12.5px] leading-relaxed mb-4">
-        <table class="w-full">
+      <!-- IDENTITAS PESERTA DIDIK & SEMESTER (PROPORSIONAL 58% / 42%) -->
+      <div class="flex justify-between items-start gap-6 text-[11px] mb-3 halaman-identitas">
+        <table class="w-[58%]">
           <tr>
-            <td class="w-36 py-0.5 font-medium">Nama Peserta Didik</td>
-            <td class="w-4">:</td>
-            <td id="lblNama" class="font-bold uppercase text-sm">-</td>
+            <td class="w-[125px] font-medium">Nama Peserta Didik</td>
+            <td class="w-[10px]">:</td>
+            <td id="lblNama" class="font-bold uppercase text-[11.5px]">-</td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium">NIS / NISN</td>
+            <td class="font-medium">NIS / NISN</td>
             <td>:</td>
             <td><span id="lblMurniNis">-</span> / <span id="lblMurniNisn">-</span></td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium">Nama Sekolah</td>
+            <td class="font-medium">Nama Sekolah</td>
             <td>:</td>
-            <td id="lblSekolah" class="font-medium">-</td>
+            <td id="lblSekolah" class="font-medium uppercase">-</td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium align-top">Alamat Peserta Didik</td>
-            <td class="align-top">:</td>
-            <td id="lblAlamat" class="font-medium">-</td>
+            <td class="font-medium">Alamat Peserta Didik</td>
+            <td>:</td>
+            <td id="lblAlamat" class="font-medium leading-snug">-</td>
           </tr>
         </table>
-        <table class="w-full">
+        <table class="w-[42%]">
           <tr>
-            <td class="w-32 py-0.5 font-medium">Kelas</td>
-            <td class="w-4">:</td>
-            <td id="lblKelas">-</td>
+            <td class="w-[105px] font-medium">Kelas</td>
+            <td class="w-[10px]">:</td>
+            <td id="lblKelas" class="font-medium">-</td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium">Fase</td>
+            <td class="font-medium">Fase</td>
             <td>:</td>
-            <td id="lblFase">-</td>
+            <td id="lblFase" class="font-medium">-</td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium">Semester</td>
+            <td class="font-medium">Semester</td>
             <td>:</td>
-            <td id="lblSemester">I (Satu)</td>
+            <td id="lblSemester" class="font-medium">I (Satu)</td>
           </tr>
           <tr>
-            <td class="py-0.5 font-medium">Tahun Pelajaran</td>
+            <td class="font-medium">Tahun Pelajaran</td>
             <td>:</td>
-            <td id="lblTp">-</td>
+            <td id="lblTp" class="font-medium">-</td>
           </tr>
         </table>
       </div>
 
       <!-- TABEL MUATAN PELAJARAN UTAMA -->
-      <div class="mb-4">
-        <table class="w-full tabel-border-tegas text-xs text-left">
+      <div class="mb-3">
+        <table class="w-full tabel-border-tegas text-[10.5px] text-left">
           <thead>
             <tr class="bg-hijau-rapor text-center font-bold">
-              <th class="p-2 w-10 text-center">No</th>
-              <th class="p-2 w-48 text-center">Muatan Pelajaran</th>
-              <th class="p-2 w-16 text-center">Nilai Akhir</th>
-              <th class="p-2 text-center">Capaian Kompetensi</th>
+              <th class="py-1.5 px-1 w-8 text-center">No</th>
+              <th class="py-1.5 px-2 w-[155px] text-center">Muatan Pelajaran</th>
+              <th class="py-1.5 px-1 w-14 text-center leading-tight">Nilai<br>Akhir</th>
+              <th class="py-1.5 px-2 text-center">Capaian Kompetensi</th>
             </tr>
           </thead>
-          <tbody id="bodyTabelRapor" class="divide-y divide-black font-normal"></tbody>
+          <tbody id="bodyTabelRapor" class="font-normal"></tbody>
         </table>
       </div>
 
       <!-- TABEL MUATAN LOKAL -->
-      <div class="mb-5">
-        <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">MUATAN LOKAL</h3>
-        <table class="w-full tabel-border-tegas text-xs text-left">
+      <div class="mb-2 blok-anti-pisah">
+        <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">MUATAN LOKAL</h3>
+        <table class="w-full tabel-border-tegas text-[10.5px] text-left">
           <thead>
             <tr class="bg-hijau-rapor text-center font-bold">
-              <th class="p-2 w-10 text-center">No</th>
-              <th class="p-2 w-48 text-center">Muatan Pelajaran</th>
-              <th class="p-2 w-16 text-center">Nilai Akhir</th>
-              <th class="p-2 text-center">Capaian Kompetensi</th>
+              <th class="py-1.5 px-1 w-8 text-center">No</th>
+              <th class="py-1.5 px-2 w-[155px] text-center">Muatan Pelajaran</th>
+              <th class="py-1.5 px-1 w-14 text-center leading-tight">Nilai<br>Akhir</th>
+              <th class="py-1.5 px-2 text-center">Capaian Kompetensi</th>
             </tr>
           </thead>
-          <tbody id="bodyTabelMulok" class="divide-y divide-black font-normal"></tbody>
+          <tbody id="bodyTabelMulok" class="font-normal"></tbody>
         </table>
       </div>
 
-      <!-- CATATAN DESKRIPSI PROSES BELAJAR (8 DIMENSI PROFIL LULUSAN) -->
-      <div class="mb-5 blok-anti-pisah">
-        <table class="w-full tabel-border-tegas text-xs text-left">
-          <thead>
-            <tr class="bg-hijau-rapor font-bold">
-              <th class="p-2 tracking-wide uppercase text-center">Catatan Deskripsi Proses Belajar</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td id="lblDplMurid" class="p-3 text-justify leading-relaxed whitespace-pre-line text-[11.5px]">-</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <!-- =============================================================== -->
+      <!-- HALAMAN 2: DPL + EKSTRAKURIKULER + KEHADIRAN + TANDA TANGAN     -->
+      <!-- =============================================================== -->
+      <div class="halaman-baru">
 
-      <!-- TABEL EKSTRAKURIKULER -->
-      <div class="mb-5 blok-anti-pisah">
-        <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">EKSTRAKURIKULER</h3>
-        <table class="w-full tabel-border-tegas text-xs text-left">
-          <thead>
-            <tr class="bg-hijau-rapor text-center font-bold">
-              <th class="p-2 w-10 text-center">No</th>
-              <th class="p-2 w-48 text-center">Kegiatan Ekstrakurikuler</th>
-              <th class="p-2 w-16 text-center">Predikat</th>
-              <th class="p-2 text-center">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody id="bodyTabelEkstra" class="divide-y divide-black font-normal"></tbody>
-        </table>
-      </div>
-
-      <!-- KETIDAKHADIRAN & CATATAN PESAN -->
-      <div class="mb-6 flex justify-between items-start gap-4 blok-anti-pisah">
-        
-        <div class="w-[260px]">
-          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide">KETIDAKHADIRAN</h3>
-          <table class="w-full tabel-border-tegas text-xs text-left">
+        <!-- CATATAN DESKRIPSI PROSES BELAJAR (8 DIMENSI PROFIL LULUSAN) -->
+        <div class="mb-4 blok-anti-pisah">
+          <table class="w-full tabel-border-tegas text-[11px] text-left">
+            <thead>
+              <tr class="bg-hijau-rapor font-bold">
+                <th class="py-1.5 px-3 tracking-wide uppercase text-center">Catatan Deskripsi Proses Belajar</th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
-                <td class="p-2 w-32 font-medium">Sakit</td>
-                <td id="lblSakit" class="p-2 text-center font-bold w-14 bg-slate-50">-</td>
-                <td class="p-2 text-left">hari</td>
-              </tr>
-              <tr>
-                <td class="p-2 font-medium">Izin</td>
-                <td id="lblIzin" class="p-2 text-center font-bold bg-slate-50">-</td>
-                <td class="p-2 text-left">hari</td>
-              </tr>
-              <tr>
-                <td class="p-2 font-medium">Tanpa Keterangan</td>
-                <td id="lblAlfa" class="p-2 text-center font-bold bg-slate-50">-</td>
-                <td class="p-2 text-left">hari</td>
+                <td id="lblDplMurid" class="p-3 text-justify leading-relaxed whitespace-pre-line text-[10.8px]">-</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="flex-1 max-w-[420px]">
-          <h3 class="font-bold text-xs uppercase mb-1 tracking-wide text-sky-800">Catatan Pesan</h3>
-          <table class="w-full text-xs text-left tabel-kenaikan rounded-lg">
-            <tbody>
-              <tr>
-                <td id="lblKeputusanKenaikan" class="p-4 text-justify leading-relaxed text-slate-900 text-[12px] font-medium">
-                  Menghitung parameter nilai...
-                </td>
+        <!-- TABEL EKSTRAKURIKULER -->
+        <div class="mb-4 blok-anti-pisah">
+          <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">EKSTRAKURIKULER</h3>
+          <table class="w-full tabel-border-tegas text-[10.5px] text-left">
+            <thead>
+              <tr class="bg-hijau-rapor text-center font-bold">
+                <th class="py-1.5 px-1 w-8 text-center">No</th>
+                <th class="py-1.5 px-2 w-[155px] text-center">Kegiatan Ekstrakurikuler</th>
+                <th class="py-1.5 px-1 w-16 text-center">Predikat</th>
+                <th class="py-1.5 px-2 text-center">Keterangan</th>
               </tr>
-            </tbody>
+            </thead>
+            <tbody id="bodyTabelEkstra" class="font-normal"></tbody>
           </table>
         </div>
-      </div>
 
-      <!-- BLOK TANDA TANGAN DINAMIS -->
-      <div class="blok-anti-pisah text-xs mt-10 leading-relaxed">
-        
-        <div class="flex justify-between items-stretch text-center mb-10 px-4">
-          
-          <div class="w-64 flex flex-col justify-between">
-            <div>
-              <p class="text-sm text-transparent select-none mb-0.5">Spacer</p>
-              <p class="font-medium text-sm">Orang Tua,</p>
-            </div>
-            <div class="mt-20">
+        <!-- KETIDAKHADIRAN & CATATAN PESAN -->
+        <div class="mb-6 flex justify-between items-stretch gap-4 blok-anti-pisah">
+
+          <div class="w-[245px] shrink-0">
+            <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">KETIDAKHADIRAN</h3>
+            <table class="w-full tabel-border-tegas text-[10.8px] text-left">
+              <tbody>
+                <tr>
+                  <td class="py-1.5 px-2.5 w-[135px] font-medium">Sakit</td>
+                  <td id="lblSakit" class="py-1.5 px-2 text-center font-bold w-12 bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 font-medium">Izin</td>
+                  <td id="lblIzin" class="py-1.5 px-2 text-center font-bold bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 font-medium">Tanpa Keterangan</td>
+                  <td id="lblAlfa" class="py-1.5 px-2 text-center font-bold bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex-1">
+            <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide text-sky-800">CATATAN PESAN</h3>
+            <table class="w-full text-[10.8px] text-left tabel-kenaikan rounded-md">
+              <tbody>
+                <tr>
+                  <td id="lblKeputusanKenaikan" class="p-3 text-justify leading-relaxed text-slate-900 font-medium">
+                    Menghitung parameter nilai...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BLOK TANDA TANGAN DINAMIS -->
+        <div class="blok-anti-pisah text-[11.5px] mt-8 leading-snug">
+
+          <div class="flex justify-between items-start text-center px-6">
+            <!-- KIRI: ORANG TUA -->
+            <div class="w-60">
+              <p class="text-transparent select-none mb-0.5">.</p>
+              <p class="font-medium">Orang Tua,</p>
+              <div class="h-16"></div>
               <div class="border-b border-black w-48 mx-auto"></div>
-              <p class="text-xs text-transparent select-none mt-0.5">NIP. -</p> 
+              <p class="text-[10.5px] text-transparent select-none mt-0.5">NIP.</p>
             </div>
-          </div>
-          
-          <div class="w-64 flex flex-col justify-between text-center">
-            <div>
-              <p id="lblTempatTanggal" class="font-medium text-sm text-black mb-0.5">-</p>
-              <p id="lblJabatanWali" class="font-medium text-sm">Wali Kelas</p>
-            </div>
-            <div class="mt-20">
-              <p id="lblNamaGuru" class="font-bold text-sm capitalize">-</p>
-              <div class="border-b border-black w-48 mx-auto my-0.5"></div>
-              <p id="lblNipGuru" class="text-xs text-slate-700">-</p>
-            </div>
-          </div>
-        </div>
 
-        <div class="text-center w-full mt-2">
-          <p class="mb-14 font-medium text-sm">Mengetahui,<br>Kepala Sekolah</p>
-          <p id="lblNamaKepsek" class="font-bold text-sm capitalize">-</p>
-          <div class="border-b border-black w-56 mx-auto my-0.5"></div>
-          <p id="lblNipKepsek" class="text-xs text-slate-700">-</p>
+            <!-- KANAN: WALI KELAS -->
+            <div class="w-60">
+              <p id="lblTempatTanggal" class="font-medium text-black mb-0.5">-</p>
+              <p id="lblJabatanWali" class="font-medium">Wali Kelas</p>
+              <div class="h-16"></div>
+              <p id="lblNamaGuru" class="font-bold capitalize">-</p>
+              <div class="border-b border-black w-52 mx-auto my-0.5"></div>
+              <p id="lblNipGuru" class="text-[10.5px] text-slate-800">-</p>
+            </div>
+          </div>
+
+          <!-- TENGAH BAWAH: KEPALA SEKOLAH -->
+          <div class="text-center w-full mt-7">
+            <p class="font-medium">Mengetahui,</p>
+            <p class="font-medium">Kepala Sekolah</p>
+            <div class="h-16"></div>
+            <p id="lblNamaKepsek" class="font-bold uppercase">-</p>
+            <div class="border-b border-black w-56 mx-auto my-0.5"></div>
+            <p id="lblNipKepsek" class="text-[10.5px] text-slate-800">-</p>
+          </div>
+
         </div>
 
       </div>
-      
     </div>
   </div>
 
@@ -333,9 +369,9 @@
         document.getElementById('loader').innerHTML = "⚠️ PARAMETER NOMOR ABSEN BELUM DIPILIH.<br><span class='text-xs font-normal text-slate-600 mt-1 block'>Silakan buka halaman ini melalui tombol 'Cetak Rapor' pada modul Pemroses Rapor Siswa.</span>";
         return;
       }
-      
+
       const targetApiUrl = `${dynamicAppsScriptUrl}?action=cetak_github&no_absen=${encodeURIComponent(currentNoAbsen)}`;
-      
+
       fetch(targetApiUrl)
         .then(response => {
           if (!response.ok) throw new Error("Terjadi gangguan transmisi data API.");
@@ -356,10 +392,10 @@
     function renderBundleKeRapor(bundle) {
       document.getElementById('loader').classList.add('hidden');
       document.getElementById('coreRapor').classList.remove('hidden');
-      
+
       let totalNilai = 0;
       let jumlahMapel = 0;
-      
+
       const namaSiswa = bundle.profil.nama || "-";
       const angkaKelas = deteksiAngkaKelas(bundle.profil.kelas);
       const metaKelas = INFO_KELAS_MAP[angkaKelas] || INFO_KELAS_MAP["3"];
@@ -372,9 +408,8 @@
       document.getElementById('lblMurniNisn').innerText = bundle.profil.nisn || "-";
       document.getElementById('lblKelas').innerText = bundle.profil.kelas || metaKelas.teks;
       document.getElementById('lblFase').innerText = bundle.profil.fase || metaKelas.fase;
-      document.getElementById('lblSemester').innerText = "I (Satu)";
+      document.getElementById('lblSemester').innerText = bundle.profil.semester || "I (Satu)";
 
-      // Bersihkan kalimat berulang "Pertahankan motivasi belajar serta kembangkan potensi diri secara konsisten."
       let dplText = String(bundle.profil.dpl_murid || "-");
       dplText = dplText
         .replace(/Pertahankan motivasi belajar serta kembangkan potensi diri secara konsisten\.?/gi, "")
@@ -384,7 +419,7 @@
 
       document.getElementById('lblAlamat').innerText = bundle.profil.alamat || "-";
       document.getElementById('lblJabatanWali').innerText = `Wali Kelas ${metaKelas.romawi}`;
-      
+
       const tbodyUtama = document.getElementById('bodyTabelRapor');
       tbodyUtama.innerHTML = "";
       if (bundle.payloadNilai && bundle.payloadNilai.length > 0) {
@@ -395,10 +430,10 @@
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
-            <td class="p-2 font-semibold align-top">${item.mapel}</td>
-            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.nilai}</td>
-            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.deskripsi}</td>
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle leading-snug">${item.mapel}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[12px] align-middle bg-hijau-rapor">${item.nilai}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10px] align-top whitespace-pre-line">${item.deskripsi}</td>
           `;
           tbodyUtama.appendChild(tr);
         });
@@ -414,10 +449,10 @@
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
-            <td class="p-2 font-semibold align-top">${item.mapel}</td>
-            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.nilai}</td>
-            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.deskripsi}</td>
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle leading-snug">${item.mapel}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[12px] align-middle bg-hijau-rapor">${item.nilai}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10px] align-top whitespace-pre-line">${item.deskripsi}</td>
           `;
           tbodyMulok.appendChild(tr);
         });
@@ -440,16 +475,16 @@
         bundle.ekstrakurikuler.forEach(item => {
           const trEx = document.createElement('tr');
           trEx.innerHTML = `
-            <td class="p-2 text-center font-semibold align-top">${item.no}</td>
-            <td class="p-2 font-semibold align-top">${item.kegiatan}</td>
-            <td class="p-2 text-center font-bold text-sm align-top bg-hijau-rapor">${item.predikat}</td>
-            <td class="p-2 text-justify leading-relaxed text-[11px] align-top whitespace-pre-line">${item.keterangan}</td>
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle">${item.kegiatan}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[11px] align-middle bg-hijau-rapor">${item.predikat}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10.2px] align-top whitespace-pre-line">${item.keterangan}</td>
           `;
           tbodyEkstra.appendChild(trEx);
         });
       } else {
         const trEx = document.createElement('tr');
-        trEx.innerHTML = `<td colspan="4" class="p-2 text-center text-slate-400">Tidak mengikuti kegiatan ekstrakurikuler</td>`;
+        trEx.innerHTML = `<td colspan="4" class="py-2 text-center text-slate-400">Tidak mengikuti kegiatan ekstrakurikuler</td>`;
         tbodyEkstra.appendChild(trEx);
       }
 
@@ -471,19 +506,19 @@
       if (bundle.identitas_sekolah && Array.isArray(bundle.identitas_sekolah)) {
         try {
           document.getElementById('lblSekolah').innerText = bundle.identitas_sekolah[1] ? bundle.identitas_sekolah[1].isi_identitas : "UPT SDN RANUKLINDUNGAN I";
-          document.getElementById('lblTp').innerText      = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2026/2027";
-
+          document.getElementById('lblTp').innerText = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2026/2027";
           document.getElementById('lblTempatTanggal').innerText = bundle.identitas_sekolah[20] ? bundle.identitas_sekolah[20].isi_identitas : "Pasuruan, .........................";
+
           const namaWaliDb = bundle.identitas_sekolah[14] ? bundle.identitas_sekolah[14].isi_identitas : "";
           document.getElementById('lblNamaGuru').innerText = (namaWaliDb && namaWaliDb !== "-") ? namaWaliDb : namaGuruFallback;
-          
+
           const waliNip = bundle.identitas_sekolah[15] ? bundle.identitas_sekolah[15].isi_identitas : "";
-          document.getElementById('lblNipGuru').innerText       = waliNip ? "NIP. " + waliNip : "NIP. ...........................";
-          
-          document.getElementById('lblNamaKepsek').innerText    = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "-";
-          
+          document.getElementById('lblNipGuru').innerText = waliNip ? "NIP. " + waliNip : "NIP. ...........................";
+
+          document.getElementById('lblNamaKepsek').innerText = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "-";
+
           const kepsekNip = bundle.identitas_sekolah[13] ? bundle.identitas_sekolah[13].isi_identitas : "";
-          document.getElementById('lblNipKepsek').innerText     = kepsekNip ? "NIP. " + kepsekNip : "NIP. ...........................";
+          document.getElementById('lblNipKepsek').innerText = kepsekNip ? "NIP. " + kepsekNip : "NIP. ...........................";
         } catch(e) {
           console.log("Gagal memetakan penyesuaian array index identitas: ", e);
         }
