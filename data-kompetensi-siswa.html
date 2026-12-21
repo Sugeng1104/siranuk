@@ -66,14 +66,23 @@
 
     <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
 
-        <!-- BAR STATUS KONEKSI SERVER KELAS -->
-        <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/80 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- BAR STATUS KONEKSI SERVER KELAS + PEMILIH SERVER CEPAT -->
+        <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/80 shadow-lg flex flex-col md:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 text-xs font-mono text-cyan-400">
                 <span id="dotStatusServer" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • DATABASE E-RAPOR</span>
+                <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • E-RAPOR KELAS 4 (IV)</span>
             </div>
-            <div class="text-[11px] text-slate-400 font-semibold">
-                Format Berkas ASAS Kelas Aktif: <code id="infoNamaFileAsasHeader" class="text-cyan-300 font-mono">20518953-TP-Kelas-IV.xlsx</code>
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto justify-end">
+                <div class="flex items-center gap-2">
+                    <label for="selectServerKelas" class="text-[11px] font-bold text-slate-400">Server Aktif:</label>
+                    <select id="selectServerKelas" onchange="gantiServerKelas(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-500 cursor-pointer">
+                        <option value="4" selected>Kelas 4 (Default)</option>
+                        <option value="3">Kelas 3</option>
+                    </select>
+                </div>
+                <div class="text-[11px] text-slate-400 font-semibold">
+                    Format ASAS: <code id="infoNamaFileAsasHeader" class="text-cyan-300 font-mono">20518953-TP-Kelas-IV.xlsx</code>
+                </div>
             </div>
         </div>
 
@@ -214,7 +223,7 @@
 
                 </div>
 
-                <!-- 2. TABEL BARU: KEHADIRAN SISWA -->
+                <!-- 2. TABEL KEHADIRAN SISWA -->
                 <div class="flex flex-col bg-slate-900/50 rounded-3xl border border-slate-800/80 shadow-xl backdrop-blur-sm overflow-hidden">
                     
                     <div class="p-6 border-b border-slate-800/80 bg-slate-950/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -306,12 +315,17 @@
     </div>
 
     <script>
-        // URL Default Apps Script Wali Kelas 4 & Routing Dinamis dari eraport.html
-        const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbyt9IjHzrlUUYXfu1ZKrC-H0vGS-44HFV67e84uE_Mo4ruCuRpEtjFc_v94N4HfKURL/exec";
+        // Peta URL Apps Script Per Kelas (Kelas 4 sebagai DEFAULT)
+        const API_ENDPOINTS = {
+            "4": "https://script.google.com/macros/s/AKfycbyt9IjHzrlUUYXfu1ZKrC-H0vGS-44HFV67e84uE_Mo4ruCuRpEtjFc_v94N4HfKURL/exec",
+            "3": "https://script.google.com/macros/s/AKfycbzjIpMRF1vCnb8L-MpiAM_mnGANxF3e3yXfO9DG55lvZ6EghXSuSuulhdoK428jXTI/exec"
+        };
+        const DEFAULT_KELAS = "4";
+        const DEFAULT_ERAPORT_API = API_ENDPOINTS[DEFAULT_KELAS];
+
         let databaseLokalTp = [];
         let activeKelasRomawi = "IV";
 
-        // Urutan standar header kolom pada sheet 'tp' (Kolom B s.d. K setelah 'kode_tp')
         const HEADER_MAPEL_SHEET_TP = [
             { key: "n_agama", header: "Agama", label: "🕌 Agama & BP" },
             { key: "n_pancasila", header: "Pancasila", label: "🦅 Pancasila" },
@@ -326,7 +340,17 @@
         ];
 
         function getActiveApiUrl() {
-            return sessionStorage.getItem("SIRANUK_ACTIVE_ERAPORT_API") || DEFAULT_ERAPORT_API;
+            const kelas = document.getElementById("selectServerKelas")?.value || sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || DEFAULT_KELAS;
+            return API_ENDPOINTS[String(kelas)] || DEFAULT_ERAPORT_API;
+        }
+
+        function gantiServerKelas(kelas) {
+            const k = String(kelas);
+            sessionStorage.setItem("SIRANUK_ACTIVE_KELAS", k);
+            sessionStorage.setItem("SIRANUK_ACTIVE_ERAPORT_API", API_ENDPOINTS[k] || DEFAULT_ERAPORT_API);
+            muatIdentitasSSO();
+            muatDataTpDariCloud();
+            muatDataKehadiranDariCloud();
         }
 
         function angkaKeRomawi(kelas) {
@@ -336,8 +360,13 @@
 
         function muatIdentitasSSO() {
             const raw = sessionStorage.getItem("SIRANUK_SESSION");
-            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "4";
+            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || DEFAULT_KELAS;
             activeKelasRomawi = angkaKeRomawi(activeKelas);
+
+            const selectServer = document.getElementById("selectServerKelas");
+            if (selectServer && API_ENDPOINTS[activeKelas]) {
+                selectServer.value = activeKelas;
+            }
 
             const nameEl = document.getElementById("ssoUserNameDisplay");
             const roleEl = document.getElementById("ssoUserRoleLabel");
@@ -366,7 +395,6 @@
 
             serverLabelEl.innerText = `TERKONEKSI CLOUD PUSAT • E-RAPOR KELAS ${activeKelas} (${activeKelasRomawi})`;
 
-            // Update info format nama berkas ASAS sesuai kelas aktif
             const namaFileContoh = `20518953-TP-Kelas-${activeKelasRomawi}.xlsx`;
             document.getElementById("infoNamaFileAsasHeader").innerText = namaFileContoh;
             document.getElementById("hintNamaFileAsas").innerText = `Nama wajib: ${namaFileContoh}`;
@@ -381,7 +409,7 @@
             document.getElementById('successModal').classList.add('hidden');
         }
 
-        // 1. Validasi Ekstensi & Ketentuan Nama Berkas File Excel UH
+        // 1. Validasi File Excel UH
         function validasiPilihFile() {
             const input = document.getElementById('fileExcelUH');
             const label = document.getElementById('labelNamaFile');
@@ -390,7 +418,6 @@
             if (input.files.length === 0) return;
             
             const namaFile = input.files[0].name.toLowerCase();
-            
             if (!namaFile.includes("uh_siswa")) {
                 alert("🚨 PENOLAKAN SISTEM: Nama file wajib mengandung kata 'uh_siswa'.\nContoh: nilai_uh_siswa_kelas4.xlsx");
                 input.value = ""; 
@@ -405,7 +432,7 @@
             icon.className = "fa-solid fa-file-excel text-2xl text-emerald-400";
         }
 
-        // 2. Membaca & Mentransmisikan Matriks Kolom Excel UH Ke Server Utama (Multi-Sheet)
+        // 2. Kirim Excel UH Multi-Sheet
         async function eksekusiKirimNilaiExcel() {
             const input = document.getElementById('fileExcelUH');
             const btn = document.getElementById('btnKirimNilai');
@@ -503,7 +530,7 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // 3. Mengirimkan Trigger Kalkulasi Rata-Rata Otomatis Nilai Riil ke Server
+        // 3. Kalkulasi & Sinkronisasi Nilai Total
         async function eksekusiKirimNilaiTotal() {
             const btn = document.getElementById('btnKirimTotal');
             const spin = document.getElementById('spinTotal');
@@ -543,7 +570,7 @@
             }
         }
 
-        // 4. Validasi File ASAS Wajib Presisi Sesuai Nama Berkas Kelas Aktif
+        // 4. Validasi File ASAS
         function validasiPilihFileAsas() {
             const input = document.getElementById('fileExcelASAS');
             const label = document.getElementById('labelNamaFileAsas');
@@ -553,17 +580,13 @@
             if (input.files.length === 0) return;
             
             const namaFile = input.files[0].name;
-            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "4";
+            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || DEFAULT_KELAS;
             const namaWajibRomawiXlsx = `20518953-TP-Kelas-${activeKelasRomawi}.xlsx`;
-            const namaWajibRomawiXls = `20518953-TP-Kelas-${activeKelasRomawi}.xls`;
-            const namaWajibAngkaXlsx = `20518953-TP-Kelas-${activeKelas}.xlsx`;
-            const namaWajibAngkaXls = `20518953-TP-Kelas-${activeKelas}.xls`;
-
             const daftarNamaSah = [
                 namaWajibRomawiXlsx,
-                namaWajibRomawiXls,
-                namaWajibAngkaXlsx,
-                namaWajibAngkaXls
+                `20518953-TP-Kelas-${activeKelasRomawi}.xls`,
+                `20518953-TP-Kelas-${activeKelas}.xlsx`,
+                `20518953-TP-Kelas-${activeKelas}.xls`
             ];
             
             if (!daftarNamaSah.includes(namaFile)) {
@@ -582,7 +605,7 @@
             icon.className = "fa-solid fa-file-circle-check text-2xl text-cyan-400 mb-2";
         }
 
-        // 5. Unggah Dokumen Nilai Murni ASAS dengan UI States Lengkap (Terintegrasi Modal Sukses)
+        // 5. Kirim Berkas ASAS
         async function eksekusiKirimAsas() {
             const input = document.getElementById('fileExcelASAS');
             const btn = document.getElementById('btnKirimAsas');
@@ -606,9 +629,7 @@
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array', raw: true });
                     
-                    const targetSheetName = "rekap_asas";
-                    const worksheet = workbook.Sheets[targetSheetName];
-                    
+                    const worksheet = workbook.Sheets["rekap_asas"];
                     if (!worksheet) {
                         throw new Error("Tab sheet bernama 'rekap_asas' tidak ditemukan di dalam file Excel ini.");
                     }
@@ -635,7 +656,6 @@
 
                     if (result.status === "SUCCESS") {
                         tampilkanSuccessModal(result.message);
-                        
                         input.value = "";
                         document.getElementById('labelNamaFileAsas').innerText = "Pilih file Excel dari gawai Anda";
                         document.getElementById('labelNamaFileAsas').className = "text-xs font-bold text-slate-400";
@@ -656,7 +676,6 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // Petakan nama header sheet 'tp' (misal "Bahasa Indonesia") ke kunci filter dropdown ("n_BIndonesia")
         function cocokkanMapelDariHeader(namaHeader) {
             const bersih = String(namaHeader || "").trim().toLowerCase();
             const ditemukan = HEADER_MAPEL_SHEET_TP.find(
@@ -670,7 +689,7 @@
             };
         }
 
-        // 6. Mengambil Entri Baris Preview Capaian TP dari Database Cloud Pusat
+        // 6. Muat Data TP
         async function muatDataTpDariCloud() {
             try {
                 const responServer = await fetch(`${getActiveApiUrl()}?action=getPreviewTab&tabName=tp`);
@@ -679,7 +698,6 @@
                 if (dataJson.status === "SUCCESS" && Array.isArray(dataJson.data) && dataJson.data.length > 0) {
                     databaseLokalTp = [];
                     const rows = dataJson.data;
-
                     const firstCell = String(rows[0][0] || "").trim().toLowerCase();
                     const hasHeaderRow = firstCell === "kode_tp" || firstCell === "kode tp" || firstCell === "kode";
 
@@ -727,7 +745,6 @@
             }
         }
 
-        // 7. Data Cadangan Lokal Jika Server Baru Dibuka / Kosong
         function tampilkanMockupJikaDataKosong() {
             databaseLokalTp = [
                 { kode: "TP1", mapel: "n_agama", namaHeaderAsli: "Agama", namaMapel: "🕌 Agama & BP", deskripsi: "Menjelaskan makna shalat sunnah rawatib" },
@@ -739,7 +756,6 @@
             renderDataKeTabelHtml(databaseLokalTp);
         }
 
-        // 8. Render Data Array Menjadi Baris Kode HTML Tabel TP
         function renderDataKeTabelHtml(data) {
             const tableBody = document.getElementById('tableBodyTp');
             const counterEl = document.getElementById('counterBarisTp');
@@ -764,19 +780,17 @@
             });
         }
 
-        // 9. Event Handler Penyaringan Dropdown Komponen Mapel
         function filterDataTabelTp() {
             const filterValue = document.getElementById('selectFilterMapel').value;
             if (filterValue === "all") {
                 renderDataKeTabelHtml(databaseLokalTp);
             } else {
-                const dataSaring = databaseLokalTp.filter(item => item.mapel === filterValue);
-                renderDataKeTabelHtml(dataSaring);
+                renderDataKeTabelHtml(databaseLokalTp.filter(item => item.mapel === filterValue));
             }
         }
 
         // =========================================================================
-        // 10. MODUL BARU: TARIK & TAMPILKAN KEHADIRAN SISWA
+        // 7. MODUL KEHADIRAN SISWA
         // =========================================================================
         async function muatDataKehadiranDariCloud() {
             const tableBody = document.getElementById('tableBodyKehadiran');
@@ -792,7 +806,7 @@
                 }
             } catch (err) {
                 console.warn("Gagal memuat kehadiran:", err);
-                tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-amber-400 italic border border-white">Tidak dapat terhubung ke server kehadiran. Pastikan Kode.gs sudah diperbarui & di-deploy.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-amber-400 italic border border-white">Tidak dapat terhubung ke server kehadiran. Pastikan Kode.gs sudah diperbarui & di-deploy sebagai New version.</td></tr>`;
             }
         }
 
@@ -873,7 +887,6 @@
             }
         }
 
-        // Jalankan inisialisasi identitas SSO, pratinjau data TP, & kehadiran saat halaman termuat penuh
         window.addEventListener('DOMContentLoaded', function() {
             muatIdentitasSSO();
             muatDataTpDariCloud();
