@@ -373,7 +373,15 @@
       document.getElementById('lblKelas').innerText = bundle.profil.kelas || metaKelas.teks;
       document.getElementById('lblFase').innerText = bundle.profil.fase || metaKelas.fase;
       document.getElementById('lblSemester').innerText = "I (Satu)";
-      document.getElementById('lblDplMurid').innerText = bundle.profil.dpl_murid || "-";
+
+      // Bersihkan kalimat berulang "Pertahankan motivasi belajar serta kembangkan potensi diri secara konsisten."
+      let dplText = String(bundle.profil.dpl_murid || "-");
+      dplText = dplText
+        .replace(/Pertahankan motivasi belajar serta kembangkan potensi diri secara konsisten\.?/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      document.getElementById('lblDplMurid').innerText = dplText || "-";
+
       document.getElementById('lblAlamat').innerText = bundle.profil.alamat || "-";
       document.getElementById('lblJabatanWali').innerText = `Wali Kelas ${metaKelas.romawi}`;
       
@@ -451,7 +459,6 @@
         document.getElementById('lblAlfa').innerText = bundle.kehadiran.alfa !== "" ? bundle.kehadiran.alfa : "0";
       }
 
-      // Ambil fallback nama guru dari sesi SSO jika belum terisi di sheet identitas_sekolah
       let namaGuruFallback = "-";
       try {
         const ssoRaw = sessionStorage.getItem("SIRANUK_SESSION");
