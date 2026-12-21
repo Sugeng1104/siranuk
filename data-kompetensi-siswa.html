@@ -43,7 +43,7 @@
                     <div class="text-left min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">GURU KELAS 3</p>
+                            <p id="ssoUserRoleLabel" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">GURU KELAS 4</p>
                         </div>
                         <p id="ssoUserNameDisplay" class="text-xs font-black mt-0.5 text-slate-100 truncate">Pendidik / Kepala Sekolah</p>
                     </div>
@@ -73,7 +73,7 @@
                 <span id="labelStatusServer" class="font-bold tracking-wide">TERKONEKSI CLOUD PUSAT • DATABASE E-RAPOR</span>
             </div>
             <div class="text-[11px] text-slate-400 font-semibold">
-                Format Berkas ASAS Kelas Aktif: <code id="infoNamaFileAsasHeader" class="text-cyan-300 font-mono">20518953-TP-Kelas-III.xlsx</code>
+                Format Berkas ASAS Kelas Aktif: <code id="infoNamaFileAsasHeader" class="text-cyan-300 font-mono">20518953-TP-Kelas-IV.xlsx</code>
             </div>
         </div>
 
@@ -128,7 +128,7 @@
                         <input type="file" id="fileExcelASAS" accept=".xlsx, .xls" onchange="validasiPilihFileAsas()" class="hidden">
                         <i id="iconFileAsas" class="fa-solid fa-file-shield text-2xl text-slate-500 mb-2 group-hover:text-cyan-400 transition-colors"></i>
                         <span id="labelNamaFileAsas" class="text-xs font-bold text-slate-400 group-hover:text-slate-300 transition-colors">Pilih file Excel dari gawai Anda</span>
-                        <span id="hintNamaFileAsas" class="text-[10px] text-slate-500 mt-1">Nama wajib: 20518953-TP-Kelas-III.xlsx</span>
+                        <span id="hintNamaFileAsas" class="text-[10px] text-slate-500 mt-1">Nama wajib: 20518953-TP-Kelas-IV.xlsx</span>
                     </div>
 
                     <button id="btnKirimAsas" onclick="eksekusiKirimAsas()" class="w-full bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-xl shadow-lg shadow-cyan-950/30 transition duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -306,10 +306,10 @@
     </div>
 
     <script>
-        // URL Default Apps Script Wali Kelas 3 & Routing Dinamis dari eraport.html
-        const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbxhuSt-tHv9GH1PqWURcQLAxwcwgbjjrwD2XenbVkPGcLgGfwN4Hmh4MjxzzMQ3CPeh/exec";
+        // URL Default Apps Script Wali Kelas 4 & Routing Dinamis dari eraport.html
+        const DEFAULT_ERAPORT_API = "https://script.google.com/macros/s/AKfycbyt9IjHzrlUUYXfu1ZKrC-H0vGS-44HFV67e84uE_Mo4ruCuRpEtjFc_v94N4HfKURL/exec";
         let databaseLokalTp = [];
-        let activeKelasRomawi = "III";
+        let activeKelasRomawi = "IV";
 
         // Urutan standar header kolom pada sheet 'tp' (Kolom B s.d. K setelah 'kode_tp')
         const HEADER_MAPEL_SHEET_TP = [
@@ -331,12 +331,12 @@
 
         function angkaKeRomawi(kelas) {
             const map = { "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI" };
-            return map[String(kelas)] || "III";
+            return map[String(kelas)] || "IV";
         }
 
         function muatIdentitasSSO() {
             const raw = sessionStorage.getItem("SIRANUK_SESSION");
-            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "4";
             activeKelasRomawi = angkaKeRomawi(activeKelas);
 
             const nameEl = document.getElementById("ssoUserNameDisplay");
@@ -392,7 +392,7 @@
             const namaFile = input.files[0].name.toLowerCase();
             
             if (!namaFile.includes("uh_siswa")) {
-                alert("🚨 PENOLAKAN SISTEM: Nama file wajib mengandung kata 'uh_siswa'.\nContoh: nilai_uh_siswa_kelas3.xlsx");
+                alert("🚨 PENOLAKAN SISTEM: Nama file wajib mengandung kata 'uh_siswa'.\nContoh: nilai_uh_siswa_kelas4.xlsx");
                 input.value = ""; 
                 label.innerText = "Pilih file Excel dari gawai Anda";
                 label.className = "text-xs font-bold text-slate-400";
@@ -553,7 +553,7 @@
             if (input.files.length === 0) return;
             
             const namaFile = input.files[0].name;
-            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+            const activeKelas = sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "4";
             const namaWajibRomawiXlsx = `20518953-TP-Kelas-${activeKelasRomawi}.xlsx`;
             const namaWajibRomawiXls = `20518953-TP-Kelas-${activeKelasRomawi}.xls`;
             const namaWajibAngkaXlsx = `20518953-TP-Kelas-${activeKelas}.xlsx`;
