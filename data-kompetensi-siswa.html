@@ -153,60 +153,125 @@
 
             </div>
 
-            <!-- PANEL KANAN: PRATINJAU DATABASE KOMPARASI TP -->
-            <div class="lg:col-span-2 flex flex-col bg-slate-900/50 rounded-3xl border border-slate-800/80 shadow-xl backdrop-blur-sm overflow-hidden">
-                
-                <div class="p-6 border-b border-slate-800/80 bg-slate-950/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-database text-cyan-400"></i> Pratinjau Database Komparasi TP
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Sinkronisasi data langsung dari server tabel utama (tab <code class="text-cyan-300 font-mono">tp</code>)</p>
-                    </div>
+            <!-- PANEL KANAN: PRATINJAU DATABASE KOMPARASI TP & KEHADIRAN SISWA -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+
+                <!-- 1. TABEL PRATINJAU DATABASE KOMPARASI TP -->
+                <div class="flex flex-col bg-slate-900/50 rounded-3xl border border-slate-800/80 shadow-xl backdrop-blur-sm overflow-hidden">
                     
-                    <div class="relative w-full sm:w-auto">
-                        <select id="selectFilterMapel" onchange="filterDataTabelTp()" class="w-full sm:w-60 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors appearance-none cursor-pointer pr-9">
-                            <option value="all">🔍 Semua Mata Pelajaran</option>
-                            <option value="n_agama">🕌 Agama & BP</option>
-                            <option value="n_pancasila">🦅 Pancasila</option>
-                            <option value="n_BIndonesia">🇮🇩 B. Indonesia</option>
-                            <option value="n_matematika">📐 Matematika</option>
-                            <option value="n_IPAS">🔬 IPAS</option>
-                            <option value="n_pjok">🏃 PJOK</option>
-                            <option value="n_kesenian">🎨 Seni & Budaya</option>
-                            <option value="n_bIng">🇬🇧 B. Inggris</option>
-                            <option value="n_bJawa">🛡️ B. Jawa</option>
-                            <option value="n_BTQ">📖 BTQ</option>
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
-                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    <div class="p-6 border-b border-slate-800/80 bg-slate-950/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-database text-cyan-400"></i> Pratinjau Database Komparasi TP
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Sinkronisasi data langsung dari server tabel utama (tab <code class="text-cyan-300 font-mono">tp</code>)</p>
+                        </div>
+                        
+                        <div class="relative w-full sm:w-auto">
+                            <select id="selectFilterMapel" onchange="filterDataTabelTp()" class="w-full sm:w-60 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors appearance-none cursor-pointer pr-9">
+                                <option value="all">🔍 Semua Mata Pelajaran</option>
+                                <option value="n_agama">🕌 Agama & BP</option>
+                                <option value="n_pancasila">🦅 Pancasila</option>
+                                <option value="n_BIndonesia">🇮🇩 B. Indonesia</option>
+                                <option value="n_matematika">📐 Matematika</option>
+                                <option value="n_IPAS">🔬 IPAS</option>
+                                <option value="n_pjok">🏃 PJOK</option>
+                                <option value="n_kesenian">🎨 Seni & Budaya</option>
+                                <option value="n_bIng">🇬🇧 B. Inggris</option>
+                                <option value="n_bJawa">🛡️ B. Jawa</option>
+                                <option value="n_BTQ">📖 BTQ</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </div>
                         </div>
                     </div>
+
+                    <div class="overflow-x-auto flex-1 max-h-[680px]">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 z-10">
+                                <tr class="bg-slate-950 border-b border-slate-800 text-slate-300 font-extrabold text-[11px] tracking-wider uppercase">
+                                    <th class="p-3.5 text-center w-14">No</th>
+                                    <th class="p-3.5 w-24">Kode TP</th>
+                                    <th class="p-3.5 w-44">Mata Pelajaran</th>
+                                    <th class="p-3.5">Indikator Capaian Tujuan Pembelajaran</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyTp" class="text-xs divide-y divide-slate-800/50">
+                                <tr>
+                                    <td colspan="4" class="p-8 text-center text-slate-400 italic">
+                                        <i class="fa-solid fa-circle-notch animate-spin mr-2 text-cyan-400"></i>Menghubungkan server cloud pusat...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-4 bg-slate-950/40 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                        <span id="counterBarisTp">Total Indikator: 0 TP</span>
+                        <span>Status Grid: Interaktif Aktif</span>
+                    </div>
+
                 </div>
 
-                <div class="overflow-x-auto flex-1 max-h-[680px]">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="sticky top-0 z-10">
-                            <tr class="bg-slate-950 border-b border-slate-800 text-slate-300 font-extrabold text-[11px] tracking-wider uppercase">
-                                <th class="p-3.5 text-center w-14">No</th>
-                                <th class="p-3.5 w-24">Kode TP</th>
-                                <th class="p-3.5 w-44">Mata Pelajaran</th>
-                                <th class="p-3.5">Indikator Capaian Tujuan Pembelajaran</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tableBodyTp" class="text-xs divide-y divide-slate-800/50">
-                            <tr>
-                                <td colspan="4" class="p-8 text-center text-slate-400 italic">
-                                    <i class="fa-solid fa-circle-notch animate-spin mr-2 text-cyan-400"></i>Menghubungkan server cloud pusat...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <!-- 2. TABEL BARU: KEHADIRAN SISWA -->
+                <div class="flex flex-col bg-slate-900/50 rounded-3xl border border-slate-800/80 shadow-xl backdrop-blur-sm overflow-hidden">
+                    
+                    <div class="p-6 border-b border-slate-800/80 bg-slate-950/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-user text-emerald-400"></i> Kehadiran Siswa
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Tarik data dari <code class="text-emerald-300 font-mono">Rekap-Smt1</code> / <code class="text-emerald-300 font-mono">Rekap-Smt2</code> ke sheet <code class="text-cyan-300 font-mono">kehadiran</code>
+                            </p>
+                        </div>
 
-                <div class="p-4 bg-slate-950/40 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                    <span id="counterBarisTp">Total Indikator: 0 TP</span>
-                    <span>Status Grid: Interaktif Aktif</span>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                            <div class="relative">
+                                <select id="selectSemesterAbsen" class="w-full sm:w-44 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors appearance-none cursor-pointer pr-9">
+                                    <option value="1">Semester 1 (Rekap-Smt1)</option>
+                                    <option value="2">Semester 2 (Rekap-Smt2)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                </div>
+                            </div>
+
+                            <button id="btnTarikAbsen" onclick="eksekusiTarikDataAbsen()" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-lg shadow-emerald-950/30 transition duration-200 flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i id="spinAbsen" class="fa-solid fa-cloud-arrow-down"></i>
+                                <span id="textAbsen">Tarik Data Absen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1 max-h-[520px] p-4">
+                        <table class="w-full text-left border-collapse border border-white">
+                            <thead class="sticky top-0 z-10">
+                                <tr class="text-[11px] font-extrabold tracking-wider uppercase">
+                                    <th class="p-3 text-center w-20 bg-slate-950 text-white border border-white">No Absen</th>
+                                    <th class="p-3 text-center w-32 bg-slate-950 text-white border border-white">NISN</th>
+                                    <th class="p-3 bg-slate-950 text-white border border-white">Nama Siswa</th>
+                                    <th class="p-3 text-center w-20 bg-yellow-400 text-slate-950 border border-white">Sakit</th>
+                                    <th class="p-3 text-center w-20 bg-green-600 text-white border border-white">Izin</th>
+                                    <th class="p-3 text-center w-20 bg-red-600 text-white border border-white">Alfa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyKehadiran" class="text-xs">
+                                <tr>
+                                    <td colspan="6" class="p-8 text-center text-slate-400 italic border border-white">
+                                        <i class="fa-solid fa-circle-notch animate-spin mr-2 text-emerald-400"></i>Memuat data kehadiran dari cloud...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-4 bg-slate-950/40 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                        <span id="counterBarisKehadiran">Total Siswa: 0</span>
+                        <span id="statusKehadiranLabel">Target: Sheet kehadiran</span>
+                    </div>
+
                 </div>
 
             </div>
@@ -606,7 +671,6 @@
         }
 
         // 6. Mengambil Entri Baris Preview Capaian TP dari Database Cloud Pusat
-        // Struktur sheet 'tp': Kolom A = kode_tp (TP1, TP2...), Kolom B..K = Header Nama Mapel, Isi Sel = Indikator Capaian TP
         async function muatDataTpDariCloud() {
             try {
                 const responServer = await fetch(`${getActiveApiUrl()}?action=getPreviewTab&tabName=tp`);
@@ -616,7 +680,6 @@
                     databaseLokalTp = [];
                     const rows = dataJson.data;
 
-                    // Deteksi apakah baris pertama adalah baris header ["kode_tp", "Agama", "Pancasila", ...]
                     const firstCell = String(rows[0][0] || "").trim().toLowerCase();
                     const hasHeaderRow = firstCell === "kode_tp" || firstCell === "kode tp" || firstCell === "kode";
 
@@ -664,7 +727,7 @@
             }
         }
 
-        // 7. Data Cadangan Lokal Jika Server Baru Dibuka / Kosong (Sesuai Struktur Sheet tp)
+        // 7. Data Cadangan Lokal Jika Server Baru Dibuka / Kosong
         function tampilkanMockupJikaDataKosong() {
             databaseLokalTp = [
                 { kode: "TP1", mapel: "n_agama", namaHeaderAsli: "Agama", namaMapel: "🕌 Agama & BP", deskripsi: "Menjelaskan makna shalat sunnah rawatib" },
@@ -676,7 +739,7 @@
             renderDataKeTabelHtml(databaseLokalTp);
         }
 
-        // 8. Render Data Array Menjadi Baris Kode HTML Tabel Murni
+        // 8. Render Data Array Menjadi Baris Kode HTML Tabel TP
         function renderDataKeTabelHtml(data) {
             const tableBody = document.getElementById('tableBodyTp');
             const counterEl = document.getElementById('counterBarisTp');
@@ -701,7 +764,7 @@
             });
         }
 
-        // 9. Event Handler Melakukan Penyaringan Dropdown Komponen Mapel
+        // 9. Event Handler Penyaringan Dropdown Komponen Mapel
         function filterDataTabelTp() {
             const filterValue = document.getElementById('selectFilterMapel').value;
             if (filterValue === "all") {
@@ -712,10 +775,109 @@
             }
         }
 
-        // Jalankan inisialisasi identitas SSO & pratinjau data TP saat halaman termuat penuh
+        // =========================================================================
+        // 10. MODUL BARU: TARIK & TAMPILKAN KEHADIRAN SISWA
+        // =========================================================================
+        async function muatDataKehadiranDariCloud() {
+            const tableBody = document.getElementById('tableBodyKehadiran');
+            const counterEl = document.getElementById('counterBarisKehadiran');
+            try {
+                const respon = await fetch(`${getActiveApiUrl()}?action=getKehadiranRapor`);
+                const dataJson = await respon.json();
+                if (dataJson.status === "SUCCESS" && Array.isArray(dataJson.data) && dataJson.data.length > 0) {
+                    renderTabelKehadiran(dataJson.data);
+                } else {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic border border-white">Belum ada data kehadiran. Silakan klik tombol "Tarik Data Absen".</td></tr>`;
+                    counterEl.innerText = "Total Siswa: 0";
+                }
+            } catch (err) {
+                console.warn("Gagal memuat kehadiran:", err);
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-amber-400 italic border border-white">Tidak dapat terhubung ke server kehadiran. Pastikan Kode.gs sudah diperbarui & di-deploy.</td></tr>`;
+            }
+        }
+
+        function renderTabelKehadiran(data) {
+            const tableBody = document.getElementById('tableBodyKehadiran');
+            const counterEl = document.getElementById('counterBarisKehadiran');
+            tableBody.innerHTML = "";
+            counterEl.innerText = `Total Siswa: ${data.length}`;
+
+            if (!data || data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic border border-white">Data kehadiran kosong.</td></tr>`;
+                return;
+            }
+
+            data.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/60 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-2.5 text-center font-bold text-slate-200 border border-white">${item.no_absen || index + 1}</td>
+                    <td class="p-2.5 text-center font-mono text-slate-300 border border-white">${item.nisn || '-'}</td>
+                    <td class="p-2.5 font-semibold text-slate-100 border border-white">${item.nama || '-'}</td>
+                    <td class="p-2.5 text-center font-bold text-yellow-300 border border-white">${item.sakit ?? 0}</td>
+                    <td class="p-2.5 text-center font-bold text-emerald-400 border border-white">${item.izin ?? 0}</td>
+                    <td class="p-2.5 text-center font-bold text-red-400 border border-white">${item.alfa ?? 0}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        async function eksekusiTarikDataAbsen() {
+            const semester = document.getElementById('selectSemesterAbsen').value;
+            const labelSmt = semester === "2" ? "Rekap-Smt2 (Semester 2)" : "Rekap-Smt1 (Semester 1)";
+            const btn = document.getElementById('btnTarikAbsen');
+            const spin = document.getElementById('spinAbsen');
+            const text = document.getElementById('textAbsen');
+            const statusLabel = document.getElementById('statusKehadiranLabel');
+
+            if (!confirm(`Tarik data absen dari ${labelSmt} dan simpan ke sheet 'kehadiran'?`)) {
+                return;
+            }
+
+            btn.disabled = true;
+            spin.className = "fa-solid fa-circle-notch animate-spin text-white";
+            text.innerText = "Menarik Data...";
+
+            try {
+                const response = await fetch(getActiveApiUrl(), {
+                    method: "POST",
+                    mode: "cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        tipe: "tarik_data_kehadiran",
+                        semester: semester
+                    })
+                });
+
+                const resText = await response.text();
+                const result = JSON.parse(resText);
+
+                if (result.status === "SUCCESS") {
+                    if (Array.isArray(result.data)) {
+                        renderTabelKehadiran(result.data);
+                    } else {
+                        await muatDataKehadiranDariCloud();
+                    }
+                    statusLabel.innerText = `Tersinkron: ${labelSmt}`;
+                    tampilkanSuccessModal(result.message);
+                } else {
+                    alert(`❌ GAGAL: ${result.message}`);
+                }
+            } catch (error) {
+                console.error("Error Tarik Absen:", error);
+                alert("Terjadi masalah saat menghubungi server Google Apps Script.");
+            } finally {
+                btn.disabled = false;
+                spin.className = "fa-solid fa-cloud-arrow-down";
+                text.innerText = "Tarik Data Absen";
+            }
+        }
+
+        // Jalankan inisialisasi identitas SSO, pratinjau data TP, & kehadiran saat halaman termuat penuh
         window.addEventListener('DOMContentLoaded', function() {
             muatIdentitasSSO();
             muatDataTpDariCloud();
+            muatDataKehadiranDariCloud();
         });
     </script>
 </body>
