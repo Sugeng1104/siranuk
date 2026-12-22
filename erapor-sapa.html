@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Rapor SIRANUK — Pilih Periode Evaluasi Akademik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040915;
+      --bg-mid: #081226;
+      --emerald-glow: rgba(16, 185, 129, 0.45);
+      --cyan-glow: rgba(6, 182, 212, 0.45);
+      --blue-glow: rgba(59, 130, 246, 0.45);
+      --violet-glow: rgba(139, 92, 246, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 10%, rgba(6, 182, 212, 0.12), transparent 50%),
+        linear-gradient(160deg, #030712 0%, #071225 50%, #040814 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Latar Grid Holografik Halus */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 20%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Partikel Cahaya Mengambang */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(75px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: rgba(16, 185, 129, 0.18);
+      top: 10%;
+      left: 8%;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: rgba(99, 102, 241, 0.18);
+      bottom: 8%;
+      right: 8%;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translateY(0px) translateX(0px) scale(1); }
+      100% { transform: translateY(-28px) translateX(20px) scale(1.08); }
+    }
+
+    /* Judul 3D Futuristik */
+    .title-3d {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 45%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 rgba(12, 74, 110, 0.85))
+              drop-shadow(0 10px 24px rgba(56, 189, 248, 0.45));
+    }
+
+    /* Banner Kaca Sapaan Guru */
+    .greeting-banner {
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Wrapper Perspektif 3D */
+    .cards-stage {
+      perspective: 1200px;
+    }
+
+    /* Kartu Glassmorphism 3D */
+    .semester-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 2.2rem 2rem 2rem;
+      border-radius: 1.75rem;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.72), rgba(7, 15, 33, 0.82));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+      text-decoration: none;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .semester-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 45%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Tema Kartu Semester 1 (Emerald & Cyan) */
+    .card-smt1 {
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      box-shadow:
+        0 24px 50px -15px rgba(0, 0, 0, 0.75),
+        0 0 32px -6px rgba(16, 185, 129, 0.32),
+        inset 0 1px 1px rgba(167, 243, 208, 0.35);
+    }
+
+    .card-smt1:hover {
+      transform: translateY(-10px) rotateX(4deg) rotateY(4deg) scale(1.02);
+      border-color: rgba(110, 231, 183, 0.9);
+      box-shadow:
+        0 30px 60px -12px rgba(0, 0, 0, 0.85),
+        0 0 50px -4px rgba(16, 185, 129, 0.55),
+        inset 0 1px 2px rgba(209, 250, 229, 0.65);
+    }
+
+    /* Tema Kartu Semester 2 (Royal Blue & Violet) */
+    .card-smt2 {
+      border: 1.5px solid rgba(129, 140, 248, 0.45);
+      box-shadow:
+        0 24px 50px -15px rgba(0, 0, 0, 0.75),
+        0 0 32px -6px rgba(99, 102, 241, 0.34),
+        inset 0 1px 1px rgba(199, 210, 254, 0.35);
+    }
+
+    .card-smt2:hover {
+      transform: translateY(-10px) rotateX(4deg) rotateY(-4deg) scale(1.02);
+      border-color: rgba(165, 180, 252, 0.9);
+      box-shadow:
+        0 30px 60px -12px rgba(0, 0, 0, 0.85),
+        0 0 50px -4px rgba(139, 92, 246, 0.55),
+        inset 0 1px 2px rgba(224, 231, 255, 0.65);
+    }
+
+    /* Wadah Ikon 3D Mengambang */
+    .icon-3d-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+      transform: translateZ(35px);
+      transition: transform 0.35s ease;
+    }
+
+    .semester-card:hover .icon-3d-wrap {
+      transform: translateZ(52px) scale(1.06);
+    }
+
+    .icon-smt1 {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      box-shadow: 0 14px 30px rgba(6, 182, 212, 0.28), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .icon-smt2 {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      box-shadow: 0 14px 30px rgba(139, 92, 246, 0.28), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .ring-orbit {
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      border: 1.2px dashed rgba(255, 255, 255, 0.22);
+      animation: spinSlow 18s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .label-3d-smt1 {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #ecfdf5 0%, #6ee7b7 55%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(6, 78, 59, 0.85)) drop-shadow(0 6px 16px rgba(16, 185, 129, 0.4));
+    }
+
+    .label-3d-smt2 {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, #93c5fd 55%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(49, 46, 129, 0.85)) drop-shadow(0 6px 16px rgba(139, 92, 246, 0.4));
+    }
+
+    .btn-action-3d {
+      transform: translateZ(20px);
+      transition: all 0.25s ease;
+    }
+
+    .card-smt1:hover .btn-action-3d {
+      background: linear-gradient(90deg, #059669, #0891b2);
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.45);
+    }
+
+    .card-smt2:hover .btn-action-3d {
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.45);
+    }
+
+    /* Overlay Transisi Membuka Halaman */
+    #loadingOverlay {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="px-4 py-8 sm:py-12">
+
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- KONTEN UTAMA -->
+  <main class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center">
+
+    <!-- BADGE SEKOLAH -->
+    <div class="mb-4 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/70 border border-sky-400/25 shadow-lg backdrop-blur-md">
+      <i class="fa-solid fa-graduation-cap text-sky-400 text-xs"></i>
+      <span class="text-[11px] font-semibold tracking-widest uppercase text-sky-200">
+        UPT SDN Ranuklindungan I • Portal Akademik Digital
+      </span>
+    </div>
+
+    <!-- JUDUL 3D -->
+    <h1 class="title-3d text-3xl sm:text-5xl md:text-6xl font-extrabold text-center mb-5 leading-tight">
+      E-RAPOR SIRANUK
+    </h1>
+
+    <!-- BANNER SAPAAN GURU DENGAN BAHASA AKADEMIK -->
+    <div class="greeting-banner w-full max-w-3xl rounded-2xl px-6 py-4 sm:px-8 sm:py-5 mb-10 sm:mb-12 text-center">
+      <p class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed">
+        Selamat Datang, <span id="lblNamaGuruLogin" class="font-bold text-cyan-300">Bapak/Ibu Guru</span>
+        <span class="hidden sm:inline text-slate-400 mx-1.5">—</span><br class="sm:hidden">
+        <span class="text-slate-200 text-sm sm:text-base font-normal">
+          Silakan tentukan periode evaluasi akademik yang akan Anda akses untuk pengelolaan dan pelaporan hasil belajar peserta didik.
+        </span>
+      </p>
+      <div id="infoKelasGuru" class="mt-2.5 hidden inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25 text-xs text-cyan-200 font-medium">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span id="lblRoleKelas">-</span>
+      </div>
+    </div>
+
+    <!-- DUA KARTU 3D INTERAKTIF -->
+    <div class="cards-stage w-full grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-9 max-w-4xl">
+
+      <!-- KARTU SEMESTER 1 -->
+      <a href="https://sugeng1104.github.io/siranuk/eraport.html"
+         onclick="bukaPeriode(event, 'https://sugeng1104.github.io/siranuk/eraport.html', 'E-Rapor Semester 1')"
+         class="semester-card card-smt1 group"
+         data-tilt>
+        <div class="icon-3d-wrap icon-smt1">
+          <div class="ring-orbit"></div>
+          <i class="fa-solid fa-file-lines text-4xl text-emerald-300 drop-shadow-[0_4px_12px_rgba(16,185,129,0.75)]"></i>
+          <i class="fa-solid fa-chart-simple text-lg text-cyan-200 absolute -right-1 bottom-2 bg-slate-900/90 p-1.5 rounded-lg border border-cyan-400/40"></i>
+        </div>
+
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300/90 bg-emerald-500/10 border border-emerald-400/30 px-3 py-1 rounded-full mb-3">
+            Periode Ganjil
+          </span>
+          <h2 class="label-3d-smt1 text-2xl sm:text-3xl font-extrabold tracking-wide mb-2.5">
+            SEMESTER 1
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300/90 leading-relaxed max-w-xs mx-auto mb-6">
+            Akses pengolahan nilai harian, asesmen sumatif, kehadiran, serta pencetakan rapor resmi Semester I.
+          </p>
+        </div>
+
+        <div class="btn-action-3d w-full py-3 px-5 rounded-xl bg-emerald-600/80 border border-emerald-300/30 text-white text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2">
+          <span>Buka E-Rapor Semester 1</span>
+          <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+        </div>
+      </a>
+
+      <!-- KARTU SEMESTER 2 -->
+      <a href="https://sugeng1104.github.io/siranuk/eraport-smt2.html"
+         onclick="bukaPeriode(event, 'https://sugeng1104.github.io/siranuk/eraport-smt2.html', 'E-Rapor Semester 2')"
+         class="semester-card card-smt2 group"
+         data-tilt>
+        <div class="icon-3d-wrap icon-smt2">
+          <div class="ring-orbit"></div>
+          <i class="fa-solid fa-tablet-screen-button text-4xl text-blue-300 drop-shadow-[0_4px_12px_rgba(99,102,241,0.75)]"></i>
+          <i class="fa-solid fa-circle-check text-lg text-violet-200 absolute -right-1 bottom-2 bg-slate-900/90 p-1.5 rounded-lg border border-violet-400/40"></i>
+        </div>
+
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-300/90 bg-indigo-500/10 border border-indigo-400/30 px-3 py-1 rounded-full mb-3">
+            Periode Genap
+          </span>
+          <h2 class="label-3d-smt2 text-2xl sm:text-3xl font-extrabold tracking-wide mb-2.5">
+            SEMESTER 2
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300/90 leading-relaxed max-w-xs mx-auto mb-6">
+            Akses pengolahan nilai akhir tahun, evaluasi kenaikan kelas, serta pencetakan rapor resmi Semester II.
+          </p>
+        </div>
+
+        <div class="btn-action-3d w-full py-3 px-5 rounded-xl bg-indigo-600/80 border border-indigo-300/30 text-white text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2">
+          <span>Buka E-Rapor Semester 2</span>
+          <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- NAVIGASI KEMBALI / LOGOUT -->
+    <div class="mt-10 flex items-center gap-4 text-xs text-slate-400">
+      <a href="https://sugeng1104.github.io/siranuk/index.html"
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-white transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Kembali ke Beranda SIRANUK</span>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- OVERLAY LOADING SAAT BERPINDAH HALAMAN -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-950/80 z-50 hidden flex-col items-center justify-center text-center px-6">
+    <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-cyan-400/40 flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(6,182,212,0.35)]">
+      <i class="fa-solid fa-circle-notch fa-spin text-2xl text-cyan-400"></i>
+    </div>
+    <p id="lblLoadingText" class="text-sm sm:text-base font-bold text-white tracking-wide">
+      Membuka Portal E-Rapor...
+    </p>
+    <p class="text-xs text-slate-400 mt-1">Mohon tunggu sebentar</p>
+  </div>
+
+  <script>
+    function rapikanGelarNama(teks) {
+      if (!teks) return "";
+      return String(teks).trim()
+        .replace(/\bS\.?\s*PD\.?\b/gi, "S.Pd.")
+        .replace(/\bM\.?\s*PD\.?\b/gi, "M.Pd.")
+        .replace(/\bGR\.?\b/gi, "Gr.")
+        .replace(/\.{2,}/g, ".")
+        .replace(/,\s*,/g, ",")
+        .replace(/,\s*$/g, "")
+        .replace(/\s{2,}/g, " ");
+    }
+
+    // Ambil nama guru yang login dari sessionStorage / localStorage / parameter URL
+    function muatProfilGuru() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let namaGuru = urlParams.get("nama") || "";
+      let roleKelas = urlParams.get("kelas") || "";
+
+      if (!namaGuru) {
+        try {
+          const ssoRaw = sessionStorage.getItem("SIRANUK_SESSION") || localStorage.getItem("SIRANUK_SESSION");
+          if (ssoRaw) {
+            const sso = JSON.parse(ssoRaw);
+            if (sso && (sso.nama || sso.name || sso.username)) {
+              namaGuru = sso.nama || sso.name || sso.username;
+            }
+            if (sso && (sso.kelas || sso.jabatan || sso.role)) {
+              roleKelas = sso.jabatan || (sso.kelas ? "Wali Kelas " + sso.kelas : sso.role);
+            }
+          }
+        } catch (e) {
+          console.log("Tidak dapat membaca sesi login:", e);
+        }
+      }
+
+      if (!namaGuru) {
+        namaGuru = sessionStorage.getItem("NAMA_GURU") || localStorage.getItem("NAMA_GURU") || "";
+      }
+
+      const lblNama = document.getElementById("lblNamaGuruLogin");
+      if (namaGuru) {
+        lblNama.textContent = rapikanGelarNama(namaGuru);
+      } else {
+        lblNama.textContent = "Bapak/Ibu Guru";
+      }
+
+      if (roleKelas) {
+        document.getElementById("lblRoleKelas").textContent = roleKelas;
+        document.getElementById("infoKelasGuru").classList.remove("hidden");
+      }
+    }
+
+    // Navigasi dengan efek transisi halus
+    function bukaPeriode(event, targetUrl, labelTujuan) {
+      event.preventDefault();
+      const overlay = document.getElementById("loadingOverlay");
+      const text = document.getElementById("lblLoadingText");
+      text.textContent = `Membuka ${labelTujuan}...`;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 450);
+    }
+
+    // Efek tilt 3D halus saat kursor bergerak di atas kartu
+    function aktifkanEfekTilt() {
+      const cards = document.querySelectorAll("[data-tilt]");
+      cards.forEach(card => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -6;
+          const rotateY = ((x - centerX) / centerX) * 6;
+          card.style.transform = `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      muatProfilGuru();
+      aktifkanEfekTilt();
+    });
+  </script>
+</body>
+</html>
