@@ -136,13 +136,13 @@
       <a href="perpustakaan.html" title="2. Perpustakaan Digital" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="book-open" class="w-5 h-5"></i>
       </a>
-      <a href="https://sugeng1104.github.io/siranuk/erapor-sapa.html" onclick="return handleProtectedNav(event, 'https://sugeng1104.github.io/siranuk/erapor-sapa.html', '3. E-Raport Online')" title="3. E-Raport Online (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
+      <a href="eraport.html" onclick="return handleProtectedNav(event, 'eraport.html', '3. E-Raport Online')" title="3. E-Raport Online (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
         <i data-lucide="award" class="w-5 h-5"></i>
       </a>
       <a href="asesmen.html" title="4. Asesmen Sumatif" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
         <i data-lucide="clipboard-check" class="w-5 h-5"></i>
       </a>
-      <a href="absensi.html" title="5. Absensi Online" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition">
+      <a href="absensi.html" onclick="return handleProtectedNav(event, 'absensi.html', '5. Absensi Online')" title="5. Absensi Online (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
         <i data-lucide="fingerprint" class="w-5 h-5"></i>
       </a>
       <a href="kepegawaian.html" onclick="return handleProtectedNav(event, 'kepegawaian.html', '6. Kepegawaian')" title="6. Kepegawaian (Khusus Guru & Kepala Sekolah)" class="p-2.5 rounded-xl hover:bg-white/10 hover:text-white transition relative">
@@ -275,7 +275,7 @@
         title: "3. E-Raport Online",
         subtitle: "Laporan Hasil Belajar",
         image: "assets/3-eraport.png",
-        url: "https://sugeng1104.github.io/siranuk/erapor-sapa.html",
+        url: "eraport.html",
         restricted: true
       },
       {
@@ -292,7 +292,7 @@
         subtitle: "Presensi Kehadiran Murid",
         image: "assets/5-absensi.png",
         url: "absensi.html",
-        restricted: false
+        restricted: true
       },
       {
         id: 6,
