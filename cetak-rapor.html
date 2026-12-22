@@ -1,1036 +1,538 @@
-// =========================================================================
-// 1. KONFIGURASI GLOBAL & VARIABEL TETAP
-// =========================================================================
-const SPREADSHEET_ID = "1oLPWzfTdvLweg0dNGhW_3a3PhC7qJEecHaOsstFCcok"; // DB Utama (Asal)
-const TARGET_RAPOR_ID = "12lkZ9LROZc0LIhH86hgOAcW2W6YXNV4avMBXijQphqc"; // Spreadsheet Target Rapor Pusat
-const ABSEN_SOURCE_ID = "1rI3opIcLu-ciUJsKDwvZlLeFvIIHW9vd-46XMeMhrlc"; // Spreadsheet Sumber Absen (Rekap-Smt1 & Rekap-Smt2)
-const DRIVE_FOLDER_ID = "15orTm55sk0n1C8zSIkRrL3baLva-jA";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pratinjau Rapor Resmi - UPT SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Calibri', 'Arial', sans-serif;
+      background-color: #0f172a;
+      color: #000;
+      margin: 0;
+      padding: 0;
+    }
 
-const LIST_TAB_VALID = [
-  "n_agama", "n_BIndonesia", "n_pancasila", "n_matematika",
-  "n_IPAS", "n_kesenian", "n_pjok", "n_bJawa", "n_bIng", "n_BTQ"
-];
+    .lembar-rapor {
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm 14mm 12mm 14mm;
+      margin: 20px auto;
+      box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.45);
+      box-sizing: border-box;
+    }
 
-function cariSheetAman(ssObj, namaCari) {
-  if (!ssObj || !namaCari) return null;
-  var sheets = ssObj.getSheets();
-  var target = namaCari.toString().toLowerCase().trim();
-  return sheets.find(function(s) {
-    return s.getName().toLowerCase().trim() === target;
-  }) || null;
-}
+    .tabel-border-tegas,
+    .tabel-border-tegas th,
+    .tabel-border-tegas td {
+      border: 1.2px solid #000000 !important;
+      border-collapse: collapse;
+    }
 
-function bersihkanTeksTp(teks) {
-  if (!teks) return "";
-  return teks.toString().trim().replace(/[.]+$/, "").replace(/\s+/g, " ");
-}
+    .tabel-border-tegas tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
 
-function rapikanGelarNama(teks) {
-  if (!teks) return "";
-  return teks.toString().trim()
-    .replace(/\bS\.?\s*PD\.?\b/gi, "S.Pd.")
-    .replace(/\bM\.?\s*PD\.?\b/gi, "M.Pd.")
-    .replace(/\bGR\.?\b/gi, "Gr.")
-    .replace(/\.{2,}/g, ".")
-    .replace(/,\s*,/g, ",")
-    .replace(/,\s*$/g, "")
-    .replace(/\s{2,}/g, " ");
-}
+    .bg-hijau-rapor {
+      background-color: rgba(220, 252, 231, 0.85) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
 
-function cariIndexHeader(headerArray, namaCari) {
-  var target = namaCari.toLowerCase().replace(/[\s_.]+/g, "");
-  for (var i = 0; i < headerArray.length; i++) {
-    var h = headerArray[i].toString().toLowerCase().replace(/[\s_.]+/g, "");
-    if (h === target) return i;
-  }
-  return -1;
-}
+    .tabel-kenaikan {
+      border: 1.8px dashed #0284c7 !important;
+      background-color: rgba(240, 249, 255, 0.9) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
 
-function cariIndexHeaderFleksibel(headerArray, daftarKataKunci) {
-  for (var k = 0; k < daftarKataKunci.length; k++) {
-    var target = daftarKataKunci[k].toLowerCase().replace(/[\s_.]+/g, "");
-    for (var i = 0; i < headerArray.length; i++) {
-      var h = headerArray[i].toString().toLowerCase().replace(/[\s_.]+/g, "");
-      if (target.length <= 2) {
-        if (h === target) return i;
-      } else {
-        if (h === target || h.indexOf(target) !== -1) return i;
+    .halaman-identitas td {
+      vertical-align: top;
+      padding: 1.5px 2px;
+      line-height: 1.3;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0mm;
+    }
+
+    @media print {
+      .no-print, #navigasiAtas {
+        display: none !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        visibility: hidden !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .lembar-rapor {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 10mm 13mm 10mm 13mm !important;
+        width: 210mm !important;
+        min-height: auto !important;
+      }
+
+      .blok-anti-pisah {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .halaman-baru {
+        page-break-before: always !important;
+        break-before: page !important;
+        padding-top: 2mm;
       }
     }
-  }
-  return -1;
-}
+  </style>
+</head>
+<body>
 
-// =========================================================================
-// 2. WEB SERVICE: ROUTER UTAMA GET (doGet)
-// =========================================================================
-function doGet(e) {
-  var output = ContentService.createTextOutput().setMimeType(ContentService.MimeType.JSON);
-  try {
-    var action = (e && e.parameter && e.parameter.action) ? e.parameter.action.toString().trim() : "";
-    if (!action) {
-      return output.setContent(JSON.stringify({ status: "ERROR", message: "Parameter 'action' diperlukan." }));
+  <!-- BAR NAVIGASI PRATINJAU (TIDAK IKUT TERCETAK) -->
+  <div id="navigasiAtas" class="no-print bg-slate-950/95 border-b border-slate-800 px-6 py-3 text-white flex flex-col sm:flex-row justify-between items-center gap-3 sticky top-0 shadow-xl z-50 backdrop-blur-md">
+    <div class="flex items-center gap-3 text-xs font-sans">
+      <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 font-extrabold tracking-wide">
+        <i class="fa-solid fa-file-pdf mr-1"></i> E-RAPOR SIRANUK
+      </span>
+      <span id="navInfoSiswa" class="font-bold text-slate-300 tracking-wide">Memuat Pratinjau Dokumen Rapor...</span>
+    </div>
+    <div class="flex items-center gap-2.5 font-sans">
+      <button onclick="window.close()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+        <i class="fa-solid fa-xmark"></i> Tutup
+      </button>
+      <button onclick="window.print()" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-950/50 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-print"></i> Cetak Lembaran Rapor
+      </button>
+    </div>
+  </div>
+
+  <!-- LEMBAR KERTAS A4 RAPOR -->
+  <div class="lembar-rapor" id="kontenRapor">
+
+    <div id="loader" class="text-center text-slate-600 font-bold text-sm pt-24 animate-pulse font-sans">
+      <i class="fa-solid fa-circle-notch fa-spin text-blue-600 text-2xl mb-3 block"></i>
+      Menghubungkan ke Database Rapor UPT SDN Ranuklindungan I...
+    </div>
+
+    <div id="coreRapor" class="hidden">
+
+      <!-- =============================================================== -->
+      <!-- HALAMAN 1: KOP + IDENTITAS + MAPEL UTAMA + MUATAN LOKAL         -->
+      <!-- =============================================================== -->
+
+      <!-- KOP JUDUL RAPOR -->
+      <div class="flex items-center justify-between border-b-2 border-black pb-2.5 mb-3">
+        <img src="img/Logo_SD_Ranu_1.png" class="w-14 h-14 object-contain" alt="Logo SDN Ranuklindungan I">
+        <div class="text-center flex-1 px-2">
+          <h1 class="text-[16px] font-bold tracking-wide leading-tight uppercase">LAPORAN HASIL BELAJAR</h1>
+          <h2 class="text-[14px] font-bold tracking-wider leading-tight">(RAPOR)</h2>
+        </div>
+        <div class="w-14"></div>
+      </div>
+
+      <!-- IDENTITAS PESERTA DIDIK & SEMESTER (PROPORSIONAL 58% / 42%) -->
+      <div class="flex justify-between items-start gap-6 text-[11px] mb-3 halaman-identitas">
+        <table class="w-[58%]">
+          <tr>
+            <td class="w-[125px] font-medium">Nama Peserta Didik</td>
+            <td class="w-[10px]">:</td>
+            <td id="lblNama" class="font-bold uppercase text-[11.5px]">-</td>
+          </tr>
+          <tr>
+            <td class="font-medium">NIS / NISN</td>
+            <td>:</td>
+            <td><span id="lblMurniNis">-</span> / <span id="lblMurniNisn">-</span></td>
+          </tr>
+          <tr>
+            <td class="font-medium">Nama Sekolah</td>
+            <td>:</td>
+            <td id="lblSekolah" class="font-medium uppercase">-</td>
+          </tr>
+          <tr>
+            <td class="font-medium">Alamat Peserta Didik</td>
+            <td>:</td>
+            <td id="lblAlamat" class="font-medium leading-snug">-</td>
+          </tr>
+        </table>
+        <table class="w-[42%]">
+          <tr>
+            <td class="w-[105px] font-medium">Kelas</td>
+            <td class="w-[10px]">:</td>
+            <td id="lblKelas" class="font-medium">-</td>
+          </tr>
+          <tr>
+            <td class="font-medium">Fase</td>
+            <td>:</td>
+            <td id="lblFase" class="font-medium">-</td>
+          </tr>
+          <tr>
+            <td class="font-medium">Semester</td>
+            <td>:</td>
+            <td id="lblSemester" class="font-medium">I (Satu)</td>
+          </tr>
+          <tr>
+            <td class="font-medium">Tahun Pelajaran</td>
+            <td>:</td>
+            <td id="lblTp" class="font-medium">-</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- TABEL MUATAN PELAJARAN UTAMA -->
+      <div class="mb-3">
+        <table class="w-full tabel-border-tegas text-[10.5px] text-left">
+          <thead>
+            <tr class="bg-hijau-rapor text-center font-bold">
+              <th class="py-1.5 px-1 w-8 text-center">No</th>
+              <th class="py-1.5 px-2 w-[155px] text-center">Muatan Pelajaran</th>
+              <th class="py-1.5 px-1 w-14 text-center leading-tight">Nilai<br>Akhir</th>
+              <th class="py-1.5 px-2 text-center">Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTabelRapor" class="font-normal"></tbody>
+        </table>
+      </div>
+
+      <!-- TABEL MUATAN LOKAL -->
+      <div class="mb-2 blok-anti-pisah">
+        <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">MUATAN LOKAL</h3>
+        <table class="w-full tabel-border-tegas text-[10.5px] text-left">
+          <thead>
+            <tr class="bg-hijau-rapor text-center font-bold">
+              <th class="py-1.5 px-1 w-8 text-center">No</th>
+              <th class="py-1.5 px-2 w-[155px] text-center">Muatan Pelajaran</th>
+              <th class="py-1.5 px-1 w-14 text-center leading-tight">Nilai<br>Akhir</th>
+              <th class="py-1.5 px-2 text-center">Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTabelMulok" class="font-normal"></tbody>
+        </table>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- HALAMAN 2: DPL + EKSTRAKURIKULER + KEHADIRAN + TANDA TANGAN     -->
+      <!-- =============================================================== -->
+      <div class="halaman-baru">
+
+        <!-- CATATAN DESKRIPSI PROSES BELAJAR (8 DIMENSI PROFIL LULUSAN) -->
+        <div class="mb-4 blok-anti-pisah">
+          <table class="w-full tabel-border-tegas text-[11px] text-left">
+            <thead>
+              <tr class="bg-hijau-rapor font-bold">
+                <th class="py-1.5 px-3 tracking-wide uppercase text-center">Catatan Deskripsi Proses Belajar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="lblDplMurid" class="p-3 text-justify leading-relaxed whitespace-pre-line text-[10.8px]">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TABEL EKSTRAKURIKULER -->
+        <div class="mb-4 blok-anti-pisah">
+          <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">EKSTRAKURIKULER</h3>
+          <table class="w-full tabel-border-tegas text-[10.5px] text-left">
+            <thead>
+              <tr class="bg-hijau-rapor text-center font-bold">
+                <th class="py-1.5 px-1 w-8 text-center">No</th>
+                <th class="py-1.5 px-2 w-[155px] text-center">Kegiatan Ekstrakurikuler</th>
+                <th class="py-1.5 px-1 w-16 text-center">Predikat</th>
+                <th class="py-1.5 px-2 text-center">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="bodyTabelEkstra" class="font-normal"></tbody>
+          </table>
+        </div>
+
+        <!-- KETIDAKHADIRAN & CATATAN PESAN -->
+        <div class="mb-6 flex justify-between items-stretch gap-4 blok-anti-pisah">
+
+          <div class="w-[245px] shrink-0">
+            <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide">KETIDAKHADIRAN</h3>
+            <table class="w-full tabel-border-tegas text-[10.8px] text-left">
+              <tbody>
+                <tr>
+                  <td class="py-1.5 px-2.5 w-[135px] font-medium">Sakit</td>
+                  <td id="lblSakit" class="py-1.5 px-2 text-center font-bold w-12 bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 font-medium">Izin</td>
+                  <td id="lblIzin" class="py-1.5 px-2 text-center font-bold bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2.5 font-medium">Tanpa Keterangan</td>
+                  <td id="lblAlfa" class="py-1.5 px-2 text-center font-bold bg-slate-50">-</td>
+                  <td class="py-1.5 px-2 text-left">hari</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex-1">
+            <h3 class="font-bold text-[10.5px] uppercase mb-1 tracking-wide text-sky-800">CATATAN PESAN</h3>
+            <table class="w-full text-[10.8px] text-left tabel-kenaikan rounded-md">
+              <tbody>
+                <tr>
+                  <td id="lblKeputusanKenaikan" class="p-3 text-justify leading-relaxed text-slate-900 font-medium">
+                    Menghitung parameter nilai...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BLOK TANDA TANGAN DINAMIS -->
+        <div class="blok-anti-pisah text-[11.5px] mt-8 leading-snug">
+
+          <div class="flex justify-between items-start text-center px-6">
+            <!-- KIRI: ORANG TUA -->
+            <div class="w-60">
+              <p class="text-transparent select-none mb-0.5">.</p>
+              <p class="font-medium">Orang Tua,</p>
+              <div class="h-16"></div>
+              <div class="border-b border-black w-48 mx-auto"></div>
+              <p class="text-[10.5px] text-transparent select-none mt-0.5">NIP.</p>
+            </div>
+
+            <!-- KANAN: WALI KELAS -->
+            <div class="w-60">
+              <p id="lblTempatTanggal" class="font-medium text-black mb-0.5">-</p>
+              <p id="lblJabatanWali" class="font-medium">Wali Kelas</p>
+              <div class="h-16"></div>
+              <p id="lblNamaGuru" class="font-bold capitalize">-</p>
+              <div class="border-b border-black w-52 mx-auto my-0.5"></div>
+              <p id="lblNipGuru" class="text-[10.5px] text-slate-800">-</p>
+            </div>
+          </div>
+
+          <!-- TENGAH BAWAH: KEPALA SEKOLAH -->
+          <div class="text-center w-full mt-7">
+            <p class="font-medium">Mengetahui,</p>
+            <p class="font-medium">Kepala Sekolah</p>
+            <div class="h-16"></div>
+            <p id="lblNamaKepsek" class="font-bold uppercase">-</p>
+            <div class="border-b border-black w-56 mx-auto my-0.5"></div>
+            <p id="lblNipKepsek" class="text-[10.5px] text-slate-800">-</p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RAPOR_API = "https://script.google.com/macros/s/AKfycbyt9IjHzrlUUYXfu1ZKrC-H0vGS-44HFV67e84uE_Mo4ruCuRpEtjFc_v94N4HfKURL/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentNoAbsen = urlParams.get('no_absen');
+    const dynamicAppsScriptUrl = urlParams.get('api_url') || sessionStorage.getItem("SIRANUK_ACTIVE_RAPOR_SISWA_API") || DEFAULT_RAPOR_API;
+
+    const INFO_KELAS_MAP = {
+      "1": { romawi: "I", teks: "I (Satu)", fase: "A", naikRomawi: "II", naikTeks: "dua" },
+      "2": { romawi: "II", teks: "II (Dua)", fase: "A", naikRomawi: "III", naikTeks: "tiga" },
+      "3": { romawi: "III", teks: "III (Tiga)", fase: "B", naikRomawi: "IV", naikTeks: "empat" },
+      "4": { romawi: "IV", teks: "IV (Empat)", fase: "B", naikRomawi: "V", naikTeks: "lima" },
+      "5": { romawi: "V", teks: "V (Lima)", fase: "C", naikRomawi: "VI", naikTeks: "enam" },
+      "6": { romawi: "VI", teks: "VI (Enam)", fase: "C", naikRomawi: "LULUS", naikTeks: "lulus" }
+    };
+
+    function deteksiAngkaKelas(teksKelas) {
+      const s = String(teksKelas || "").toUpperCase();
+      if (/\bVI\b|\b6\b|ENAM/.test(s)) return "6";
+      if (/\bV\b|\b5\b|LIMA/.test(s)) return "5";
+      if (/\bIV\b|\b4\b|EMPAT/.test(s)) return "4";
+      if (/\bIII\b|\b3\b|TIGA/.test(s)) return "3";
+      if (/\bII\b|\b2\b|DUA/.test(s)) return "2";
+      if (/\bI\b|\b1\b|SATU/.test(s)) return "1";
+      return sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
     }
 
-    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    var ssTargetRapor = SpreadsheetApp.openById(TARGET_RAPOR_ID);
-
-    // -------------------------------------------------------------------------
-    // RUTE: PRATINJAU TAB (TP, dll)
-    // -------------------------------------------------------------------------
-    if (action === "getPreviewTab") {
-      var tabName = e.parameter.tabName || "tp";
-      var sheetTarget = cariSheetAman(ssTargetRapor, tabName) || cariSheetAman(ss, tabName);
-      if (!sheetTarget) {
-        return output.setContent(JSON.stringify({ status: "ERROR", message: "Tab '" + tabName + "' tidak ditemukan." }));
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!currentNoAbsen) {
+        document.getElementById('loader').className = "text-center p-10 text-sm font-sans text-amber-700 font-bold bg-amber-50 rounded-xl border border-amber-200 m-5";
+        document.getElementById('loader').innerHTML = "⚠️ PARAMETER NOMOR ABSEN BELUM DIPILIH.<br><span class='text-xs font-normal text-slate-600 mt-1 block'>Silakan buka halaman ini melalui tombol 'Cetak Rapor' pada modul Pemroses Rapor Siswa.</span>";
+        return;
       }
-      var dataPreview = sheetTarget.getDataRange().getValues();
-      return output.setContent(JSON.stringify({ status: "SUCCESS", data: dataPreview }));
-    }
 
-    // -------------------------------------------------------------------------
-    // RUTE: AMBIL DATA KEHADIRAN DARI TARGET RAPOR
-    // -------------------------------------------------------------------------
-    if (action === "getKehadiranRapor") {
-      var sheetKehadiran = cariSheetAman(ssTargetRapor, "kehadiran");
-      var listKehadiran = [];
-      if (sheetKehadiran) {
-        var rawK = sheetKehadiran.getDataRange().getValues();
-        if (rawK.length > 1) {
-          var hK = rawK[0];
-          var idxNo = cariIndexHeaderFleksibel(hK, ["no absen", "no_absen", "absen", "no"]);
-          var idxNisn = cariIndexHeaderFleksibel(hK, ["nisn"]);
-          var idxNama = cariIndexHeaderFleksibel(hK, ["nama siswa", "nama"]);
-          var idxSakit = cariIndexHeaderFleksibel(hK, ["sakit", "s"]);
-          var idxIzin = cariIndexHeaderFleksibel(hK, ["izin", "ijin", "i"]);
-          var idxAlfa = cariIndexHeaderFleksibel(hK, ["alfa", "alpha", "alpa", "a"]);
+      const targetApiUrl = `${dynamicAppsScriptUrl}?action=cetak_github&no_absen=${encodeURIComponent(currentNoAbsen)}`;
 
-          for (var r = 1; r < rawK.length; r++) {
-            var row = rawK[r];
-            var namaVal = (idxNama !== -1 && row[idxNama]) ? row[idxNama].toString().trim() : "";
-            var noVal = (idxNo !== -1 && row[idxNo] !== undefined && row[idxNo] !== "") ? row[idxNo].toString().trim() : r;
-            if (!namaVal) continue;
-            listKehadiran.push({
-              no_absen: noVal,
-              nisn: (idxNisn !== -1 && row[idxNisn] !== undefined && row[idxNisn] !== "") ? row[idxNisn].toString().trim().replace(/^'/, "") : "-",
-              nama: namaVal.toUpperCase(),
-              sakit: (idxSakit !== -1 && row[idxSakit] !== "" && !isNaN(row[idxSakit])) ? Number(row[idxSakit]) : 0,
-              izin: (idxIzin !== -1 && row[idxIzin] !== "" && !isNaN(row[idxIzin])) ? Number(row[idxIzin]) : 0,
-              alfa: (idxAlfa !== -1 && row[idxAlfa] !== "" && !isNaN(row[idxAlfa])) ? Number(row[idxAlfa]) : 0
-            });
+      fetch(targetApiUrl)
+        .then(response => {
+          if (!response.ok) throw new Error("Terjadi gangguan transmisi data API.");
+          return response.json();
+        })
+        .then(responseObj => {
+          if (responseObj.status === "SUCCESS" && responseObj.data) {
+            renderBundleKeRapor(responseObj.data);
+          } else {
+            throw new Error(responseObj.message || "Gagal menarik data rapor siswa.");
           }
-        }
-      }
-      return output.setContent(JSON.stringify({ status: "SUCCESS", data: listKehadiran }));
-    }
-
-    // -------------------------------------------------------------------------
-    // RUTE: GET STATUS CETAK (Halaman: rapor-siswa)
-    // -------------------------------------------------------------------------
-    if (action === "get_status_cetak") {
-      var sheetRapor = cariSheetAman(ssTargetRapor, "rapor_siswa");
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-      var sheetPredikatDpl = cariSheetAman(ssTargetRapor, "predikat_dpl");
-      var dataSiswaArr = [];
-
-      if (!sheetSiswa) {
-        return output.setContent(JSON.stringify({ status: "ERROR", message: "Sheet data_siswa tidak ditemukan." }));
-      }
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var dataRaporRaw = sheetRapor ? sheetRapor.getDataRange().getValues() : [];
-      var dataDplRaw = sheetPredikatDpl ? sheetPredikatDpl.getDataRange().getValues() : [];
-      var dplHeader = dataDplRaw.length > 0 ? dataDplRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); }) : [];
-
-      for (var i = 1; i < dataSiswaRaw.length; i++) {
-        var rSiswa = dataSiswaRaw[i];
-        var noAbsen = rSiswa[0] ? rSiswa[0].toString().trim() : "";
-        var nisn = rSiswa[2] ? rSiswa[2].toString().trim() : "-";
-        var nama = rSiswa[3] ? rSiswa[3].toString().trim().toUpperCase() : "";
-
-        if (nama !== "") {
-          var isLengkap = false;
-          if (dataRaporRaw.length > 1) {
-            var rowRapor = dataRaporRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsen; });
-            if (rowRapor) {
-              var terisiCount = 0;
-              var kolomNilai = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
-              for (var k = 0; k < kolomNilai.length; k++) {
-                var val = rowRapor[kolomNilai[k]];
-                if (val !== "" && val !== "-" && val !== undefined && val !== null) terisiCount++;
-              }
-              if (terisiCount >= 10) isLengkap = true;
-            }
-          }
-
-          var dplObj = {};
-          if (dataDplRaw.length > 1) {
-            var rowDpl = dataDplRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsen; });
-            if (rowDpl) {
-              for (var d = 1; d <= 8; d++) {
-                var idx = dplHeader.indexOf("dpl" + d);
-                dplObj["dpl" + d] = idx !== -1 ? rowDpl[idx].toString().trim() : "";
-              }
-            }
-          }
-
-          var itemSiswa = { no_absen: noAbsen, nisn: nisn, nama: nama, isLengkap: isLengkap };
-          for (var d = 1; d <= 8; d++) { itemSiswa["dpl" + d] = dplObj["dpl" + d] || ""; }
-          dataSiswaArr.push(itemSiswa);
-        }
-      }
-      return output.setContent(JSON.stringify({ status: "SUCCESS", dataSiswa: dataSiswaArr }));
-    }
-
-    // -------------------------------------------------------------------------
-    // RUTE: READ NILAI
-    // -------------------------------------------------------------------------
-    if (action === "read") {
-      var noAbsenCari = e.parameter.no_absen ? e.parameter.no_absen.toString().trim() : "";
-      if (!noAbsenCari) return output.setContent(JSON.stringify({ status: "ERROR", message: "Parameter no_absen diperlukan." }));
-
-      var sheetHarian = cariSheetAman(ssTargetRapor, "rekap_harian");
-      var sheetAsas = cariSheetAman(ssTargetRapor, "rekap_asas");
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-
-      if (!sheetSiswa) return output.setContent(JSON.stringify({ status: "ERROR", message: "Sheet data_siswa tidak ditemukan." }));
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var rowSiswa = dataSiswaRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-
-      if (!rowSiswa) return output.setContent(JSON.stringify({ status: "ERROR", message: "Siswa dengan No. Absen " + noAbsenCari + " tidak ditemukan." }));
-      var namaSiswa = rowSiswa[3].toString().trim().toUpperCase();
-
-      var daftarMapel = [
-        "Agama", "Bahasa Indonesia", "Pancasila", "Matematika", "IPAS",
-        "Kesenian", "PJOK", "Bahasa Jawa", "Bahasa Inggris", "BTQ"
-      ];
-
-      function ekstrakNilaiDinamis(sheetTarget) {
-        var hasil = {};
-        if (!sheetTarget) return hasil;
-        var rawData = sheetTarget.getDataRange().getValues();
-        if (rawData.length < 2) return hasil;
-        var headers = rawData[0];
-        var rowData = rawData.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-        if (!rowData) return hasil;
-
-        daftarMapel.forEach(function(mapel) {
-          var idx = cariIndexHeader(headers, mapel);
-          var nilai = (idx !== -1 && rowData[idx] !== undefined && rowData[idx] !== "") ? rowData[idx] : "-";
-          if (typeof nilai === "number") {
-            nilai = Math.round(nilai * 100) / 100;
-          }
-          hasil[mapel] = nilai;
-          hasil[mapel.toLowerCase().replace(/\s+/g, "")] = nilai;
+        })
+        .catch(err => {
+          tampilkanPesanGagal(err.toString());
         });
-        return hasil;
+    });
+
+    function renderBundleKeRapor(bundle) {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('coreRapor').classList.remove('hidden');
+
+      let totalNilai = 0;
+      let jumlahMapel = 0;
+
+      const namaSiswa = bundle.profil.nama || "-";
+      const angkaKelas = deteksiAngkaKelas(bundle.profil.kelas);
+      const metaKelas = INFO_KELAS_MAP[angkaKelas] || INFO_KELAS_MAP["3"];
+
+      document.getElementById('navInfoSiswa').innerText = `No. Absen ${currentNoAbsen} • ${namaSiswa.toUpperCase()} (Kelas ${metaKelas.romawi})`;
+      document.title = `Rapor_${namaSiswa.replace(/\s+/g, '_')}_Kelas_${metaKelas.romawi}`;
+
+      document.getElementById('lblNama').innerText = namaSiswa;
+      document.getElementById('lblMurniNis').innerText = bundle.profil.nis || "-";
+      document.getElementById('lblMurniNisn').innerText = bundle.profil.nisn || "-";
+      document.getElementById('lblKelas').innerText = bundle.profil.kelas || metaKelas.teks;
+      document.getElementById('lblFase').innerText = bundle.profil.fase || metaKelas.fase;
+      document.getElementById('lblSemester').innerText = bundle.profil.semester || "I (Satu)";
+
+      let dplText = String(bundle.profil.dpl_murid || "-");
+      dplText = dplText
+        .replace(/Pertahankan motivasi belajar serta kembangkan potensi diri secara konsisten\.?/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      document.getElementById('lblDplMurid').innerText = dplText || "-";
+
+      document.getElementById('lblAlamat').innerText = bundle.profil.alamat || "-";
+      document.getElementById('lblJabatanWali').innerText = `Wali Kelas ${metaKelas.romawi}`;
+
+      const tbodyUtama = document.getElementById('bodyTabelRapor');
+      tbodyUtama.innerHTML = "";
+      if (bundle.payloadNilai && bundle.payloadNilai.length > 0) {
+        bundle.payloadNilai.forEach(item => {
+          const nilaiAngka = parseFloat(item.nilai) || 0;
+          totalNilai += nilaiAngka;
+          jumlahMapel++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle leading-snug">${item.mapel}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[12px] align-middle bg-hijau-rapor">${item.nilai}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10px] align-top whitespace-pre-line">${item.deskripsi}</td>
+          `;
+          tbodyUtama.appendChild(tr);
+        });
       }
 
-      return output.setContent(JSON.stringify({
-        status: "SUCCESS",
-        nama: namaSiswa,
-        dataSumatif: ekstrakNilaiDinamis(sheetHarian),
-        dataAsas: ekstrakNilaiDinamis(sheetAsas)
-      }));
-    }
+      const tbodyMulok = document.getElementById('bodyTabelMulok');
+      tbodyMulok.innerHTML = "";
+      if (bundle.payloadMulok && bundle.payloadMulok.length > 0) {
+        bundle.payloadMulok.forEach(item => {
+          const nilaiAngka = parseFloat(item.nilai) || 0;
+          totalNilai += nilaiAngka;
+          jumlahMapel++;
 
-    // -------------------------------------------------------------------------
-    // RUTE: GENERATE RAPOR
-    // -------------------------------------------------------------------------
-    if (action === "generate") {
-      var noAbsenCari = e.parameter.no_absen ? e.parameter.no_absen.toString().trim() : "";
-      if (!noAbsenCari) return output.setContent(JSON.stringify({ status: "ERROR", message: "Parameter no_absen dibutuhkan." }));
-
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-      var sheetRapor = cariSheetAman(ssTargetRapor, "rapor_siswa");
-      var sheetHarian = cariSheetAman(ssTargetRapor, "rekap_harian");
-      var sheetAsas = cariSheetAman(ssTargetRapor, "rekap_asas");
-      var sheetKkm = cariSheetAman(ssTargetRapor, "kkm_kktp");
-      var sheetTp = cariSheetAman(ssTargetRapor, "tp");
-      var sheetPredikatDpl = cariSheetAman(ssTargetRapor, "predikat_dpl");
-      var sheetDplMaster = cariSheetAman(ssTargetRapor, "dpl");
-
-      if (!sheetRapor) sheetRapor = ssTargetRapor.insertSheet("rapor_siswa");
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var rowSiswa = dataSiswaRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-      if (!rowSiswa) return output.setContent(JSON.stringify({ status: "ERROR", message: "Siswa tidak ditemukan." }));
-
-      var nisnSiswa = rowSiswa[2] ? rowSiswa[2].toString().trim() : "-";
-      var namaSiswaLengkap = rowSiswa[3].toString().trim().toUpperCase();
-
-      var dataHarianRaw = sheetHarian ? sheetHarian.getDataRange().getValues() : [];
-      var dataAsasRaw = sheetAsas ? sheetAsas.getDataRange().getValues() : [];
-      var rowHarian = dataHarianRaw.length > 1 ? dataHarianRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; }) : null;
-      var rowAsas = dataAsasRaw.length > 1 ? dataAsasRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; }) : null;
-
-      function hitungRataRataMapel(namaHeaderMapel) {
-        if (dataHarianRaw.length < 1 || dataAsasRaw.length < 1) return "";
-        var idxHarian = cariIndexHeader(dataHarianRaw[0], namaHeaderMapel);
-        var idxAsas = cariIndexHeader(dataAsasRaw[0], namaHeaderMapel);
-        if (idxHarian === -1 || idxAsas === -1) return "";
-
-        var rawH = (rowHarian && rowHarian[idxHarian] !== undefined && rowHarian[idxHarian] !== "") ? Number(rowHarian[idxHarian]) : null;
-        var rawA = (rowAsas && rowAsas[idxAsas] !== undefined && rowAsas[idxAsas] !== "") ? Number(rowAsas[idxAsas]) : null;
-
-        if (rawH === null && rawA === null) return "";
-        if (rawH !== null && rawA === null) return Math.round(rawH);
-        if (rawH === null && rawA !== null) return Math.round(rawA);
-        return Math.round((rawH + rawA) / 2);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle leading-snug">${item.mapel}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[12px] align-middle bg-hijau-rapor">${item.nilai}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10px] align-top whitespace-pre-line">${item.deskripsi}</td>
+          `;
+          tbodyMulok.appendChild(tr);
+        });
       }
 
-      var dataKkm = sheetKkm ? sheetKkm.getDataRange().getValues() : [];
-      var dataTpRaw = sheetTp ? sheetTp.getDataRange().getValues() : [];
+      const rataRapor = jumlahMapel > 0 ? (totalNilai / jumlahMapel) : 0;
+      const containerKenaikan = document.getElementById('lblKeputusanKenaikan');
 
-      function buatDeskripsiMapelDinamis(namaHeaderMapel, nilaiMurni) {
-        if (nilaiMurni === "" || nilaiMurni === undefined || isNaN(nilaiMurni)) return "-";
-        var predikatTerpilih = "Cukup";
-        for (var i = 1; i < dataKkm.length; i++) {
-          var labelPredikat = dataKkm[i][0] ? dataKkm[i][0].toString().trim() : "";
-          var nMax = dataKkm[i][1] !== "" ? Number(dataKkm[i][1]) : 0;
-          var nMin = dataKkm[i][2] !== "" ? Number(dataKkm[i][2]) : 0;
-          if (labelPredikat && nilaiMurni >= nMin && nilaiMurni <= nMax) {
-            predikatTerpilih = labelPredikat;
-            break;
-          }
-        }
-
-        var daftarTeksTp = [];
-        if (dataTpRaw.length > 1) {
-          var idxKolomMapelTp = cariIndexHeader(dataTpRaw[0], namaHeaderMapel);
-          if (idxKolomMapelTp !== -1) {
-            for (var r = 1; r < dataTpRaw.length; r++) {
-              var teksPoinTp = bersihkanTeksTp(dataTpRaw[r][idxKolomMapelTp]);
-              if (teksPoinTp !== "") daftarTeksTp.push(teksPoinTp);
-            }
-          }
-        }
-
-        var gabunganMateriTp = daftarTeksTp.length > 0
-          ? daftarTeksTp.slice(0, 2).join(" serta ")
-          : "kompetensi " + namaHeaderMapel;
-
-        var predLower = predikatTerpilih.toLowerCase();
-        if (predLower === "sangat baik") {
-          return "Ananda " + namaSiswaLengkap + " menunjukkan penguasaan yang sangat baik dalam " + gabunganMateriTp + ".";
-        } else if (predLower === "baik") {
-          return "Ananda " + namaSiswaLengkap + " menunjukkan penguasaan yang baik dalam " + gabunganMateriTp + ".";
-        } else if (predLower === "cukup") {
-          return "Ananda " + namaSiswaLengkap + " menunjukkan penguasaan yang cukup dalam " + gabunganMateriTp + ".";
-        } else {
-          return "Ananda " + namaSiswaLengkap + " perlu bimbingan lebih lanjut dalam " + gabunganMateriTp + ".";
-        }
+      if (rataRapor >= 81) {
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil meraih hasil belajar yang sangat baik. Terus <span class="font-bold text-emerald-700">pertahankan</span> semangat dan prestasi belajarnya!`;
+      } else if (rataRapor >= 65) {
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil menyelesaikan pembelajaran dengan baik. Tetap semangat untuk terus <span class="font-bold text-sky-700">meningkatkan kerajinan belajar</span> agar meraih hasil yang lebih optimal!`;
+      } else {
+        containerKenaikan.innerHTML = `Berdasarkan pencapaian seluruh kompetensi, Selamat! Ananda <strong>${namaSiswa}</strong> berhasil mengikuti proses belajar. Terus semangat untuk <span class="font-bold text-amber-700">lebih rajin belajar dan berlatih</span> dengan bimbingan guru serta orang tua.`;
       }
 
-      var nAgama = hitungRataRataMapel("Agama");
-      var nBIndo = hitungRataRataMapel("Bahasa Indonesia");
-      var nPancasila = hitungRataRataMapel("Pancasila");
-      var nMatematika = hitungRataRataMapel("Matematika");
-      var nIpas = hitungRataRataMapel("IPAS");
-      var nKesenian = hitungRataRataMapel("Kesenian");
-      var nPjok = hitungRataRataMapel("PJOK");
-      var nBJawa = hitungRataRataMapel("Bahasa Jawa");
-      var nBInggris = hitungRataRataMapel("Bahasa Inggris");
-      var nBtq = hitungRataRataMapel("BTQ");
+      const tbodyEkstra = document.getElementById('bodyTabelEkstra');
+      tbodyEkstra.innerHTML = "";
+      if (bundle.ekstrakurikuler && bundle.ekstrakurikuler.length > 0) {
+        bundle.ekstrakurikuler.forEach(item => {
+          const trEx = document.createElement('tr');
+          trEx.innerHTML = `
+            <td class="py-1.5 px-1 text-center font-semibold align-middle">${item.no}</td>
+            <td class="py-1.5 px-2 font-semibold align-middle">${item.kegiatan}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[11px] align-middle bg-hijau-rapor">${item.predikat}</td>
+            <td class="py-1.5 px-2 text-justify leading-snug text-[10.2px] align-top whitespace-pre-line">${item.keterangan}</td>
+          `;
+          tbodyEkstra.appendChild(trEx);
+        });
+      } else {
+        const trEx = document.createElement('tr');
+        trEx.innerHTML = `<td colspan="4" class="py-2 text-center text-slate-400">Tidak mengikuti kegiatan ekstrakurikuler</td>`;
+        tbodyEkstra.appendChild(trEx);
+      }
 
-      var gabunganNarasiDpl = "";
-      if (sheetPredikatDpl && sheetDplMaster) {
-        var predikatRaw = sheetPredikatDpl.getDataRange().getValues();
-        var predikatHeader = predikatRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); });
-        var rowPredikat = predikatRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-        var dplMasterRaw = sheetDplMaster.getDataRange().getValues();
-        var dplMasterHeader = dplMasterRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); });
+      if (bundle.kehadiran) {
+        document.getElementById('lblSakit').innerText = bundle.kehadiran.sakit !== "" ? bundle.kehadiran.sakit : "0";
+        document.getElementById('lblIzin').innerText = bundle.kehadiran.izin !== "" ? bundle.kehadiran.izin : "0";
+        document.getElementById('lblAlfa').innerText = bundle.kehadiran.alfa !== "" ? bundle.kehadiran.alfa : "0";
+      }
 
-        function dapatkanTeksDplMaster(namaKolomDpl, gradeDipilih) {
-          if (!gradeDipilih) return "";
-          var idxKolomMaster = dplMasterHeader.indexOf(namaKolomDpl.toLowerCase());
-          var idxKolomPredikatMaster = dplMasterHeader.indexOf("predikat");
-          if (idxKolomMaster === -1 || idxKolomPredikatMaster === -1) return "";
-
-          for (var dm = 1; dm < dplMasterRaw.length; dm++) {
-            var gradeMaster = dplMasterRaw[dm][idxKolomPredikatMaster] ? dplMasterRaw[dm][idxKolomPredikatMaster].toString().trim() : "";
-            if (gradeMaster.toLowerCase() === gradeDipilih.toString().trim().toLowerCase()) {
-              var teks = bersihkanTeksTp(dplMasterRaw[dm][idxKolomMaster]);
-              if (teks) return teks.charAt(0).toLowerCase() + teks.slice(1);
-            }
-          }
-          return "";
+      let namaGuruFallback = "-";
+      try {
+        const ssoRaw = sessionStorage.getItem("SIRANUK_SESSION");
+        if (ssoRaw) {
+          const ssoUser = JSON.parse(ssoRaw);
+          if (ssoUser && ssoUser.nama) namaGuruFallback = ssoUser.nama;
         }
+      } catch (e) {}
 
-        var kumpulanKalimat = [];
-        if (rowPredikat) {
-          var t1 = dapatkanTeksDplMaster("dpl1", rowPredikat[predikatHeader.indexOf("dpl1")]);
-          var t2 = dapatkanTeksDplMaster("dpl2", rowPredikat[predikatHeader.indexOf("dpl2")]);
-          var t3 = dapatkanTeksDplMaster("dpl3", rowPredikat[predikatHeader.indexOf("dpl3")]);
-          var t4 = dapatkanTeksDplMaster("dpl4", rowPredikat[predikatHeader.indexOf("dpl4")]);
-          var t5 = dapatkanTeksDplMaster("dpl5", rowPredikat[predikatHeader.indexOf("dpl5")]);
-          var t6 = dapatkanTeksDplMaster("dpl6", rowPredikat[predikatHeader.indexOf("dpl6")]);
-          var t7 = dapatkanTeksDplMaster("dpl7", rowPredikat[predikatHeader.indexOf("dpl7")]);
-          var t8 = dapatkanTeksDplMaster("dpl8", rowPredikat[predikatHeader.indexOf("dpl8")]);
+      if (bundle.identitas_sekolah && Array.isArray(bundle.identitas_sekolah)) {
+        try {
+          document.getElementById('lblSekolah').innerText = bundle.identitas_sekolah[1] ? bundle.identitas_sekolah[1].isi_identitas : "UPT SDN RANUKLINDUNGAN I";
+          document.getElementById('lblTp').innerText = bundle.identitas_sekolah[19] ? bundle.identitas_sekolah[19].isi_identitas : "2026/2027";
+          document.getElementById('lblTempatTanggal').innerText = bundle.identitas_sekolah[20] ? bundle.identitas_sekolah[20].isi_identitas : "Pasuruan, .........................";
 
-          if (t1) kumpulanKalimat.push("Ananda " + namaSiswaLengkap + " mampu " + t1 + ".");
-          if (t2) kumpulanKalimat.push("Selain itu, ia juga " + t2 + ".");
-          if (t3) kumpulanKalimat.push("Dalam aktivitas kelas, ia senantiasa " + t3 + ".");
-          if (t4) kumpulanKalimat.push("Mengenai tanggung jawab belajar, ia " + t4 + ".");
-          if (t5) kumpulanKalimat.push("Saat berinteraksi dan bekerja kelompok, ia mampu " + t5 + ".");
-          if (t6 && t7) {
-            kumpulanKalimat.push("Kepedulian sosialnya berkembang melalui sikap " + t6 + " serta " + t7 + ".");
-          } else if (t6 || t7) {
-            kumpulanKalimat.push("Kepedulian sosialnya berkembang melalui sikap " + (t6 || t7) + ".");
-          }
-          if (t8) kumpulanKalimat.push("Sebagai langkah penguatan ke depan, diharapkan ia terus " + t8 + ".");
-        }
+          const namaWaliDb = bundle.identitas_sekolah[14] ? bundle.identitas_sekolah[14].isi_identitas : "";
+          document.getElementById('lblNamaGuru').innerText = (namaWaliDb && namaWaliDb !== "-") ? namaWaliDb : namaGuruFallback;
 
-        if (kumpulanKalimat.length === 0) {
-          gabunganNarasiDpl = "Ananda " + namaSiswaLengkap + " memiliki perkembangan karakter yang baik selama semester ini. Kedisiplinan dan kemandirian dalam belajar terus dipertahankan. Hubungan sosial dengan teman sebaya terjalin dengan harmonis.";
-        } else {
-          kumpulanKalimat.push("Pertahankan motivasi belajar serta terus kembangkan potensi diri secara konsisten.");
-          gabunganNarasiDpl = kumpulanKalimat.join(" ");
+          const waliNip = bundle.identitas_sekolah[15] ? bundle.identitas_sekolah[15].isi_identitas : "";
+          document.getElementById('lblNipGuru').innerText = waliNip ? "NIP. " + waliNip : "NIP. ...........................";
+
+          document.getElementById('lblNamaKepsek').innerText = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "-";
+
+          const kepsekNip = bundle.identitas_sekolah[13] ? bundle.identitas_sekolah[13].isi_identitas : "";
+          document.getElementById('lblNipKepsek').innerText = kepsekNip ? "NIP. " + kepsekNip : "NIP. ...........................";
+        } catch(e) {
+          console.log("Gagal memetakan penyesuaian array index identitas: ", e);
         }
       } else {
-        gabunganNarasiDpl = "Ananda " + namaSiswaLengkap + " memiliki perkembangan karakter yang baik selama semester ini. Kedisiplinan dan kemandirian dalam belajar terus dipertahankan. Hubungan sosial dengan teman sebaya terjalin dengan harmonis.";
+        document.getElementById('lblSekolah').innerText = "UPT SDN RANUKLINDUNGAN I";
+        document.getElementById('lblNamaGuru').innerText = namaGuruFallback;
       }
-
-      var headerRaporBaru = [
-        "no_absen", "NISN", "Nama", "Agama", "Deskripsi_1", "Bahasa Indonesia", "Deskripsi_2",
-        "Pancasila", "Deskripsi_3", "Matematika", "Deskripsi_4", "IPAS", "Deskripsi_5",
-        "Kesenian", "Deskripsi_6", "PJOK", "Deskripsi_7", "Bahasa Jawa", "Deskripsi_8",
-        "Bahasa Inggris", "Deskripsi_9", "BTQ", "Deskripsi_10", "dpl_murid"
-      ];
-
-      var barisDataRaporSiswa = [
-        noAbsenCari, nisnSiswa, namaSiswaLengkap,
-        nAgama,      buatDeskripsiMapelDinamis("Agama", nAgama),
-        nBIndo,      buatDeskripsiMapelDinamis("Bahasa Indonesia", nBIndo),
-        nPancasila,  buatDeskripsiMapelDinamis("Pancasila", nPancasila),
-        nMatematika, buatDeskripsiMapelDinamis("Matematika", nMatematika),
-        nIpas,       buatDeskripsiMapelDinamis("IPAS", nIpas),
-        nKesenian,   buatDeskripsiMapelDinamis("Kesenian", nKesenian),
-        nPjok,       buatDeskripsiMapelDinamis("PJOK", nPjok),
-        nBJawa,      buatDeskripsiMapelDinamis("Bahasa Jawa", nBJawa),
-        nBInggris,   buatDeskripsiMapelDinamis("Bahasa Inggris", nBInggris),
-        nBtq,        buatDeskripsiMapelDinamis("BTQ", nBtq),
-        gabunganNarasiDpl
-      ];
-
-      var dataRaporEksis = sheetRapor.getDataRange().getValues();
-      if (dataRaporEksis.length < 1) {
-        sheetRapor.getRange(1, 1, 1, headerRaporBaru.length).setValues([headerRaporBaru]);
-        dataRaporEksis = sheetRapor.getDataRange().getValues();
-      }
-
-      var indeksBarisSiswa = -1;
-      for (var z = 1; z < dataRaporEksis.length; z++) {
-        if (dataRaporEksis[z][0] && dataRaporEksis[z][0].toString().trim() === noAbsenCari) {
-          indeksBarisSiswa = z + 1;
-          break;
-        }
-      }
-
-      if (indeksBarisSiswa !== -1) {
-        sheetRapor.getRange(indeksBarisSiswa, 1, 1, headerRaporBaru.length).setValues([barisDataRaporSiswa]);
-      } else {
-        sheetRapor.appendRow(barisDataRaporSiswa);
-      }
-
-      SpreadsheetApp.flush();
-      return output.setContent(JSON.stringify({ status: "SUCCESS", nama: namaSiswaLengkap }));
     }
 
-    // -------------------------------------------------------------------------
-    // RUTE: DATA DASHBOARD UTAMA
-    // -------------------------------------------------------------------------
-    if (action === "getDataSiswa") {
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-      var siswaArr = [];
-      var totalSiswa = 0;
-      if (sheetSiswa) {
-        var dataRaw = sheetSiswa.getDataRange().getValues();
-        for (var i = 1; i < dataRaw.length; i++) {
-          var row = dataRaw[i];
-          var nama = row[3] ? row[3].toString().trim() : "";
-          if (nama !== "") {
-            totalSiswa++;
-            var tglLahir = row[5];
-            if (tglLahir instanceof Date) {
-              tglLahir = Utilities.formatDate(tglLahir, Session.getScriptTimeZone(), "dd/MM/yyyy");
-            } else {
-              tglLahir = tglLahir ? tglLahir.toString().trim() : "-";
-            }
-            siswaArr.push({
-              no_absen: row[0] !== undefined ? row[0].toString().trim() : i,
-              nis: row[1] !== undefined ? row[1].toString().trim() : "-",
-              nisn: row[2] !== undefined ? row[2].toString().trim() : "-",
-              nama: nama.toUpperCase(),
-              tempat_lahir: row[4] !== undefined ? row[4].toString().trim() : "-",
-              tanggal_lahir: tglLahir,
-              jk: row[6] !== undefined ? row[6].toString().trim() : "-",
-              alamat: row[7] !== undefined ? row[7].toString().trim() : "-",
-              bb: row[8] !== undefined ? row[8].toString().trim() : "",
-              tb: row[9] !== undefined ? row[9].toString().trim() : "",
-              lingkar_kepala: row[10] !== undefined ? row[10].toString().trim() : "",
-              ayah: row[11] !== undefined ? row[11].toString().trim() : "-",
-              kerja_ayah: row[12] !== undefined ? row[12].toString().trim() : "-",
-              ibu: row[13] !== undefined ? row[13].toString().trim() : "-",
-              kerja_ibu: row[14] !== undefined ? row[14].toString().trim() : "-"
-            });
-          }
-        }
-      }
-      return output.setContent(JSON.stringify({ status: "SUCCESS", total: totalSiswa, data: siswaArr }));
+    function tampilkanPesanGagal(pesanError) {
+      document.getElementById('loader').removeAttribute('class');
+      document.getElementById('loader').className = "text-center p-8 text-sm font-sans text-red-600 font-bold bg-red-50 rounded-xl border border-red-200 m-5";
+      document.getElementById('loader').innerHTML = `🛑 GAGAL MEMUAT BLOK RAPOR:<br><span class='font-normal text-xs text-slate-600 block my-2'>${pesanError}</span>`;
     }
-
-    if (action === "getIdentitas") {
-      var sheetIdentitas = cariSheetAman(ss, "identitas_sekolah");
-      var profilObj = {};
-      if (sheetIdentitas) {
-        var dataIdentitas = sheetIdentitas.getDataRange().getValues();
-        for (var i = 0; i < dataIdentitas.length; i++) {
-          var key = dataIdentitas[i][0] ? dataIdentitas[i][0].toString().trim() : "";
-          var val = dataIdentitas[i][1] !== undefined ? dataIdentitas[i][1].toString().trim() : "";
-          if (key) profilObj[key] = val;
-        }
-      }
-      return output.setContent(JSON.stringify({ status: "SUCCESS", profil: profilObj }));
-    }
-
-    if (action === "getDashboardSummary") {
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-      var totalSiswa = 0;
-      if (sheetSiswa) {
-        var lastRowSiswa = sheetSiswa.getLastRow();
-        if (lastRowSiswa > 1) {
-          var dataSiswa = sheetSiswa.getRange(2, 4, lastRowSiswa - 1, 1).getValues();
-          for (var i = 0; i < dataSiswa.length; i++) {
-            if (dataSiswa[i][0] && dataSiswa[i][0].toString().trim() !== "") totalSiswa++;
-          }
-        }
-      }
-      return output.setContent(JSON.stringify({
-        status: "SUCCESS",
-        summary: { namaSekolah: "SDN RANUKLINDUNGAN I", totalSiswa: totalSiswa, totalMapel: 10, totalEkskul: 4 }
-      }));
-    }
-
-    // -------------------------------------------------------------------------
-    // RUTE: CETAK RAPOR BUNDLE
-    // -------------------------------------------------------------------------
-    if (action === "cetak_github") {
-      var noAbsenCari = e.parameter.no_absen ? e.parameter.no_absen.toString().trim() : "";
-      if (!noAbsenCari) return output.setContent(JSON.stringify({ status: "ERROR", message: "Parameter no_absen diperlukan." }));
-
-      var sheetRapor = cariSheetAman(ssTargetRapor, "rapor_siswa");
-      var sheetSiswa = cariSheetAman(ss, "data_siswa");
-      var sheetIdentitas = cariSheetAman(ss, "identitas_sekolah");
-      var sheetKehadiran = cariSheetAman(ssTargetRapor, "kehadiran") || cariSheetAman(ss, "kehadiran");
-
-      if (!sheetRapor || !sheetSiswa || !sheetKehadiran) {
-        var detailError = [];
-        if (!sheetRapor) detailError.push("'rapor_siswa'");
-        if (!sheetSiswa) detailError.push("'data_siswa'");
-        if (!sheetKehadiran) detailError.push("'kehadiran'");
-        return output.setContent(JSON.stringify({
-          status: "ERROR",
-          message: "Gagal memuat blok rapor. Sheet berikut tidak ditemukan: " + detailError.join(", ")
-        }));
-      }
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var rowSiswa = dataSiswaRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-      if (!rowSiswa) return output.setContent(JSON.stringify({ status: "ERROR", message: "Siswa No Absen " + noAbsenCari + " tidak ditemukan di data_siswa." }));
-
-      var dataRaporRaw = sheetRapor.getDataRange().getValues();
-      var rowRapor = dataRaporRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-      if (!rowRapor) return output.setContent(JSON.stringify({ status: "ERROR", message: "Data nilai siswa No Absen " + noAbsenCari + " belum digenerate." }));
-
-      var dataKehadiranRaw = sheetKehadiran.getDataRange().getValues();
-      var headerKehadiran = dataKehadiranRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); });
-      var rowKehadiran = dataKehadiranRaw.find(function(r) { return r[0] && r[0].toString().trim() === noAbsenCari; });
-      if (!rowKehadiran) return output.setContent(JSON.stringify({ status: "ERROR", message: "Data siswa No Absen " + noAbsenCari + " tidak ditemukan di sheet kehadiran." }));
-
-      var idxSakit = headerKehadiran.indexOf("sakit");
-      var idxIzin = headerKehadiran.indexOf("izin");
-      var idxAlfa = headerKehadiran.indexOf("alfa");
-      var idxPramuka = headerKehadiran.indexOf("pramuka");
-      var idxKeterangan = headerKehadiran.indexOf("keterangan");
-
-      var namaSiswaFormat = rowSiswa[3] ? rowSiswa[3].toString().toUpperCase() : "-";
-      var namaSiswaGelar = rowSiswa[3] ? rowSiswa[3].toString().trim() : "-";
-      var predikatPramuka = (idxPramuka !== -1 && rowKehadiran[idxPramuka]) ? rowKehadiran[idxPramuka].toString().trim() : "-";
-      var ketPramukaRaw = (idxKeterangan !== -1 && rowKehadiran[idxKeterangan]) ? rowKehadiran[idxKeterangan].toString().trim() : "";
-
-      var keteranganPramuka = "-";
-      if (ketPramukaRaw !== "-" && ketPramukaRaw !== "") {
-        if (ketPramukaRaw.toLowerCase().includes("ananda") || ketPramukaRaw.toLowerCase().includes("aktif")) {
-          keteranganPramuka = ketPramukaRaw;
-        } else {
-          keteranganPramuka = "Ananda " + namaSiswaGelar + ", " + ketPramukaRaw;
-        }
-      } else if (predikatPramuka.toLowerCase() === "baik" || predikatPramuka.toLowerCase() === "sangat baik") {
-        keteranganPramuka = "Ananda " + namaSiswaGelar + " aktif mengikuti kegiatan Pramuka dengan tingkat kedisiplinan dan kerja sama yang baik.";
-      }
-
-      var rawNamaSekolah = "SDN RANUKLINDUNGAN I";
-      var rawTp = "2025/2026";
-      var rawNamaKepsek = "WAHYU SETIO PURWANTO, S.Pd.";
-      var rawNipKepsek = "";
-      var rawNamaWali = "Sugeng Hidayat, S.Pd., Gr.";
-      var rawNipWali = "197704112014061001";
-      var rawTanggalCetak = "Pasuruan, 19 Desember 2026";
-
-      if (sheetIdentitas) {
-        var idenRaw = sheetIdentitas.getDataRange().getValues();
-        var ambilIsi = function(idxBarisFisik) {
-          var barisIdx = idxBarisFisik - 1;
-          if (idenRaw[barisIdx] && idenRaw[barisIdx][1] !== undefined) {
-            var sVal = idenRaw[barisIdx][1].toString().trim();
-            return (sVal === "-" || sVal === "") ? "" : sVal;
-          }
-          return "";
-        };
-        rawNamaSekolah  = ambilIsi(2) || rawNamaSekolah;
-        rawNamaKepsek   = rapikanGelarNama(ambilIsi(13) || rawNamaKepsek);
-        rawNipKepsek    = ambilIsi(14);
-        rawNamaWali     = rapikanGelarNama(ambilIsi(15) || rawNamaWali);
-        rawNipWali      = ambilIsi(16) || rawNipWali;
-        rawTp           = ambilIsi(20) || rawTp;
-        rawTanggalCetak = ambilIsi(21) || rawTanggalCetak;
-      }
-
-      var identitasSekolahArray = new Array(25).fill(null).map(function() { return { isi_identitas: "" }; });
-      identitasSekolahArray[1].isi_identitas  = rawNamaSekolah;
-      identitasSekolahArray[12].isi_identitas = rawNamaKepsek;
-      identitasSekolahArray[13].isi_identitas = rawNipKepsek;
-      identitasSekolahArray[14].isi_identitas = rawNamaWali;
-      identitasSekolahArray[15].isi_identitas = rawNipWali;
-      identitasSekolahArray[19].isi_identitas = rawTp;
-      identitasSekolahArray[20].isi_identitas = rawTanggalCetak;
-
-      var dplText = rowRapor[23] ? rowRapor[23].toString().trim() : "-";
-
-      var bundleData = {
-        profil: {
-          nama: namaSiswaFormat,
-          nis: rowSiswa[1] || "-",
-          nisn: rowSiswa[2] || "-",
-          alamat: rowSiswa[7] !== undefined && rowSiswa[7] !== "" ? rowSiswa[7].toString().trim() : "-",
-          kelas: "IV (Empat)",
-          fase: "B",
-          semester: "I (Satu)",
-          dpl_murid: dplText
-        },
-        payloadNilai: [
-          { no: 1, mapel: "Pendidikan Agama dan Budi Pekerti", nilai: rowRapor[3] || "-", deskripsi: rowRapor[4] || "-" },
-          { no: 2, mapel: "Pendidikan Pancasila", nilai: rowRapor[7] || "-", deskripsi: rowRapor[8] || "-" },
-          { no: 3, mapel: "Bahasa Indonesia", nilai: rowRapor[5] || "-", deskripsi: rowRapor[6] || "-" },
-          { no: 4, mapel: "Matematika", nilai: rowRapor[9] || "-", deskripsi: rowRapor[10] || "-" },
-          { no: 5, mapel: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", nilai: rowRapor[11] || "-", deskripsi: rowRapor[12] || "-" },
-          { no: 6, mapel: "Pendidikan Jasmani, Olahraga, dan Kesehatan", nilai: rowRapor[15] || "-", deskripsi: rowRapor[16] || "-" },
-          { no: 7, mapel: "Seni dan Budaya (Kesenian)", nilai: rowRapor[13] || "-", deskripsi: rowRapor[14] || "-" }
-        ],
-        payloadMulok: [
-          { no: 1, mapel: "Bahasa Jawa", nilai: rowRapor[17] || "-", deskripsi: rowRapor[18] || "-" },
-          { no: 2, mapel: "Bahasa Inggris", nilai: rowRapor[19] || "-", deskripsi: rowRapor[20] || "-" },
-          { no: 3, mapel: "Baca Tulis Al-Qur'an (BTQ)", nilai: rowRapor[21] || "-", deskripsi: rowRapor[22] || "-" }
-        ],
-        ekstrakurikuler: [
-          { no: 1, kegiatan: "Pramuka", predikat: predikatPramuka, keterangan: keteranganPramuka }
-        ],
-        kehadiran: {
-          sakit: idxSakit !== -1 && rowKehadiran[idxSakit] !== undefined && rowKehadiran[idxSakit] !== "" ? rowKehadiran[idxSakit].toString() : "0",
-          izin: idxIzin !== -1 && rowKehadiran[idxIzin] !== undefined && rowKehadiran[idxIzin] !== "" ? rowKehadiran[idxIzin].toString() : "0",
-          alfa: idxAlfa !== -1 && rowKehadiran[idxAlfa] !== undefined && rowKehadiran[idxAlfa] !== "" ? rowKehadiran[idxAlfa].toString() : "0"
-        },
-        identitas_sekolah: identitasSekolahArray
-      };
-
-      return output.setContent(JSON.stringify({ status: "SUCCESS", data: bundleData }));
-    }
-
-    return output.setContent(JSON.stringify({ status: "ERROR", message: "Aksi '" + action + "' tidak dikenali di sistem utama." }));
-  } catch (error) {
-    return output.setContent(JSON.stringify({ status: "ERROR", message: error.toString() }));
-  }
-}
-
-// =========================================================================
-// 3. WEB SERVICE: ROUTER UTAMA POST (doPost)
-// =========================================================================
-function doPost(e) {
-  var kustomOutput = ContentService.createTextOutput().setMimeType(ContentService.MimeType.JSON);
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Payload kosong." }));
-    }
-    var postData = JSON.parse(e.postData.contents);
-    var ssSource = SpreadsheetApp.openById(SPREADSHEET_ID);
-    var ssTargetRapor = SpreadsheetApp.openById(TARGET_RAPOR_ID);
-
-    // -------------------------------------------------------------------------
-    // OPERASI: TARIK DATA ABSEN (KEHADIRAN) DARI Rekap-Smt1 / Rekap-Smt2
-    // Mendukung header 2 baris & mempertahankan kolom Pramuka + Keterangan
-    // -------------------------------------------------------------------------
-    if (postData.tipe === "tarik_data_kehadiran") {
-      var semesterDipilih = (postData.semester || "1").toString().trim();
-      var namaSheetSumber = semesterDipilih === "2" ? "Rekap-Smt2" : "Rekap-Smt1";
-
-      var ssAbsenSource = SpreadsheetApp.openById(ABSEN_SOURCE_ID);
-      var sheetSumber = cariSheetAman(ssAbsenSource, namaSheetSumber);
-      if (!sheetSumber) {
-        return kustomOutput.setContent(JSON.stringify({
-          status: "ERROR",
-          message: "Sheet '" + namaSheetSumber + "' tidak ditemukan di spreadsheet sumber absensi."
-        }));
-      }
-
-      var sheetSiswa = cariSheetAman(ssSource, "data_siswa");
-      if (!sheetSiswa) {
-        return kustomOutput.setContent(JSON.stringify({
-          status: "ERROR",
-          message: "Tab master 'data_siswa' tidak ditemukan di DB Utama."
-        }));
-      }
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var daftarSiswaMaster = [];
-      for (var i = 1; i < dataSiswaRaw.length; i++) {
-        var noAbsen = dataSiswaRaw[i][0] !== undefined ? dataSiswaRaw[i][0].toString().trim() : "";
-        var nisn = dataSiswaRaw[i][2] !== undefined ? dataSiswaRaw[i][2].toString().trim() : "-";
-        var namaSiswa = dataSiswaRaw[i][3] ? dataSiswaRaw[i][3].toString().trim().toUpperCase().replace(/\s+/g, " ") : "";
-        if (namaSiswa) {
-          daftarSiswaMaster.push({
-            no_absen: noAbsen,
-            nisn: nisn,
-            nama: namaSiswa,
-            sakit: 0,
-            izin: 0,
-            alfa: 0
-          });
-        }
-      }
-
-      var dataAbsenRaw = sheetSumber.getDataRange().getValues();
-      if (dataAbsenRaw.length < 3) {
-        return kustomOutput.setContent(JSON.stringify({
-          status: "ERROR",
-          message: "Data pada sheet '" + namaSheetSumber + "' masih kosong atau belum lengkap."
-        }));
-      }
-
-      // Gabungkan header Baris 1 (index 0) dan Baris 2 (index 1)
-      var row1 = dataAbsenRaw[0] || [];
-      var row2 = dataAbsenRaw[1] || [];
-      var maxCols = Math.max(row1.length, row2.length);
-      var combinedHeaders = [];
-      for (var c = 0; c < maxCols; c++) {
-        var h1 = (row1[c] || "").toString().trim();
-        var h2 = (row2[c] || "").toString().trim();
-        combinedHeaders.push((h2 || h1).trim());
-      }
-
-      // Deteksi kolom presisi (exact match untuk S/I/A agar tidak nyangkut di NAMA MURID)
-      var idxNoAbs = 0;    // Default Kolom A
-      var idxNamaAbs = 1;  // Default Kolom B
-      var idxNisnAbs = -1;
-      var idxSakitAbs = 2; // Default Kolom C
-      var idxIzinAbs = 3;  // Default Kolom D
-      var idxAlfaAbs = 4;  // Default Kolom E
-
-      for (var hc = 0; hc < combinedHeaders.length; hc++) {
-        var hNorm = combinedHeaders[hc].toString().toLowerCase().replace(/[\s_.]+/g, "");
-        if (hNorm === "no" || hNorm === "noabsen" || hNorm === "absen") idxNoAbs = hc;
-        else if (hNorm === "nisn") idxNisnAbs = hc;
-        else if (hNorm.indexOf("nama") !== -1) idxNamaAbs = hc;
-        else if (hNorm === "s" || hNorm.indexOf("sakit") !== -1) idxSakitAbs = hc;
-        else if (hNorm === "i" || hNorm.indexOf("izin") !== -1 || hNorm.indexOf("ijin") !== -1) idxIzinAbs = hc;
-        else if (hNorm === "a" || hNorm.indexOf("alfa") !== -1 || hNorm.indexOf("alpha") !== -1 || hNorm.indexOf("alpa") !== -1 || hNorm.indexOf("tanpaketerangan") !== -1) idxAlfaAbs = hc;
-      }
-
-      // Cek apakah baris 2 (index 1) benar-benar sub-header (bukan data siswa)
-      var startRowIdx = 2;
-      var colA2 = (row2[0] || "").toString().trim();
-      var colB2 = (row2[1] || "").toString().trim();
-      if (colA2 !== "" && !isNaN(colA2) && colB2 !== "") {
-        startRowIdx = 1;
-      }
-
-      var jumlahTercocok = 0;
-      for (var r = startRowIdx; r < dataAbsenRaw.length; r++) {
-        var rowA = dataAbsenRaw[r];
-        var aAbsen = (idxNoAbs !== -1 && rowA[idxNoAbs] !== undefined) ? rowA[idxNoAbs].toString().trim() : "";
-        var aNisn = (idxNisnAbs !== -1 && rowA[idxNisnAbs] !== undefined) ? rowA[idxNisnAbs].toString().trim() : "";
-        var aNama = (idxNamaAbs !== -1 && rowA[idxNamaAbs]) ? rowA[idxNamaAbs].toString().trim().toUpperCase().replace(/\s+/g, " ") : "";
-        if (!aNama && !aNisn) continue;
-
-        var vSakit = (rowA[idxSakitAbs] !== "" && rowA[idxSakitAbs] !== undefined && !isNaN(rowA[idxSakitAbs])) ? Number(rowA[idxSakitAbs]) : 0;
-        var vIzin = (rowA[idxIzinAbs] !== "" && rowA[idxIzinAbs] !== undefined && !isNaN(rowA[idxIzinAbs])) ? Number(rowA[idxIzinAbs]) : 0;
-        var vAlfa = (rowA[idxAlfaAbs] !== "" && rowA[idxAlfaAbs] !== undefined && !isNaN(rowA[idxAlfaAbs])) ? Number(rowA[idxAlfaAbs]) : 0;
-
-        var siswaKetemu = null;
-        if (aNisn && aNisn !== "-") {
-          siswaKetemu = daftarSiswaMaster.find(function(s) { return s.nisn === aNisn; });
-        }
-        if (!siswaKetemu && aNama) {
-          siswaKetemu = daftarSiswaMaster.find(function(s) { return s.nama === aNama; });
-        }
-        if (!siswaKetemu && aAbsen && !isNaN(aAbsen)) {
-          siswaKetemu = daftarSiswaMaster.find(function(s) { return Number(s.no_absen) === Number(aAbsen); });
-        }
-
-        if (siswaKetemu) {
-          siswaKetemu.sakit = vSakit;
-          siswaKetemu.izin = vIzin;
-          siswaKetemu.alfa = vAlfa;
-          jumlahTercocok++;
-        }
-      }
-
-      var sheetKehadiranTarget = cariSheetAman(ssTargetRapor, "kehadiran");
-      if (!sheetKehadiranTarget) {
-        sheetKehadiranTarget = ssTargetRapor.insertSheet("kehadiran");
-      }
-
-      // Ambil data lama agar kolom Pramuka & Keterangan tidak ikut tertimpa kosong
-      var existingMap = {};
-      var existingRaw = sheetKehadiranTarget.getDataRange().getValues();
-      if (existingRaw.length > 1) {
-        var hEx = existingRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); });
-        var idxExNo = hEx.indexOf("no absen") !== -1 ? hEx.indexOf("no absen") : 0;
-        var idxExNisn = hEx.indexOf("nisn");
-        var idxExNama = hEx.indexOf("nama siswa") !== -1 ? hEx.indexOf("nama siswa") : hEx.indexOf("nama");
-        var idxExPramuka = hEx.indexOf("pramuka");
-        var idxExKet = hEx.indexOf("keterangan");
-
-        for (var ex = 1; ex < existingRaw.length; ex++) {
-          var rowEx = existingRaw[ex];
-          var exKeyNo = rowEx[idxExNo] !== undefined ? rowEx[idxExNo].toString().trim() : "";
-          var exKeyNisn = (idxExNisn !== -1 && rowEx[idxExNisn] !== undefined) ? rowEx[idxExNisn].toString().trim().replace(/^'/, "") : "";
-          var exKeyNama = (idxExNama !== -1 && rowEx[idxExNama]) ? rowEx[idxExNama].toString().trim().toUpperCase().replace(/\s+/g, " ") : "";
-
-          var valPramuka = (idxExPramuka !== -1 && rowEx[idxExPramuka] !== undefined) ? rowEx[idxExPramuka] : "";
-          var valKet = (idxExKet !== -1 && rowEx[idxExKet] !== undefined) ? rowEx[idxExKet] : "";
-
-          var info = { pramuka: valPramuka, keterangan: valKet };
-          if (exKeyNisn && exKeyNisn !== "-") existingMap["nisn:" + exKeyNisn] = info;
-          if (exKeyNama) existingMap["nama:" + exKeyNama] = info;
-          if (exKeyNo) existingMap["no:" + exKeyNo] = info;
-        }
-      }
-
-      var headerTargetKehadiran = ["No Absen", "NISN", "Nama Siswa", "Sakit", "Izin", "Alfa", "Pramuka", "Keterangan"];
-      var matriksKehadiran = [headerTargetKehadiran];
-
-      daftarSiswaMaster.forEach(function(s) {
-        var extra = existingMap["nisn:" + s.nisn]
-          || existingMap["nama:" + s.nama]
-          || existingMap["no:" + s.no_absen]
-          || { pramuka: "", keterangan: "" };
-
-        matriksKehadiran.push([
-          s.no_absen,
-          "'" + s.nisn,
-          s.nama,
-          s.sakit,
-          s.izin,
-          s.alfa,
-          extra.pramuka,
-          extra.keterangan
-        ]);
-      });
-
-      // Hanya timpa kolom A sampai H (tanpa .clear() yang menghapus kolom lain)
-      sheetKehadiranTarget.getRange(1, 1, matriksKehadiran.length, headerTargetKehadiran.length).setValues(matriksKehadiran);
-      SpreadsheetApp.flush();
-
-      return kustomOutput.setContent(JSON.stringify({
-        status: "SUCCESS",
-        message: "Data kehadiran Semester " + semesterDipilih + " (" + namaSheetSumber + ") berhasil ditarik & dicocokkan untuk " + jumlahTercocok + " siswa!",
-        data: daftarSiswaMaster
-      }));
-    }
-
-    // -------------------------------------------------------------------------
-    // OPERASI: UPLOAD EXCEL UH MULTI-SHEET
-    // -------------------------------------------------------------------------
-    if (postData.tipe === "upload_excel_uh_multi") {
-      var allSheets = postData.allSheetsData || {};
-      var jumlahSheetTersimpan = 0;
-      Object.keys(allSheets).forEach(function(sheetName) {
-        if (LIST_TAB_VALID.indexOf(sheetName) !== -1) {
-          var rows = allSheets[sheetName];
-          if (Array.isArray(rows) && rows.length > 0) {
-            var sh = cariSheetAman(ssSource, sheetName) || ssSource.insertSheet(sheetName);
-            sh.clear();
-            sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
-            jumlahSheetTersimpan++;
-          }
-        }
-      });
-      SpreadsheetApp.flush();
-      return kustomOutput.setContent(JSON.stringify({
-        status: "SUCCESS",
-        message: "Berhasil mengunggah " + jumlahSheetTersimpan + " tab nilai UH ke database pusat!"
-      }));
-    }
-
-    // -------------------------------------------------------------------------
-    // OPERASI: UPLOAD EXCEL ASAS
-    // -------------------------------------------------------------------------
-    if (postData.tipe === "upload_excel_asas") {
-      var rowsAsas = postData.rowsData || [];
-      if (!Array.isArray(rowsAsas) || rowsAsas.length === 0) {
-        return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Data ASAS kosong." }));
-      }
-      var shAsas = cariSheetAman(ssTargetRapor, "rekap_asas") || ssTargetRapor.insertSheet("rekap_asas");
-      shAsas.clear();
-      shAsas.getRange(1, 1, rowsAsas.length, rowsAsas[0].length).setValues(rowsAsas);
-      SpreadsheetApp.flush();
-      return kustomOutput.setContent(JSON.stringify({
-        status: "SUCCESS",
-        message: "Berkas ASAS berhasil disimpan ke tab 'rekap_asas' (" + (rowsAsas.length - 1) + " baris siswa)!"
-      }));
-    }
-
-    // -------------------------------------------------------------------------
-    // OPERASI: HITUNG DAN KIRIM TOTAL (SINKRONISASI NILAI HARIAN)
-    // -------------------------------------------------------------------------
-    if (postData.tipe === "hitung_dan_kirim_total") {
-      var sheetTarget = ssTargetRapor.getSheetByName("rekap_harian") || ssTargetRapor.insertSheet("rekap_harian");
-      var sheetSiswa = ssSource.getSheetByName("data_siswa");
-      if (!sheetSiswa) return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Tab master 'data_siswa' tidak ditemukan." }));
-
-      var dataSiswaRaw = sheetSiswa.getDataRange().getValues();
-      var daftarSiswaMaster = [];
-      for (var i = 1; i < dataSiswaRaw.length; i++) {
-        var noAbsen = dataSiswaRaw[i][0] ? dataSiswaRaw[i][0].toString().trim() : "";
-        var nisn = dataSiswaRaw[i][2] ? dataSiswaRaw[i][2].toString().trim() : "";
-        var namaSiswa = dataSiswaRaw[i][3] ? dataSiswaRaw[i][3].toString().trim().toUpperCase().replace(/\s+/g, ' ') : "";
-        if (namaSiswa) {
-          daftarSiswaMaster.push({
-            no_absen: noAbsen, nisn: nisn, nama: namaSiswa,
-            nilai: { n_agama: "", n_BIndonesia: "", n_pancasila: "", n_matematika: "", n_IPAS: "", n_kesenian: "", n_pjok: "", n_bJawa: "", n_bIng: "", n_BTQ: "" }
-          });
-        }
-      }
-
-      LIST_TAB_VALID.forEach(function(namaTab) {
-        var shMapel = ssSource.getSheetByName(namaTab);
-        if (shMapel) {
-          var dataMapel = shMapel.getDataRange().getValues();
-          for (var j = 1; j < dataMapel.length; j++) {
-            var mAbsen = dataMapel[j][0] ? dataMapel[j][0].toString().trim() : "";
-            var mNisn = dataMapel[j][1] ? dataMapel[j][1].toString().trim() : "";
-            var mNama = dataMapel[j][2] ? dataMapel[j][2].toString().trim().toUpperCase().replace(/\s+/g, ' ') : "";
-            if (!mNama && !mNisn) continue;
-
-            var totalNilai = 0, hitungKolom = 0;
-            for (var k = 3; k <= 7; k++) {
-              var nilaiCell = dataMapel[j][k];
-              if (nilaiCell !== undefined && nilaiCell !== "" && !isNaN(nilaiCell)) {
-                totalNilai += Number(nilaiCell);
-                hitungKolom++;
-              }
-            }
-            var rataRata = hitungKolom > 0 ? Math.round(totalNilai / hitungKolom) : "";
-            var siswaDitemukan = null;
-            if (mNisn) siswaDitemukan = daftarSiswaMaster.find(function(s) { return s.nisn === mNisn; });
-            if (!siswaDitemukan && mNama) siswaDitemukan = daftarSiswaMaster.find(function(s) { return s.nama === mNama; });
-            if (!siswaDitemukan && mAbsen) siswaDitemukan = daftarSiswaMaster.find(function(s) { return Number(s.no_absen) === Number(mAbsen); });
-            if (siswaDitemukan) siswaDitemukan.nilai[namaTab] = rataRata;
-          }
-        }
-      });
-
-      var barisEkspor = [];
-      var headerTarget = ["No Absen", "NISN", "Nama Siswa", "Agama", "Bahasa Indonesia", "Pancasila", "Matematika", "IPAS", "Kesenian", "PJOK", "Bahasa Jawa", "Bahasa Inggris", "BTQ"];
-      barisEkspor.push(headerTarget);
-
-      daftarSiswaMaster.forEach(function(mSiswa) {
-        barisEkspor.push([
-          mSiswa.no_absen, mSiswa.nisn, mSiswa.nama,
-          mSiswa.nilai["n_agama"], mSiswa.nilai["n_BIndonesia"], mSiswa.nilai["n_pancasila"], mSiswa.nilai["n_matematika"],
-          mSiswa.nilai["n_IPAS"], mSiswa.nilai["n_kesenian"], mSiswa.nilai["n_pjok"], mSiswa.nilai["n_bJawa"], mSiswa.nilai["n_bIng"], mSiswa.nilai["n_BTQ"]
-        ]);
-      });
-
-      sheetTarget.clear();
-      sheetTarget.getRange(1, 1, barisEkspor.length, headerTarget.length).setValues(barisEkspor);
-      SpreadsheetApp.flush();
-      return kustomOutput.setContent(JSON.stringify({ status: "SUCCESS", message: "Sinkronisasi Nilai Harian Selesai!" }));
-    }
-
-    // -------------------------------------------------------------------------
-    // OPERASI: UPDATE PREDIKAT DPL SATUAN
-    // -------------------------------------------------------------------------
-    if (postData.action === "update_predikat_dpl_satuan") {
-      var sheetPredikatDpl = ssTargetRapor.getSheetByName("predikat_dpl") || ssTargetRapor.insertSheet("predikat_dpl");
-      var dplDataRaw = sheetPredikatDpl.getDataRange().getValues();
-      var dplHeader = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
-
-      if (dplDataRaw.length < 1) {
-        sheetPredikatDpl.getRange(1, 1, 1, dplHeader.length).setValues([dplHeader]);
-        dplDataRaw = sheetPredikatDpl.getDataRange().getValues();
-      }
-
-      var lowerHeader = dplDataRaw[0].map(function(h) { return h.toString().trim().toLowerCase(); });
-      var targetKolomIdx = lowerHeader.indexOf(postData.komponen.toLowerCase());
-      if (targetKolomIdx === -1) return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Kolom komponen dpl tidak ditemukan." }));
-
-      var barisKetemuIdx = -1;
-      var strAbsen = postData.no_absen ? postData.no_absen.toString().trim() : "";
-      for (var b = 1; b < dplDataRaw.length; b++) {
-        if (dplDataRaw[b][0] && dplDataRaw[b][0].toString().trim() === strAbsen) {
-          barisKetemuIdx = b + 1;
-          break;
-        }
-      }
-
-      if (barisKetemuIdx !== -1) {
-        sheetPredikatDpl.getRange(barisKetemuIdx, targetKolomIdx + 1).setValue(postData.predikat);
-      } else {
-        var sheetSiswa = ssSource.getSheetByName("data_siswa");
-        var dSiswaRaw = sheetSiswa.getDataRange().getValues();
-        var rowS = dSiswaRaw.find(function(r) { return r[0] && r[0].toString().trim() === strAbsen; });
-        var newRow = new Array(dplHeader.length).fill("");
-        newRow[0] = strAbsen;
-        newRow[1] = rowS ? rowS[2] : "-";
-        newRow[2] = rowS ? rowS[3].toString().toUpperCase() : "TANPA NAMA";
-        newRow[targetKolomIdx] = postData.predikat;
-        sheetPredikatDpl.appendRow(newRow);
-      }
-      SpreadsheetApp.flush();
-      return kustomOutput.setContent(JSON.stringify({ status: "SUCCESS" }));
-    }
-
-    // -------------------------------------------------------------------------
-    // OPERASI: UPDATE PREDIKAT DPL MASSAL
-    // -------------------------------------------------------------------------
-    if (postData.action === "update_predikat_dpl_massal") {
-      var sheetPredikatDpl = ssTargetRapor.getSheetByName("predikat_dpl") || ssTargetRapor.insertSheet("predikat_dpl");
-      var headerDpl = ["No Absen", "NISN", "Nama Siswa", "dpl1", "dpl2", "dpl3", "dpl4", "dpl5", "dpl6", "dpl7", "dpl8"];
-      var matriksDplBaru = [headerDpl];
-
-      postData.dataPayload.forEach(function(barisExcel) {
-        var absen = barisExcel["No Absen"] || barisExcel["no_absen"] || "";
-        var nisn = barisExcel["NISN"] || barisExcel["nisn"] || "-";
-        var nama = barisExcel["Nama Siswa"] || barisExcel["nama_siswa"] || barisExcel["Nama"] || "";
-        if (absen) {
-          matriksDplBaru.push([
-            absen.toString().trim(), nisn, nama.toUpperCase(),
-            barisExcel["dpl1"] || "", barisExcel["dpl2"] || "", barisExcel["dpl3"] || "", barisExcel["dpl4"] || "",
-            barisExcel["dpl5"] || "", barisExcel["dpl6"] || "", barisExcel["dpl7"] || "", barisExcel["dpl8"] || ""
-          ]);
-        }
-      });
-      sheetPredikatDpl.clear();
-      sheetPredikatDpl.getRange(1, 1, matriksDplBaru.length, headerDpl.length).setValues(matriksDplBaru);
-      SpreadsheetApp.flush();
-      return kustomOutput.setContent(JSON.stringify({ status: "SUCCESS" }));
-    }
-
-    return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Tipe operasi '" + (postData.tipe || postData.action) + "' tidak valid." }));
-  } catch (error) {
-    return kustomOutput.setContent(JSON.stringify({ status: "ERROR", message: "Eror: " + error.toString() }));
-  }
-}
+  </script>
+</body>
+</html>
