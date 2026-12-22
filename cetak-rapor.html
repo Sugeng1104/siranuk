@@ -310,23 +310,23 @@
               <p class="text-[10.5px] text-transparent select-none mt-0.5">NIP.</p>
             </div>
 
-            <!-- KANAN: WALI KELAS -->
+            <!-- KANAN: WALI KELAS (tanpa class capitalize agar gelar S.Pd., Gr. aman) -->
             <div class="w-60">
               <p id="lblTempatTanggal" class="font-medium text-black mb-0.5">-</p>
               <p id="lblJabatanWali" class="font-medium">Wali Kelas</p>
               <div class="h-16"></div>
-              <p id="lblNamaGuru" class="font-bold capitalize">-</p>
+              <p id="lblNamaGuru" class="font-bold">-</p>
               <div class="border-b border-black w-52 mx-auto my-0.5"></div>
               <p id="lblNipGuru" class="text-[10.5px] text-slate-800">-</p>
             </div>
           </div>
 
-          <!-- TENGAH BAWAH: KEPALA SEKOLAH -->
+          <!-- TENGAH BAWAH: KEPALA SEKOLAH (tanpa class uppercase agar gelar S.Pd. aman) -->
           <div class="text-center w-full mt-7">
             <p class="font-medium">Mengetahui,</p>
             <p class="font-medium">Kepala Sekolah</p>
             <div class="h-16"></div>
-            <p id="lblNamaKepsek" class="font-bold uppercase">-</p>
+            <p id="lblNamaKepsek" class="font-bold">-</p>
             <div class="border-b border-black w-56 mx-auto my-0.5"></div>
             <p id="lblNipKepsek" class="text-[10.5px] text-slate-800">-</p>
           </div>
@@ -361,6 +361,18 @@
       if (/\bII\b|\b2\b|DUA/.test(s)) return "2";
       if (/\bI\b|\b1\b|SATU/.test(s)) return "1";
       return sessionStorage.getItem("SIRANUK_ACTIVE_KELAS") || "3";
+    }
+
+    function rapikanGelarNama(teks) {
+      if (!teks) return "-";
+      return String(teks).trim()
+        .replace(/\bS\.?\s*PD\.?\b/gi, "S.Pd.")
+        .replace(/\bM\.?\s*PD\.?\b/gi, "M.Pd.")
+        .replace(/\bGR\.?\b/gi, "Gr.")
+        .replace(/\.{2,}/g, ".")
+        .replace(/,\s*,/g, ",")
+        .replace(/,\s*$/g, "")
+        .replace(/\s{2,}/g, " ");
     }
 
     window.addEventListener('DOMContentLoaded', function() {
@@ -510,12 +522,13 @@
           document.getElementById('lblTempatTanggal').innerText = bundle.identitas_sekolah[20] ? bundle.identitas_sekolah[20].isi_identitas : "Pasuruan, .........................";
 
           const namaWaliDb = bundle.identitas_sekolah[14] ? bundle.identitas_sekolah[14].isi_identitas : "";
-          document.getElementById('lblNamaGuru').innerText = (namaWaliDb && namaWaliDb !== "-") ? namaWaliDb : namaGuruFallback;
+          document.getElementById('lblNamaGuru').innerText = rapikanGelarNama((namaWaliDb && namaWaliDb !== "-") ? namaWaliDb : namaGuruFallback);
 
           const waliNip = bundle.identitas_sekolah[15] ? bundle.identitas_sekolah[15].isi_identitas : "";
           document.getElementById('lblNipGuru').innerText = waliNip ? "NIP. " + waliNip : "NIP. ...........................";
 
-          document.getElementById('lblNamaKepsek').innerText = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "-";
+          const namaKepsekDb = bundle.identitas_sekolah[12] ? bundle.identitas_sekolah[12].isi_identitas : "";
+          document.getElementById('lblNamaKepsek').innerText = rapikanGelarNama(namaKepsekDb);
 
           const kepsekNip = bundle.identitas_sekolah[13] ? bundle.identitas_sekolah[13].isi_identitas : "";
           document.getElementById('lblNipKepsek').innerText = kepsekNip ? "NIP. " + kepsekNip : "NIP. ...........................";
@@ -524,7 +537,7 @@
         }
       } else {
         document.getElementById('lblSekolah').innerText = "UPT SDN RANUKLINDUNGAN I";
-        document.getElementById('lblNamaGuru').innerText = namaGuruFallback;
+        document.getElementById('lblNamaGuru').innerText = rapikanGelarNama(namaGuruFallback);
       }
     }
 
