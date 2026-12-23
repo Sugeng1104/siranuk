@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrasi Ajar & Perangkat Guru — SIRANUK SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+
+    /* Kertas Pratinjau A4 */
+    .a4-paper {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 16mm 18mm;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+      border: 1px solid #E2E8F0;
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+      position: relative;
+    }
+
+    .kop-table {
+      width: 100%;
+      border-bottom: 3px double #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11pt;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #000;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+    .doc-table th {
+      background-color: #F1F5F9;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* Kanvas Tanda Tangan */
+    .sig-canvas {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 12px;
+      background: #FFFFFF;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Mode Cetak / PDF A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-paper {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+      }
+      .doc-table th {
+        background-color: #E2E8F0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER BIRU TUA SIRANUK -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+          <i data-lucide="file-check-2" class="w-5 h-5 text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            ADMINISTRASI AJAR — SIRANUK
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Super-App Perangkat Ajar Guru • UPT SDN Ranuklindungan I
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold px-3 py-1 rounded-full">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>TTD & Cap Aman Lokal</span>
+        </span>
+        <a href="kepegawaian.html" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/20 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kepegawaian</span>
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Portal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- BANNER RINGKAS -->
+    <section class="bg-gradient-to-r from-[#17365D] via-[#1E40AF] to-[#2563EB] rounded-3xl p-5 sm:p-7 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 no-print">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-amber-200 text-[11px] font-bold px-3 py-1 rounded-full mb-2">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Semua dalam 1 Tampilan • Siap Cetak Word & PDF
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">
+          Perangkat Ajar Lengkap, Atur Sekali & Tersinkron Otomatis
+        </h2>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1.5">
+          Pilih perangkat ajar di bawah, atur <strong>Kop Surat, TTD Digital & Cap Sekolah</strong> sekali saja — otomatis tersinkron ke Prota, Promes, LKPD, Analisis CP-TP-ATP, dan Jurnal Mengajar.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button onclick="unduhWord()" class="inline-flex items-center gap-2 bg-white text-[#17365D] hover:bg-blue-50 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
+          <i data-lucide="file-text" class="w-4 h-4 text-blue-700"></i>
+          <span>Unduh Word (.doc)</span>
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak / PDF A4</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 PERANGKAT UTAMA (BERNOMOR 1-4 SEPERTI DI VIDEO) -->
+    <section class="no-print">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xs sm:text-sm font-extrabold text-slate-700 uppercase tracking-wider">
+          Pilih 4 Perangkat Utama
+        </h3>
+        <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+          4 Perangkat Utama
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Menu 1 -->
+        <button onclick="pilihMenu('prota')" id="menu-btn-prota" class="menu-card text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/70 shadow-sm transition flex items-start gap-3">
+          <span class="menu-num w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h4 class="font-extrabold text-slate-800 text-sm leading-tight">Prota, Promes & Kaldik</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Program Tahunan & Semester + Alokasi JP otomatis</p>
+          </div>
+        </button>
+
+        <!-- Menu 2 -->
+        <button onclick="pilihMenu('lkpd')" id="menu-btn-lkpd" class="menu-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 shadow-sm transition flex items-start gap-3">
+          <span class="menu-num w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h4 class="font-extrabold text-slate-800 text-sm leading-tight">LKPD Terpisah</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Lembar Kerja Peserta Didik siap fotokopi untuk kelas</p>
+          </div>
+        </button>
+
+        <!-- Menu 3 -->
+        <button onclick="pilihMenu('cp')" id="menu-btn-cp" class="menu-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 shadow-sm transition flex items-start gap-3">
+          <span class="menu-num w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h4 class="font-extrabold text-slate-800 text-sm leading-tight">Analisis CP, TP & ATP</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Pemetaan Capaian & Alur Tujuan Pembelajaran</p>
+          </div>
+        </button>
+
+        <!-- Menu 4 -->
+        <button onclick="pilihMenu('jurnal')" id="menu-btn-jurnal" class="menu-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 shadow-sm transition flex items-start gap-3">
+          <span class="menu-num w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h4 class="font-extrabold text-slate-800 text-sm leading-tight">Jurnal & Tugas Mengajar</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Rekap agenda harian mengajar siap cetak laporan</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL PENGATURAN: ATUR SEKALI, SINKRON SEMUA -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden no-print">
+      <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings-2" class="w-4 h-4 text-[#17365D]"></i>
+          <h3 class="text-sm font-extrabold text-[#17365D]">Atur Sekali, Sinkron Semua — Kop Surat, TTD Digital & Cap Sekolah</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full">
+            <i data-lucide="lock" class="w-3 h-3"></i> 100% Aman Lokal di Perangkat
+          </span>
+          <button onclick="togglePengaturan()" class="text-xs font-bold text-blue-700 hover:underline px-2 py-1" id="btnTogglePengaturan">
+            Sembunyikan
+          </button>
+        </div>
+      </div>
+
+      <div id="panelPengaturanBody" class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        <!-- 1. Kop Surat & Identitas -->
+        <div class="space-y-3 border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-[#17365D] uppercase">1. Kop Surat & Identitas</h4>
+            <span class="text-[10px] font-semibold text-blue-600">Rata Tengah Otomatis</span>
+          </div>
+
+          <input type="text" id="cfgPemda" value="PEMERINTAH KABUPATEN PASURUAN • DINAS PENDIDIKAN" oninput="simpanDanRender()" placeholder="Baris 1 Kop (Pemda/Dinas)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          <input type="text" id="cfgSekolah" value="UPT SDN RANUKLINDUNGAN I" oninput="simpanDanRender()" placeholder="Nama Sekolah"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          <input type="text" id="cfgAlamat" value="Desa Ranuklindungan, Kec. Grati, Kab. Pasuruan, Jawa Timur" oninput="simpanDanRender()" placeholder="Alamat Sekolah"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="cfgMapel" value="Matematika" oninput="simpanDanRender()" placeholder="Mata Pelajaran"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+            <input type="text" id="cfgKelas" value="IV (Fase B)" oninput="simpanDanRender()" placeholder="Kelas / Fase"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="cfgTA" value="2026/2027" oninput="simpanDanRender()" placeholder="Tahun Ajaran"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+            <input type="text" id="cfgKotaTanggal" value="Pasuruan, 23 Desember 2026" oninput="simpanDanRender()" placeholder="Kota & Tanggal"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="cfgKepsek" value="Wahyu Setio Purwanto, S.Pd." oninput="simpanDanRender()" placeholder="Nama Kepala Sekolah"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+            <input type="text" id="cfgNipKepsek" value="198304092022211007" oninput="simpanDanRender()" placeholder="NIP Kepala Sekolah"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="cfgGuru" value="Sugeng Hidayat, S.Pd." oninput="simpanDanRender()" placeholder="Nama Guru Kelas"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+            <input type="text" id="cfgNipGuru" value="197704112014061001" oninput="simpanDanRender()" placeholder="NIP Guru"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+
+          <div class="pt-1 flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-slate-600 cursor-pointer inline-flex items-center gap-1.5 bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>Upload Logo Kop</span>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadGambar(event, 'logoData')" />
+            </label>
+            <button onclick="hapusGambar('logoData')" class="text-[11px] text-red-500 hover:underline font-semibold">Reset Logo</button>
+          </div>
+        </div>
+
+        <!-- 2. TTD Digital Guru -->
+        <div class="space-y-3 border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-extrabold text-[#17365D] uppercase">2. TTD Digital Guru</h4>
+              <span class="text-[10px] font-semibold text-slate-500">Coret / Upload PNG</span>
+            </div>
+            <canvas id="canvasGuru" width="320" height="120" class="sig-canvas w-full h-[120px]"></canvas>
+            <div class="flex items-center justify-between mt-2">
+              <label class="text-[11px] font-bold text-slate-600 cursor-pointer inline-flex items-center gap-1 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg hover:bg-slate-50">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>Upload PNG</span>
+                <input type="file" accept="image/*" class="hidden" onchange="uploadGambar(event, 'ttdGuruData')" />
+              </label>
+              <button onclick="hapusCanvas('canvasGuru', 'ttdGuruData')" class="text-[11px] text-red-600 font-bold hover:underline">Hapus TTD</button>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-[11px] text-blue-900">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 inline text-blue-600 mr-1"></i>
+            Otomatis tersimpan di browser perangkat Anda dan langsung masuk ke semua dokumen.
+          </div>
+        </div>
+
+        <!-- 3. TTD Kepsek & Cap Sekolah -->
+        <div class="space-y-3 border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <h4 class="text-xs font-extrabold text-[#17365D] uppercase">3. TTD Kepsek & Cap Sekolah</h4>
+                <span class="text-[10px] font-semibold text-slate-500">Transparan</span>
+              </div>
+              <canvas id="canvasKepsek" width="320" height="90" class="sig-canvas w-full h-[90px]"></canvas>
+              <div class="flex items-center justify-between mt-1.5">
+                <label class="text-[11px] font-bold text-slate-600 cursor-pointer inline-flex items-center gap-1 bg-white border border-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-50">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>TTD Kepsek</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadGambar(event, 'ttdKepsekData')" />
+                </label>
+                <button onclick="hapusCanvas('canvasKepsek', 'ttdKepsekData')" class="text-[11px] text-red-600 font-bold hover:underline">Hapus</button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <label class="text-[11px] font-bold text-indigo-700 cursor-pointer inline-flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-lg hover:bg-indigo-100">
+                <i data-lucide="stamp" class="w-3.5 h-3.5"></i>
+                <span>Upload Cap Sekolah (PNG)</span>
+                <input type="file" accept="image/*" class="hidden" onchange="uploadGambar(event, 'capData')" />
+              </label>
+              <button onclick="hapusGambar('capData')" class="text-[11px] text-red-500 font-semibold hover:underline">Hapus Cap</button>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900">
+            <strong>100% Aman:</strong> Tanda tangan dan cap tidak dikirim ke server mana pun.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AREA PRATINJAU DOKUMEN A4 RESMI -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+        <h3 class="text-sm font-extrabold text-[#17365D] flex items-center gap-2">
+          <i data-lucide="file-output" class="w-4 h-4"></i>
+          <span id="judulPratinjauAktif">Pratinjau Dokumen A4: Prota, Promes & Kaldik</span>
+        </h3>
+        <button onclick="tambahBarisDokumen()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Tambah Baris</span>
+        </button>
+      </div>
+
+      <!-- LEMBAR KERTAS A4 -->
+      <div id="dokumenA4" class="a4-paper">
+        <!-- Diisi otomatis oleh renderDokumen() -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400 no-print">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — Administrasi Ajar Guru
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "SIRANUK_ADMIN_AJAR_V1";
+    let menuAktif = "prota";
+
+    // State default
+    let state = {
+      logoData: "",
+      ttdGuruData: "",
+      ttdKepsekData: "",
+      capData: "",
+      rowsProta: [
+        { bab: "Bilangan Cacah Sampai 10.000", semester: "Ganjil (I)", alokasi: "20 JP" },
+        { bab: "Pecahan Senilai & Desimal", semester: "Ganjil (I)", alokasi: "16 JP" },
+        { bab: "Pengukuran Luas & Volume Bangun", semester: "Genap (II)", alokasi: "18 JP" }
+      ],
+      rowsLkpd: [
+        { no: "1", kegiatan: "Amati masalah kontekstual di lingkungan sekitar sekolah dan diskusikan bersama kelompokmu.", hasil: "Tuliskan 2 contoh penerapan konsep yang ditemukan." },
+        { no: "2", kegiatan: "Selesaikan soal latihan terbimbing sesuai langkah pada buku siswa.", hasil: "Lengkapi tabel jawaban di lembar belakang." }
+      ],
+      rowsCp: [
+        { elemen: "Bilangan", cp: "Peserta didik menunjukkan pemahaman dan intuisi bilangan pada bilangan cacah sampai 10.000.", tp: "Membaca, menulis, dan membandingkan bilangan cacah sampai 10.000.", atp: "1.1 → 1.2 → 1.3" },
+        { elemen: "Pengukuran", cp: "Peserta didik dapat mengukur panjang dan berat benda menggunakan satuan baku.", tp: "Mengukur luas dan volume bangun datar sederhana dengan satuan baku.", atp: "2.1 → 2.2" }
+      ],
+      rowsJurnal: [
+        { tanggal: "23 Desember 2026", materi: "Evaluasi & Refleksi Pembelajaran Semester I", metode: "Diskusi & Tanya Jawab", hadir: "22 / 22 Murid" }
+      ]
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      muatStateLokal();
+      setupCanvas("canvasGuru", "ttdGuruData");
+      setupCanvas("canvasKepsek", "ttdKepsekData");
+      renderDokumen();
+    });
+
+    function muatStateLokal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          state = { ...state, ...saved };
+          const fields = ["cfgPemda", "cfgSekolah", "cfgAlamat", "cfgMapel", "cfgKelas", "cfgTA", "cfgKotaTanggal", "cfgKepsek", "cfgNipKepsek", "cfgGuru", "cfgNipGuru"];
+          fields.forEach(id => {
+            if (saved[id] !== undefined && document.getElementById(id)) {
+              document.getElementById(id).value = saved[id];
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function simpanDanRender() {
+      const fields = ["cfgPemda", "cfgSekolah", "cfgAlamat", "cfgMapel", "cfgKelas", "cfgTA", "cfgKotaTanggal", "cfgKepsek", "cfgNipKepsek", "cfgGuru", "cfgNipGuru"];
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) state[id] = el.value;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderDokumen();
+    }
+
+    function togglePengaturan() {
+      const body = document.getElementById("panelPengaturanBody");
+      const btn = document.getElementById("btnTogglePengaturan");
+      const hidden = body.classList.toggle("hidden");
+      btn.textContent = hidden ? "Tampilkan Pengaturan" : "Sembunyikan";
+    }
+
+    function pilihMenu(menu) {
+      menuAktif = menu;
+      const titles = {
+        prota: "Pratinjau Dokumen A4: Prota, Promes & Kaldik",
+        lkpd: "Pratinjau Dokumen A4: LKPD Terpisah",
+        cp: "Pratinjau Dokumen A4: Analisis CP, TP & ATP",
+        jurnal: "Pratinjau Dokumen A4: Jurnal & Tugas Mengajar"
+      };
+      document.getElementById("judulPratinjauAktif").textContent = titles[menu];
+
+      document.querySelectorAll(".menu-card").forEach(btn => {
+        btn.classList.remove("border-2", "border-blue-600", "bg-blue-50/70");
+        btn.classList.add("border", "border-slate-200", "bg-white");
+        const num = btn.querySelector(".menu-num");
+        num.classList.remove("bg-blue-600", "text-white");
+        num.classList.add("bg-slate-100", "text-slate-700");
+      });
+
+      const active = document.getElementById("menu-btn-" + menu);
+      active.classList.remove("border", "border-slate-200", "bg-white");
+      active.classList.add("border-2", "border-blue-600", "bg-blue-50/70");
+      const aNum = active.querySelector(".menu-num");
+      aNum.classList.remove("bg-slate-100", "text-slate-700");
+      aNum.classList.add("bg-blue-600", "text-white");
+
+      renderDokumen();
+    }
+
+    function tambahBarisDokumen() {
+      if (menuAktif === "prota") {
+        state.rowsProta.push({ bab: "Topik Pembelajaran Baru", semester: "Ganjil (I)", alokasi: "12 JP" });
+      } else if (menuAktif === "lkpd") {
+        state.rowsLkpd.push({ no: String(state.rowsLkpd.length + 1), kegiatan: "Langkah aktivitas baru...", hasil: "Tuliskan hasil pengamatan..." });
+      } else if (menuAktif === "cp") {
+        state.rowsCp.push({ elemen: "Elemen Baru", cp: "Capaian Pembelajaran...", tp: "Tujuan Pembelajaran...", atp: "Alur..." });
+      } else {
+        state.rowsJurnal.push({ tanggal: document.getElementById("cfgKotaTanggal").value.replace(/^.*,\s*/, ""), materi: "Materi Harian", metode: "Ceramah & Diskusi", hadir: "22 / 22 Murid" });
+      }
+      simpanDanRender();
+    }
+
+    // Upload Gambar ke Base64 lokal
+    function uploadGambar(event, key) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state[key] = e.target.result;
+        simpanDanRender();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hapusGambar(key) {
+      state[key] = "";
+      simpanDanRender();
+    }
+
+    // Kanvas Tanda Tangan Interaktif
+    function setupCanvas(canvasId, stateKey) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const start = (e) => {
+        drawing = true;
+        ctx.beginPath();
+        const p = getPos(e);
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => {
+        if (!drawing) return;
+        drawing = false;
+        state[stateKey] = canvas.toDataURL("image/png");
+        simpanDanRender();
+      };
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", end);
+    }
+
+    function hapusCanvas(canvasId, stateKey) {
+      const canvas = document.getElementById(canvasId);
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      state[stateKey] = "";
+      simpanDanRender();
+    }
+
+    function getKopHTML() {
+      const pemda = document.getElementById("cfgPemda").value;
+      const sekolah = document.getElementById("cfgSekolah").value;
+      const alamat = document.getElementById("cfgAlamat").value;
+      const logoImg = state.logoData
+        ? `<img src="${state.logoData}" style="width:62px;height:62px;object-fit:contain;" />`
+        : `<img src="logosd.png" onerror="this.style.display='none'" style="width:62px;height:62px;object-fit:contain;" />`;
+
+      return `
+        <table class="kop-table" style="border-collapse:collapse;">
+          <tr>
+            <td style="width:74px;text-align:center;vertical-align:middle;">${logoImg}</td>
+            <td style="text-align:center;vertical-align:middle;">
+              <div style="font-size:11pt;font-weight:bold;letter-spacing:0.3px;">${pemda}</div>
+              <div style="font-size:15pt;font-weight:bold;margin:2px 0;">${sekolah}</div>
+              <div style="font-size:9.5pt;font-style:italic;">${alamat}</div>
+            </td>
+            <td style="width:74px;"></td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function getPengesahanHTML() {
+      const kotaTanggal = document.getElementById("cfgKotaTanggal").value;
+      const kepsek = document.getElementById("cfgKepsek").value;
+      const nipKepsek = document.getElementById("cfgNipKepsek").value;
+      const guru = document.getElementById("cfgGuru").value;
+      const nipGuru = document.getElementById("cfgNipGuru").value;
+
+      const ttdKepsekImg = state.ttdKepsekData ? `<img src="${state.ttdKepsekData}" style="height:56px;max-width:160px;object-fit:contain;margin:0 auto;" />` : `<div style="height:56px;"></div>`;
+      const capImg = state.capData ? `<img src="${state.capData}" style="position:absolute;left:18px;top:-12px;width:82px;height:82px;object-fit:contain;opacity:0.82;pointer-events:none;" />` : "";
+      const ttdGuruImg = state.ttdGuruData ? `<img src="${state.ttdGuruData}" style="height:56px;max-width:160px;object-fit:contain;margin:0 auto;" />` : `<div style="height:56px;"></div>`;
+
+      return `
+        <table style="width:100%;margin-top:26px;font-size:11pt;border-collapse:collapse;">
+          <tr>
+            <td style="width:50%;text-align:center;vertical-align:top;">
+              <div>Mengetahui,</div>
+              <div>Kepala ${document.getElementById("cfgSekolah").value}</div>
+              <div style="position:relative;height:66px;margin:6px 0;">
+                ${capImg}
+                ${ttdKepsekImg}
+              </div>
+              <div style="font-weight:bold;text-decoration:underline;">${kepsek}</div>
+              <div>NIP. ${nipKepsek}</div>
+            </td>
+            <td style="width:50%;text-align:center;vertical-align:top;">
+              <div>${kotaTanggal}</div>
+              <div>Guru Kelas ${document.getElementById("cfgKelas").value}</div>
+              <div style="height:66px;margin:6px 0;">
+                ${ttdGuruImg}
+              </div>
+              <div style="font-weight:bold;text-decoration:underline;">${guru}</div>
+              <div>NIP. ${nipGuru}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function renderDokumen() {
+      const mapel = document.getElementById("cfgMapel").value;
+      const kelas = document.getElementById("cfgKelas").value;
+      const ta = document.getElementById("cfgTA").value;
+      let bodyHTML = "";
+
+      if (menuAktif === "prota") {
+        const protaRows = state.rowsProta.map((r, i) => `
+          <tr>
+            <td style="text-align:center;width:36px;">${i + 1}</td>
+            <td contenteditable="true" onblur="state.rowsProta[${i}].bab=this.innerText;simpanDanRender()">${r.bab}</td>
+            <td style="text-align:center;width:110px;" contenteditable="true" onblur="state.rowsProta[${i}].semester=this.innerText;simpanDanRender()">${r.semester}</td>
+            <td style="text-align:center;width:90px;" contenteditable="true" onblur="state.rowsProta[${i}].alokasi=this.innerText;simpanDanRender()">${r.alokasi}</td>
+          </tr>
+        `).join("");
+
+        bodyHTML = `
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:12.5pt;font-weight:bold;">PROGRAM TAHUNAN (PROTA) & PROGRAM SEMESTER (PROMES)</div>
+            <div style="font-size:10.5pt;font-weight:bold;">${mapel.toUpperCase()} • KELAS ${kelas.toUpperCase()} • TAHUN PELAJARAN ${ta}</div>
+          </div>
+          <div style="font-weight:bold;font-size:11pt;margin-top:8px;">A. PROGRAM TAHUNAN (PROTA) & ALOKASI WAKTU</div>
+          <table class="doc-table">
+            <thead>
+              <tr><th>No</th><th>Bab / Materi Pokok</th><th>Semester</th><th>Alokasi</th></tr>
+            </thead>
+            <tbody>${protaRows}</tbody>
+          </table>
+          <div style="font-weight:bold;font-size:11pt;margin-top:12px;">B. PROGRAM SEMESTER (PROMES) — SEMESTER GANJIL</div>
+          <table class="doc-table">
+            <thead>
+              <tr><th>Tujuan Pembelajaran</th><th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th>Des</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1) Memahami konsep dasar materi semester ganjil</td>
+                <td style="text-align:center;">✓</td><td style="text-align:center;">✓</td><td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td>2) Menyelesaikan soal aplikasi & asesmen sumatif</td>
+                <td></td><td></td><td style="text-align:center;">✓</td><td style="text-align:center;">✓</td><td style="text-align:center;">✓</td><td style="text-align:center;">✓</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      } else if (menuAktif === "lkpd") {
+        const lkpdRows = state.rowsLkpd.map((r, i) => `
+          <tr>
+            <td style="text-align:center;width:36px;">${r.no}</td>
+            <td contenteditable="true" onblur="state.rowsLkpd[${i}].kegiatan=this.innerText;simpanDanRender()">${r.kegiatan}</td>
+            <td contenteditable="true" onblur="state.rowsLkpd[${i}].hasil=this.innerText;simpanDanRender()">${r.hasil}</td>
+          </tr>
+        `).join("");
+
+        bodyHTML = `
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:12.5pt;font-weight:bold;">LEMBAR KERJA PESERTA DIDIK (LKPD)</div>
+            <div style="font-size:10.5pt;font-weight:bold;">${mapel.toUpperCase()} • KELAS ${kelas.toUpperCase()} • TAHUN PELAJARAN ${ta}</div>
+          </div>
+          <table class="doc-table" style="font-size:10.5pt;">
+            <tr>
+              <td style="width:50%;"><strong>Nama Murid:</strong> ................................................</td>
+              <td style="width:50%;"><strong>No. Absen / Tanggal:</strong> ................ / ................</td>
+            </tr>
+          </table>
+          <div style="font-weight:bold;font-size:11pt;margin-top:8px;">Petunjuk & Langkah Kegiatan:</div>
+          <table class="doc-table">
+            <thead>
+              <tr><th>No</th><th>Langkah Kegiatan / Soal</th><th>Hasil Pengamatan / Jawaban</th></tr>
+            </thead>
+            <tbody>${lkpdRows}</tbody>
+          </table>
+        `;
+      } else if (menuAktif === "cp") {
+        const cpRows = state.rowsCp.map((r, i) => `
+          <tr>
+            <td style="font-weight:bold;width:95px;" contenteditable="true" onblur="state.rowsCp[${i}].elemen=this.innerText;simpanDanRender()">${r.elemen}</td>
+            <td contenteditable="true" onblur="state.rowsCp[${i}].cp=this.innerText;simpanDanRender()">${r.cp}</td>
+            <td contenteditable="true" onblur="state.rowsCp[${i}].tp=this.innerText;simpanDanRender()">${r.tp}</td>
+            <td style="text-align:center;width:85px;" contenteditable="true" onblur="state.rowsCp[${i}].atp=this.innerText;simpanDanRender()">${r.atp}</td>
+          </tr>
+        `).join("");
+
+        bodyHTML = `
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:12.5pt;font-weight:bold;">ANALISIS CP, TP & ALUR TUJUAN PEMBELAJARAN (ATP)</div>
+            <div style="font-size:10.5pt;font-weight:bold;">${mapel.toUpperCase()} • KELAS ${kelas.toUpperCase()} • TAHUN PELAJARAN ${ta}</div>
+          </div>
+          <table class="doc-table">
+            <thead>
+              <tr><th>Elemen</th><th>Capaian Pembelajaran (CP)</th><th>Tujuan Pembelajaran (TP)</th><th>Kode ATP</th></tr>
+            </thead>
+            <tbody>${cpRows}</tbody>
+          </table>
+        `;
+      } else {
+        const jRows = state.rowsJurnal.map((r, i) => `
+          <tr>
+            <td style="width:120px;" contenteditable="true" onblur="state.rowsJurnal[${i}].tanggal=this.innerText;simpanDanRender()">${r.tanggal}</td>
+            <td contenteditable="true" onblur="state.rowsJurnal[${i}].materi=this.innerText;simpanDanRender()">${r.materi}</td>
+            <td contenteditable="true" onblur="state.rowsJurnal[${i}].metode=this.innerText;simpanDanRender()">${r.metode}</td>
+            <td style="text-align:center;width:110px;" contenteditable="true" onblur="state.rowsJurnal[${i}].hadir=this.innerText;simpanDanRender()">${r.hadir}</td>
+          </tr>
+        `).join("");
+
+        bodyHTML = `
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:12.5pt;font-weight:bold;">JURNAL & AGENDA MENGAJAR HARIAN GURU</div>
+            <div style="font-size:10.5pt;font-weight:bold;">${mapel.toUpperCase()} • KELAS ${kelas.toUpperCase()} • TAHUN PELAJARAN ${ta}</div>
+          </div>
+          <table class="doc-table">
+            <thead>
+              <tr><th>Tanggal</th><th>Materi / Kegiatan Pembelajaran</th><th>Metode</th><th>Kehadiran</th></tr>
+            </thead>
+            <tbody>${jRows}</tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById("dokumenA4").innerHTML = getKopHTML() + bodyHTML + getPengesahanHTML();
+    }
+
+    function unduhWord() {
+      const content = document.getElementById("dokumenA4").innerHTML;
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Administrasi Ajar</title>
+        <style>
+          body { font-family: 'Times New Roman', serif; font-size: 11pt; }
+          table { border-collapse: collapse; width: 100%; }
+          .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px 8px; vertical-align: top; }
+          .doc-table th { background-color: #f1f5f9; font-weight: bold; }
+          .kop-table { border-bottom: 3px double #000; margin-bottom: 12px; }
+        </style></head>
+        <body>${content}</body></html>
+      `;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Administrasi-Ajar-${menuAktif.toUpperCase()}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
