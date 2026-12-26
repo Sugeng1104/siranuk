@@ -142,7 +142,7 @@
       </div>
     </div>
 
-    <!-- TABEL NILAI ASESMEN (13 KOLOM PERSIS SESUAI PERMINTAAN) -->
+    <!-- TABEL NILAI ASESMEN (13 KOLOM) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
@@ -255,7 +255,7 @@
   </div>
 
   <script>
-    // URL Web App Google Apps Script SIRANUK
+    // URL Web App Google Apps Script SIRANUK (versi terbaru)
     const GAS_NILAI_URL = "https://script.google.com/macros/s/AKfycbwf2gVEYMohs9SMut404bjrdeh1Ad53TJ36KfT7N-mpp9d5qGqmTGaeFkLtRaQ_uB6e/exec";
 
     const MAPEL_KEYS = [
@@ -432,12 +432,10 @@
       const newUh = [1,2,3,4,5].map(i => parseFloat(document.getElementById("inpUh" + i).value || 0));
       const newAvg = Math.round((newUh.reduce((a,b) => a+b, 0) / 5) * 10) / 10;
 
-      // Update lokal sementara
       if (!st.nilai[activeEdit.mapelKey]) st.nilai[activeEdit.mapelKey] = { uh: [0,0,0,0,0], avg: 0 };
       st.nilai[activeEdit.mapelKey].uh = newUh;
       st.nilai[activeEdit.mapelKey].avg = newAvg;
 
-      // Kirim seluruh baris sheet mapel tersebut ke spreadsheet salinan
       const rowsPayload = allStudents.map(s => ({
         no_absen: s.no_absen,
         nisn: s.nisn,
