@@ -63,6 +63,14 @@
     .float-anim {
       animation: gentleFloat 3.8s ease-in-out infinite;
     }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -88,18 +96,28 @@
         </div>
       </div>
 
-      <!-- Kanan: Status Sesi & Tombol Kembali ke Portal Utama -->
+      <!-- Kanan: Info User, Tombol Login SSO & Tombol Kembali -->
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Info User Jika Sudah Login SSO -->
         <div id="userProfileBox" class="hidden items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
           <div class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
             <i data-lucide="user" class="w-3.5 h-3.5"></i>
           </div>
           <span id="userNameDisplay" class="text-xs font-bold hidden sm:inline">Guru</span>
+          <button onclick="logoutSSO()" title="Keluar" class="text-blue-200 hover:text-red-300 ml-1">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
+
+        <!-- Tombol Masuk SSO -->
+        <button id="btnLoginModal" onclick="openLoginModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs px-3 py-1.5 rounded-full transition">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-300"></i>
+          <span>Masuk SSO</span>
+        </button>
 
         <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Portal Utama</span>
+          <span class="hidden sm:inline">Portal Utama</span>
         </a>
       </div>
     </div>
@@ -123,7 +141,7 @@
       </span>
     </div>
 
-    <!-- GRID 5 KARTU MODUL GURU (RESPONSIF HINGGA 5 KOLOM DI LAYAR BESAR) -->
+    <!-- GRID 5 KARTU MODUL GURU -->
     <div id="guruModuleGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5 perspective-grid">
       <!-- Kartu dirender otomatis oleh JavaScript -->
     </div>
@@ -134,7 +152,79 @@
     SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
   </footer>
 
+  <!-- MODAL POPUP PERINGATAN WAJIB LOGIN SSO (IDENTIK DENGAN index.html) -->
+  <div id="accessDeniedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center animate-pop-in">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock-keyhole" class="w-7 h-7"></i>
+      </div>
+      
+      <h3 class="text-lg font-extrabold text-slate-800">
+        Mohon Maaf, Akses Terbatas
+      </h3>
+      
+      <p id="accessDeniedMessage" class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+        Mohon maaf, fitur <strong class="text-[#17365D]" id="deniedModuleName">Portal Guru</strong> hanya dapat diakses oleh <strong>Guru</strong> dan <strong>Kepala Sekolah</strong>. Silakan login terlebih dahulu melalui klik tombol <strong class="text-[#17365D]">Masuk SSO</strong> yang ada di pojok kanan atas halaman ini.
+      </p>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <a href="index.html" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+          Kembali ke Beranda
+        </a>
+        <button type="button" onclick="redirectToLoginFromAlert()" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-300"></i>
+          <span>Klik Masuk SSO Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN SSO TERPADU (IDENTIK DENGAN index.html) -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base">Masuk ke SIRANUK</h3>
+          <p class="text-xs text-slate-500">Single Sign-On SDN Ranuklindungan I</p>
+        </div>
+        <button onclick="closeLoginModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSSOLogin(event)" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Peran Pengguna</label>
+          <select id="loginRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 outline-none">
+            <option value="GURU">Guru / Pegawai (NIP/NIK)</option>
+            <option value="KEPALA_SEKOLAH">Kepala Sekolah (NIP)</option>
+            <option value="ADMIN">Administrator Sekolah</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID Pengguna (NIP / NIK)</label>
+          <input type="text" id="loginUserId" required placeholder="Masukkan NIP atau NIK" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Akses</label>
+          <input type="password" id="loginPin" required placeholder="••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+
+        <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl font-medium"></div>
+
+        <button type="submit" id="btnSubmitLogin" class="w-full bg-[#17365D] hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">
+          Masuk Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
+    // URL Deployment Google Apps Script Induk SIRANUK (sama dengan index.html)
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
+
     const GURU_MODULES = [
       {
         id: 1,
@@ -173,16 +263,86 @@
       }
     ];
 
+    // Cek apakah sesi saat ini adalah Guru, Kepala Sekolah, atau Admin
+    function isGuruOrKepsekLoggedIn() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (!raw) return false;
+      try {
+        const user = JSON.parse(raw);
+        const role = String(user.role || user.Role_Sistem || "").toUpperCase();
+        const selectedRole = String(user.selectedRole || "").toUpperCase();
+        const jabatan = String(user.jabatan || user.Jabatan || "").toUpperCase();
+        return (
+          role === "GURU" ||
+          role === "KEPSEK" ||
+          role === "KEPALA_SEKOLAH" ||
+          role === "ADMIN" ||
+          selectedRole === "KEPALA_SEKOLAH" ||
+          jabatan.includes("GURU") ||
+          jabatan.includes("KEPALA SEKOLAH")
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openAccessDeniedModal(moduleTitle = "Portal Guru") {
+      document.getElementById("deniedModuleName").textContent = moduleTitle;
+      const modal = document.getElementById("accessDeniedModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeAccessDeniedModal() {
+      const modal = document.getElementById("accessDeniedModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function redirectToLoginFromAlert() {
+      closeAccessDeniedModal();
+      openLoginModal();
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginModal").classList.remove("hidden");
+      document.getElementById("loginModal").classList.add("flex");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("flex");
+      // Jika user menutup modal login tanpa login, tampilkan kembali popup wajib login
+      if (!isGuruOrKepsekLoggedIn()) {
+        openAccessDeniedModal("Portal Guru");
+      }
+    }
+
+    function navigateGuruModule(url, title) {
+      if (!isGuruOrKepsekLoggedIn()) {
+        openAccessDeniedModal(title);
+        return false;
+      }
+      window.location.href = url;
+      return true;
+    }
+
     function renderGuruCards() {
       const grid = document.getElementById("guruModuleGrid");
       grid.innerHTML = "";
 
       GURU_MODULES.forEach((mod, idx) => {
-        const card = document.createElement("a");
-        card.href = mod.url;
-        card.className = "siranuk-card p-3.5 sm:p-4 flex flex-col items-center justify-between text-center cursor-pointer select-none group relative no-underline";
+        const card = document.createElement("div");
+        card.className = "siranuk-card p-3.5 sm:p-4 flex flex-col items-center justify-between text-center cursor-pointer select-none group relative";
+        card.onclick = () => navigateGuruModule(mod.url, mod.title);
 
         card.innerHTML = `
+          <span title="Khusus Guru & Kepala Sekolah" class="absolute top-2.5 right-2.5 inline-flex items-center gap-0.5 bg-slate-100 group-hover:bg-amber-100 text-slate-500 group-hover:text-amber-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-slate-200 transition">
+            <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+            <span>SSO</span>
+          </span>
+
           <div class="w-full aspect-square max-w-[125px] sm:max-w-[140px] flex items-center justify-center my-1 card-3d-object">
             <img
               src="${mod.image}"
@@ -213,7 +373,7 @@
         });
 
         card.addEventListener("mouseleave", () => {
-          card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+          card.style.transform = `rotateX(0deg) rotateY(0deg) translateY(0px)`;
         });
 
         grid.appendChild(card);
@@ -222,25 +382,79 @@
       lucide.createIcons();
     }
 
-    function muatSesiSSO() {
-      const raw = sessionStorage.getItem("SIRANUK_SESSION") || localStorage.getItem("SIRANUK_SESSION");
-      if (!raw) return;
+    async function handleSSOLogin(e) {
+      e.preventDefault();
+      const selectedRole = document.getElementById("loginRole").value;
+      const backendRole = selectedRole === "KEPALA_SEKOLAH" ? "GURU" : selectedRole;
+      const userId = document.getElementById("loginUserId").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("btnSubmitLogin");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
       try {
-        const user = JSON.parse(raw);
-        const nama = user.nama || user.Nama_Lengkap || user.name || user.username || "";
-        if (nama) {
-          document.getElementById("userNameDisplay").textContent = nama;
-          document.getElementById("greetingText").textContent = `Selamat Datang, ${nama}`;
-          const profileBox = document.getElementById("userProfileBox");
-          profileBox.classList.remove("hidden");
-          profileBox.classList.add("flex");
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "sso_login", role: backendRole, userId, pin })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          const sessionData = { ...json.data, selectedRole };
+          sessionStorage.setItem("SIRANUK_SESSION", JSON.stringify(sessionData));
+          updateSessionUI();
+          document.getElementById("loginModal").classList.add("hidden");
+          document.getElementById("loginModal").classList.remove("flex");
+          closeAccessDeniedModal();
+        } else {
+          errBox.textContent = json.message || "ID Pengguna atau PIN salah.";
+          errBox.classList.remove("hidden");
         }
-      } catch (e) {}
+      } catch (err) {
+        errBox.textContent = "Belum terhubung ke server Apps Script.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk Sekarang";
+      }
+    }
+
+    function updateSessionUI() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      const btnLogin = document.getElementById("btnLoginModal");
+      const profileBox = document.getElementById("userProfileBox");
+      if (raw && isGuruOrKepsekLoggedIn()) {
+        const user = JSON.parse(raw);
+        const nama = user.nama || user.Nama_Lengkap || "Guru";
+        document.getElementById("userNameDisplay").textContent = nama;
+        document.getElementById("greetingText").textContent = `Selamat Datang, ${nama}`;
+        btnLogin.classList.add("hidden");
+        profileBox.classList.remove("hidden");
+        profileBox.classList.add("flex");
+      } else {
+        document.getElementById("greetingText").textContent = "Selamat Datang, Bapak/Ibu Guru";
+        btnLogin.classList.remove("hidden");
+        profileBox.classList.add("hidden");
+        profileBox.classList.remove("flex");
+      }
+    }
+
+    function logoutSSO() {
+      sessionStorage.removeItem("SIRANUK_SESSION");
+      updateSessionUI();
+      openAccessDeniedModal("Portal Guru");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       renderGuruCards();
-      muatSesiSSO();
+      updateSessionUI();
+
+      // Cek otomatis saat halaman dibuka: jika belum login SSO sebagai Guru/Kepsek/Admin, tampilkan popup
+      if (!isGuruOrKepsekLoggedIn()) {
+        openAccessDeniedModal("Portal Guru");
+      }
     });
   </script>
 </body>
