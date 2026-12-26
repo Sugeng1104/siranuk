@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nilai Asesmen — SIRANUK SDN Ranuklindungan I</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    /* Sticky kolom kiri agar Nama Siswa tetap terlihat saat tabel digeser horizontal */
+    .sticky-col-1 { position: sticky; left: 0; z-index: 10; }
+    .sticky-col-2 { position: sticky; left: 56px; z-index: 10; }
+    .sticky-col-3 { position: sticky; left: 164px; z-index: 10; }
+
+    thead th.sticky-col-1,
+    thead th.sticky-col-2,
+    thead th.sticky-col-3 {
+      z-index: 20;
+    }
+
+    .score-cell {
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .score-cell:hover {
+      background-color: #EFF6FF !important;
+      color: #17365D;
+      font-weight: 800;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BIRU TUA SIRANUK -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <img
+          src="assets/logo-siranuk-3d.png"
+          alt="Logo 3D SIRANUK"
+          class="w-10 h-10 object-contain drop-shadow-md shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            NILAI ASESMEN — SIRANUK
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            SDN Ranuklindungan I • Sinkronisasi Otomatis Google Drive & Sheets
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="muatDataNilai()" title="Muat Ulang Data" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-full transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Muat Ulang</span>
+        </button>
+
+        <a href="guru.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Guru</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+
+    <!-- PANEL INFO GURU & DATABASE GOOGLE DRIVE -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="inline-flex items-center gap-1 bg-blue-50 text-[#17365D] border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+            <i data-lucide="user-check" class="w-3 h-3"></i>
+            <span id="infoNamaGuru">-</span>
+          </span>
+          <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+            <i data-lucide="graduation-cap" class="w-3 h-3"></i>
+            <span id="infoNamaKelas">-</span>
+          </span>
+          <span id="statusSyncBadge" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+            <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i>
+            <span>Menyiapkan database...</span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">
+          Klik pada <strong>angka nilai mata pelajaran</strong> untuk mengisi atau mengedit rincian <strong>UH 1 – UH 5</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a id="linkFolderDrive" href="https://drive.google.com/drive/folders/12wlZN4ewh46L_ptpxKeETFYWZ3Oqhk5J?usp=drive_link" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 transition">
+          <i data-lucide="folder-open" class="w-4 h-4 text-amber-500"></i>
+          <span>Folder Drive</span>
+        </a>
+        <a id="linkSpreadsheet" href="#" target="_blank" rel="noopener"
+           class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          <i data-lucide="sheet" class="w-4 h-4"></i>
+          <span id="labelSpreadsheet">Buka Spreadsheet</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- PENCARIAN SISWA -->
+    <div class="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="relative w-full sm:w-80">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="renderTable()"
+          placeholder="Cari nama siswa atau NISN..."
+          class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#17365D] outline-none"
+        />
+      </div>
+      <div class="text-[11px] font-semibold text-slate-500">
+        Total Siswa: <span id="totalSiswaCount" class="font-extrabold text-[#17365D]">0</span>
+      </div>
+    </div>
+
+    <!-- TABEL NILAI ASESMEN (13 KOLOM PERSIS SESUAI PERMINTAAN) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#17365D] text-white uppercase tracking-wide text-[11px]">
+              <th class="sticky-col-1 bg-[#17365D] px-3 py-3.5 font-bold text-center border-r border-white/15 min-w-[56px]">No Absen</th>
+              <th class="sticky-col-2 bg-[#17365D] px-3 py-3.5 font-bold text-center border-r border-white/15 min-w-[108px]">NISN</th>
+              <th class="sticky-col-3 bg-[#17365D] px-3 py-3.5 font-bold border-r border-white/15 min-w-[210px]">Nama Siswa</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[82px]">Agama</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[88px]">Pancasila</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[105px]">Bahasa Indonesia</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[92px]">Matematika</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[74px]">IPAS</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[74px]">PJOK</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[84px]">Kesenian</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[92px]">Bahasa Jawa</th>
+              <th class="px-3 py-3.5 font-bold text-center border-r border-white/10 min-w-[98px]">Bahasa Inggris</th>
+              <th class="px-3 py-3.5 font-bold text-center min-w-[72px]">BTQ</th>
+            </tr>
+          </thead>
+          <tbody id="nilaiTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="13" class="px-4 py-10 text-center text-slate-500">
+                <i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto text-[#17365D] mb-2"></i>
+                Sedang menyiapkan folder guru & menyalin database nilai kelas...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
+  </footer>
+
+  <!-- MODAL EDIT RINCIAN UH 1 - UH 5 -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="flex items-start justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-block bg-blue-50 text-[#17365D] text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase" id="editMapelLabel">Mapel</span>
+          <h3 class="font-extrabold text-slate-800 text-base mt-1" id="editNamaSiswa">Nama Siswa</h3>
+          <p class="text-[11px] text-slate-500" id="editSubInfo">No Absen • NISN</p>
+        </div>
+        <button onclick="closeEditModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="simpanEditMapel(event)" class="mt-4 space-y-3">
+        <div class="grid grid-cols-5 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 text-center mb-1">UH 1</label>
+            <input type="number" min="0" max="100" step="any" id="inpUh1" class="w-full text-center font-bold text-sm border border-slate-300 rounded-xl py-2 focus:ring-2 focus:ring-[#17365D] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 text-center mb-1">UH 2</label>
+            <input type="number" min="0" max="100" step="any" id="inpUh2" class="w-full text-center font-bold text-sm border border-slate-300 rounded-xl py-2 focus:ring-2 focus:ring-[#17365D] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 text-center mb-1">UH 3</label>
+            <input type="number" min="0" max="100" step="any" id="inpUh3" class="w-full text-center font-bold text-sm border border-slate-300 rounded-xl py-2 focus:ring-2 focus:ring-[#17365D] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 text-center mb-1">UH 4</label>
+            <input type="number" min="0" max="100" step="any" id="inpUh4" class="w-full text-center font-bold text-sm border border-slate-300 rounded-xl py-2 focus:ring-2 focus:ring-[#17365D] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 text-center mb-1">UH 5</label>
+            <input type="number" min="0" max="100" step="any" id="inpUh5" class="w-full text-center font-bold text-sm border border-slate-300 rounded-xl py-2 focus:ring-2 focus:ring-[#17365D] outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">Rata-rata Sementara</span>
+          <span id="previewAvg" class="text-base font-extrabold text-[#17365D]">0</span>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+            Batal
+          </button>
+          <button type="submit" id="btnSimpanNilai" class="flex-1 py-2.5 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+            Simpan ke Spreadsheet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL POPUP WAJIB LOGIN SSO (JIKA BELUM LOGIN) -->
+  <div id="accessDeniedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center animate-pop-in">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock-keyhole" class="w-7 h-7"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-800">Mohon Maaf, Akses Terbatas</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+        Halaman <strong>Nilai Asesmen</strong> wajib diakses melalui login <strong>SSO SIRANUK</strong> agar sistem dapat membuat folder & database nilai sesuai nama guru dan kelas Anda.
+      </p>
+      <div class="mt-5 flex justify-center gap-2">
+        <a href="guru.html" class="px-5 py-2.5 rounded-xl bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+          Kembali & Masuk SSO
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URL Web App Google Apps Script SIRANUK
+    const GAS_NILAI_URL = "https://script.google.com/macros/s/AKfycbwf2gVEYMohs9SMut404bjrdeh1Ad53TJ36KfT7N-mpp9d5qGqmTGaeFkLtRaQ_uB6e/exec";
+
+    const MAPEL_KEYS = [
+      { key: "agama",       label: "Agama",            sheet: "n_agama" },
+      { key: "pancasila",   label: "Pancasila",        sheet: "n_pancasila" },
+      { key: "b_indonesia", label: "Bahasa Indonesia", sheet: "n_BIndonesia" },
+      { key: "matematika",  label: "Matematika",       sheet: "n_matematika" },
+      { key: "ipas",        label: "IPAS",             sheet: "n_IPAS" },
+      { key: "pjok",        label: "PJOK",             sheet: "n_pjok" },
+      { key: "kesenian",    label: "Kesenian",         sheet: "n_kesenian" },
+      { key: "b_jawa",      label: "Bahasa Jawa",      sheet: "n_bJawa" },
+      { key: "b_inggris",   label: "Bahasa Inggris",   sheet: "n_bIng" },
+      { key: "btq",         label: "BTQ",              sheet: "n_BTQ" }
+    ];
+
+    let currentSession = null;
+    let currentDbInfo = null;
+    let allStudents = [];
+    let activeEdit = { studentIdx: null, mapelKey: null, sheetName: null };
+
+    function getSessionUser() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION");
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function muatDataNilai() {
+      const badge = document.getElementById("statusSyncBadge");
+      const tbody = document.getElementById("nilaiTableBody");
+      badge.className = "inline-flex items-center gap-1 bg-blue-50 text-[#17365D] border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full";
+      badge.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i><span>Menyiapkan folder & salinan database...</span>`;
+      lucide.createIcons();
+
+      const namaGuru = currentSession.nama || currentSession.Nama_Lengkap || "Guru";
+      const namaKelas = currentSession.waliKelas || currentSession.Wali_Kelas || currentSession.kelas || "Kelas 4";
+
+      document.getElementById("infoNamaGuru").textContent = namaGuru;
+      document.getElementById("infoNamaKelas").textContent = namaKelas;
+
+      try {
+        const res = await fetch(GAS_NILAI_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "init_nilai_asesmen",
+            namaGuru,
+            namaKelas
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          currentDbInfo = json.dbInfo;
+          allStudents = json.students || [];
+
+          badge.className = "inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full";
+          badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3"></i><span>Tersambung: ${currentDbInfo.fileName}</span>`;
+
+          document.getElementById("linkFolderDrive").href = currentDbInfo.folderUrl;
+          const linkSS = document.getElementById("linkSpreadsheet");
+          linkSS.href = currentDbInfo.spreadsheetUrl;
+          document.getElementById("labelSpreadsheet").textContent = currentDbInfo.fileName;
+          linkSS.classList.remove("hidden");
+
+          renderTable();
+        } else {
+          throw new Error(json.message || "Gagal memuat data.");
+        }
+      } catch (err) {
+        badge.className = "inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full";
+        badge.innerHTML = `<i data-lucide="alert-circle" class="w-3 h-3"></i><span>Gagal Sinkron: ${err.message}</span>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-red-600 font-semibold">${err.message}</td></tr>`;
+      }
+      lucide.createIcons();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("nilaiTableBody");
+      const filtered = allStudents.filter(st => {
+        if (!q) return true;
+        return (
+          String(st.nama_siswa || "").toLowerCase().includes(q) ||
+          String(st.nisn || "").toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById("totalSiswaCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((st) => {
+        const realIdx = allStudents.indexOf(st);
+        const cells = MAPEL_KEYS.map(m => {
+          const val = st.nilai && st.nilai[m.key] ? st.nilai[m.key].avg : 0;
+          const colorClass = val >= 75 ? "text-emerald-700 font-bold" : (val > 0 ? "text-amber-700 font-bold" : "text-slate-400");
+          return `
+            <td onclick="openEditModal(${realIdx}, '${m.key}')"
+                title="Klik untuk edit UH 1-5 ${m.label}"
+                class="score-cell px-2 py-2.5 text-center border-r border-slate-100 ${colorClass}">
+              ${val}
+            </td>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="sticky-col-1 bg-white px-2 py-2.5 text-center font-bold text-slate-700 border-r border-slate-100">${st.no_absen}</td>
+            <td class="sticky-col-2 bg-white px-2 py-2.5 text-center text-slate-500 border-r border-slate-100">${st.nisn || "-"}</td>
+            <td class="sticky-col-3 bg-white px-3 py-2.5 font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">${st.nama_siswa}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openEditModal(studentIdx, mapelKey) {
+      const st = allStudents[studentIdx];
+      const mapel = MAPEL_KEYS.find(m => m.key === mapelKey);
+      if (!st || !mapel) return;
+
+      activeEdit = { studentIdx, mapelKey, sheetName: mapel.sheet };
+      const uh = (st.nilai && st.nilai[mapelKey] && st.nilai[mapelKey].uh) ? st.nilai[mapelKey].uh : [0,0,0,0,0];
+
+      document.getElementById("editMapelLabel").textContent = mapel.label;
+      document.getElementById("editNamaSiswa").textContent = st.nama_siswa;
+      document.getElementById("editSubInfo").textContent = `Absen ${st.no_absen} • NISN: ${st.nisn || "-"}`;
+
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("inpUh" + i).value = uh[i - 1] ?? 0;
+      }
+      updatePreviewAvg();
+
+      const modal = document.getElementById("editModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById("editModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function updatePreviewAvg() {
+      let sum = 0;
+      for (let i = 1; i <= 5; i++) {
+        sum += parseFloat(document.getElementById("inpUh" + i).value || 0);
+      }
+      document.getElementById("previewAvg").textContent = Math.round((sum / 5) * 10) / 10;
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "inpUh" + i) updatePreviewAvg();
+      });
+    }
+
+    async function simpanEditMapel(e) {
+      e.preventDefault();
+      if (!currentDbInfo) return;
+
+      const btn = document.getElementById("btnSimpanNilai");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const st = allStudents[activeEdit.studentIdx];
+      const newUh = [1,2,3,4,5].map(i => parseFloat(document.getElementById("inpUh" + i).value || 0));
+      const newAvg = Math.round((newUh.reduce((a,b) => a+b, 0) / 5) * 10) / 10;
+
+      // Update lokal sementara
+      if (!st.nilai[activeEdit.mapelKey]) st.nilai[activeEdit.mapelKey] = { uh: [0,0,0,0,0], avg: 0 };
+      st.nilai[activeEdit.mapelKey].uh = newUh;
+      st.nilai[activeEdit.mapelKey].avg = newAvg;
+
+      // Kirim seluruh baris sheet mapel tersebut ke spreadsheet salinan
+      const rowsPayload = allStudents.map(s => ({
+        no_absen: s.no_absen,
+        nisn: s.nisn,
+        nama_siswa: s.nama_siswa,
+        uh: (s.nilai && s.nilai[activeEdit.mapelKey]) ? s.nilai[activeEdit.mapelKey].uh : [0,0,0,0,0]
+      }));
+
+      try {
+        const res = await fetch(GAS_NILAI_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save_nilai_asesmen",
+            spreadsheetId: currentDbInfo.spreadsheetId,
+            sheetName: activeEdit.sheetName,
+            rows: rowsPayload
+          })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          renderTable();
+          closeEditModal();
+        } else {
+          alert("Gagal menyimpan: " + json.message);
+        }
+      } catch (err) {
+        alert("Terjadi kesalahan koneksi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan ke Spreadsheet";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      currentSession = getSessionUser();
+      if (!currentSession) {
+        const m = document.getElementById("accessDeniedModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+        return;
+      }
+      muatDataNilai();
+    });
+  </script>
+</body>
+</html>
