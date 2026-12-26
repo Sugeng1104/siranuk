@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Guru — SIRANUK SDN Ranuklindungan I</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    .perspective-grid {
+      perspective: 1200px;
+    }
+
+    /* Kartu Putih Bersih Ringkas dengan Efek 3D (seragam dengan index.html) */
+    .siranuk-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid #E2E8F0;
+      box-shadow:
+        0 6px 16px -4px rgba(15, 23, 42, 0.06),
+        0 2px 6px -1px rgba(15, 23, 42, 0.03);
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .siranuk-card:hover {
+      border-color: #93C5FD;
+      box-shadow:
+        0 18px 28px -8px rgba(23, 54, 93, 0.16),
+        0 6px 14px -4px rgba(23, 54, 93, 0.08);
+    }
+
+    .card-3d-object {
+      transform: translateZ(28px);
+      transition: transform 0.3s ease;
+    }
+
+    .siranuk-card:hover .card-3d-object {
+      transform: translateZ(42px) scale(1.07);
+    }
+
+    .card-3d-label {
+      transform: translateZ(16px);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-anim {
+      animation: gentleFloat 3.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BIRU TUA SIRANUK (SERAGAM DENGAN index.html) -->
+  <header class="sticky top-0 z-40 bg-[#17365D] text-white shadow-md">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Kiri: Logo 3D SIRANUK & Identitas -->
+      <div class="flex items-center gap-3">
+        <img
+          src="assets/logo-siranuk-3d.png"
+          alt="Logo 3D SIRANUK"
+          class="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow-md shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
+            SIRANUK — SDN RANUKLINDUNGAN I
+          </h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 leading-tight">
+            Portal Guru • Perangkat Ajar & Asesmen Terintegrasi
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Status Sesi & Tombol Kembali ke Portal Utama -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="userProfileBox" class="hidden items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
+          <div class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          </div>
+          <span id="userNameDisplay" class="text-xs font-bold hidden sm:inline">Guru</span>
+        </div>
+
+        <a href="index.html" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Portal Utama</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA (FULL WIDTH TANPA SIDEBAR KIRI) -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
+
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight uppercase">
+          MODUL GURU — SIRANUK SDN RANUKLINDUNGAN I
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+          Pilih layanan perangkat pembelajaran, jurnal harian, dan asesmen murid
+        </p>
+      </div>
+      <span id="greetingBadge" class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-[#17365D] text-xs font-bold px-3.5 py-1.5 rounded-full w-fit">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+        <span id="greetingText">Selamat Datang, Bapak/Ibu Guru</span>
+      </span>
+    </div>
+
+    <!-- GRID 5 KARTU MODUL GURU (RESPONSIF HINGGA 5 KOLOM DI LAYAR BESAR) -->
+    <div id="guruModuleGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5 perspective-grid">
+      <!-- Kartu dirender otomatis oleh JavaScript -->
+    </div>
+
+  </main>
+
+  <footer class="text-center py-5 text-[11px] text-slate-400">
+    SIRANUK • Sistem Informasi Ranuklindungan Satu — SDN Ranuklindungan I
+  </footer>
+
+  <script>
+    const GURU_MODULES = [
+      {
+        id: 1,
+        title: "1. CP-ATP",
+        subtitle: "Capaian & Alur Tujuan Pembelajaran",
+        image: "assets/guru-cp-atp.png",
+        url: "cp-atp.html"
+      },
+      {
+        id: 2,
+        title: "2. RPM",
+        subtitle: "Perencanaan Pembelajaran Mendalam",
+        image: "assets/guru-rpm.png",
+        url: "rpm.html"
+      },
+      {
+        id: 3,
+        title: "3. Jurnal Harian",
+        subtitle: "Catatan Mengajar Harian Guru",
+        image: "assets/guru-jurnal-harian.png",
+        url: "jurnal-harian.html"
+      },
+      {
+        id: 4,
+        title: "4. Asesmen Diagnostik",
+        subtitle: "Pemetaan Kesiapan Belajar Murid",
+        image: "assets/guru-asesmen-diagnostik.png",
+        url: "asesmen-diagnostik.html"
+      },
+      {
+        id: 5,
+        title: "5. Nilai Asesmen",
+        subtitle: "Pengolahan & Rekap Nilai Murid",
+        image: "assets/guru-nilai-asesmen.png",
+        url: "nilai-asesmen.html"
+      }
+    ];
+
+    function renderGuruCards() {
+      const grid = document.getElementById("guruModuleGrid");
+      grid.innerHTML = "";
+
+      GURU_MODULES.forEach((mod, idx) => {
+        const card = document.createElement("a");
+        card.href = mod.url;
+        card.className = "siranuk-card p-3.5 sm:p-4 flex flex-col items-center justify-between text-center cursor-pointer select-none group relative no-underline";
+
+        card.innerHTML = `
+          <div class="w-full aspect-square max-w-[125px] sm:max-w-[140px] flex items-center justify-center my-1 card-3d-object">
+            <img
+              src="${mod.image}"
+              alt="${mod.title}"
+              class="w-full h-full object-contain float-anim rounded-xl"
+              style="animation-delay: ${idx * 0.25}s;"
+              onerror="this.src='https://placehold.co/240x240/ffffff/17365D?text=${encodeURIComponent(mod.title)}'"
+            />
+          </div>
+
+          <div class="mt-2 card-3d-label">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-[#17365D] transition leading-snug">
+              ${mod.title}
+            </h3>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 leading-snug">
+              ${mod.subtitle}
+            </p>
+          </div>
+        `;
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotateX = (((y - rect.height / 2) / (rect.height / 2)) * -9).toFixed(2);
+          const rotateY = (((x - rect.width / 2) / (rect.width / 2)) * 9).toFixed(2);
+          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+        });
+
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function muatSesiSSO() {
+      const raw = sessionStorage.getItem("SIRANUK_SESSION") || localStorage.getItem("SIRANUK_SESSION");
+      if (!raw) return;
+      try {
+        const user = JSON.parse(raw);
+        const nama = user.nama || user.Nama_Lengkap || user.name || user.username || "";
+        if (nama) {
+          document.getElementById("userNameDisplay").textContent = nama;
+          document.getElementById("greetingText").textContent = `Selamat Datang, ${nama}`;
+          const profileBox = document.getElementById("userProfileBox");
+          profileBox.classList.remove("hidden");
+          profileBox.classList.add("flex");
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderGuruCards();
+      muatSesiSSO();
+    });
+  </script>
+</body>
+</html>
