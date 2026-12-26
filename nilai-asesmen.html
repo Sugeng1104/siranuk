@@ -107,7 +107,7 @@
           </span>
         </div>
         <p class="text-xs text-slate-500 mt-1">
-          Klik pada <strong>angka nilai mata pelajaran</strong> untuk mengisi atau mengedit rincian <strong>UH 1 – UH 5</strong>.
+          Klik pada <strong>angka nilai mata pelajaran</strong> untuk mengedit rincian <strong>UH 1 – UH 5</strong>. Batas warna hijau/merah mengikuti <strong>KTP masing-masing siswa</strong> dari sheet <code>ktp_individu</code>.
         </p>
       </div>
 
@@ -125,18 +125,35 @@
       </div>
     </div>
 
-    <!-- PENCARIAN SISWA -->
-    <div class="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div class="relative w-full sm:w-80">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input
-          type="text"
-          id="searchInput"
-          oninput="renderTable()"
-          placeholder="Cari nama siswa atau NISN..."
-          class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#17365D] outline-none"
-        />
+    <!-- TOOLBAR: PENCARIAN + TOMBOL SINKRON KTP + STATUS KTP -->
+    <div class="mb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Kotak Filter Pencarian -->
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderTable()"
+            placeholder="Cari nama siswa atau NISN..."
+            class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#17365D] outline-none"
+          />
+        </div>
+
+        <!-- Tombol Sinkron KTP -->
+        <button
+          id="btnSinkronKtp"
+          onclick="jalankanSinkronKtp()"
+          class="inline-flex items-center gap-1.5 bg-[#17365D] hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition disabled:opacity-60"
+        >
+          <i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i>
+          <span>Sinkron KTP</span>
+        </button>
+
+        <!-- Indikator Status KTP di samping kanan tombol Sinkron KTP -->
+        <div id="statusKtpText" class="text-xs font-extrabold flex items-center gap-1.5"></div>
       </div>
+
       <div class="text-[11px] font-semibold text-slate-500">
         Total Siswa: <span id="totalSiswaCount" class="font-extrabold text-[#17365D]">0</span>
       </div>
@@ -188,7 +205,7 @@
         <div>
           <span class="inline-block bg-blue-50 text-[#17365D] text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase" id="editMapelLabel">Mapel</span>
           <h3 class="font-extrabold text-slate-800 text-base mt-1" id="editNamaSiswa">Nama Siswa</h3>
-          <p class="text-[11px] text-slate-500" id="editSubInfo">No Absen • NISN</p>
+          <p class="text-[11px] text-slate-500" id="editSubInfo">No Absen • NISN • KTP: 75</p>
         </div>
         <button onclick="closeEditModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -286,6 +303,42 @@
       }
     }
 
+    /**
+     * Menghitung jumlah murid yang memiliki minimal satu nilai (UH / rata-rata) di bawah KTP masing-masing
+     */
+    function updateKtpStatusBadge() {
+      const el = document.getElementById("statusKtpText");
+      if (!el || allStudents.length === 0) {
+        if (el) el.innerHTML = "";
+        return;
+      }
+
+      let belowCount = 0;
+      allStudents.forEach(st => {
+        const ktp = Number(st.ktp || 75);
+        let hasBelow = false;
+        MAPEL_KEYS.forEach(m => {
+          const obj = st.nilai && st.nilai[m.key];
+          if (!obj) return;
+          const avg = Number(obj.avg || 0);
+          const anyUhBelow = Array.isArray(obj.uh) && obj.uh.some(v => Number(v || 0) < ktp);
+          if (avg < ktp || anyUhBelow) {
+            hasBelow = true;
+          }
+        });
+        if (hasBelow) belowCount++;
+      });
+
+      if (belowCount > 0) {
+        el.className = "text-xs font-extrabold text-red-600 flex items-center gap-1.5";
+        el.innerHTML = `<span>${belowCount} murid dibawah KTP</span>`;
+      } else {
+        el.className = "text-xs font-extrabold text-emerald-600 flex items-center gap-1.5";
+        el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Sudah sesuai</span>`;
+      }
+      lucide.createIcons();
+    }
+
     async function muatDataNilai() {
       const badge = document.getElementById("statusSyncBadge");
       const tbody = document.getElementById("nilaiTableBody");
@@ -324,6 +377,7 @@
           linkSS.classList.remove("hidden");
 
           renderTable();
+          updateKtpStatusBadge();
         } else {
           throw new Error(json.message || "Gagal memuat data.");
         }
@@ -355,12 +409,14 @@
 
       tbody.innerHTML = filtered.map((st) => {
         const realIdx = allStudents.indexOf(st);
+        const ktp = Number(st.ktp || 75);
+
         const cells = MAPEL_KEYS.map(m => {
-          const val = st.nilai && st.nilai[m.key] ? st.nilai[m.key].avg : 0;
-          const colorClass = val >= 75 ? "text-emerald-700 font-bold" : (val > 0 ? "text-amber-700 font-bold" : "text-slate-400");
+          const val = st.nilai && st.nilai[m.key] ? Number(st.nilai[m.key].avg || 0) : 0;
+          const colorClass = val >= ktp ? "text-emerald-700 font-bold" : "text-red-600 font-bold";
           return `
             <td onclick="openEditModal(${realIdx}, '${m.key}')"
-                title="Klik untuk edit UH 1-5 ${m.label}"
+                title="Klik untuk edit UH 1-5 ${m.label} (KTP: ${ktp})"
                 class="score-cell px-2 py-2.5 text-center border-r border-slate-100 ${colorClass}">
               ${val}
             </td>`;
@@ -370,11 +426,62 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="sticky-col-1 bg-white px-2 py-2.5 text-center font-bold text-slate-700 border-r border-slate-100">${st.no_absen}</td>
             <td class="sticky-col-2 bg-white px-2 py-2.5 text-center text-slate-500 border-r border-slate-100">${st.nisn || "-"}</td>
-            <td class="sticky-col-3 bg-white px-3 py-2.5 font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">${st.nama_siswa}</td>
+            <td class="sticky-col-3 bg-white px-3 py-2.5 font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">
+              ${st.nama_siswa}
+              <span class="ml-1 text-[10px] font-semibold text-slate-400">(KTP: ${ktp})</span>
+            </td>
             ${cells}
           </tr>
         `;
       }).join("");
+    }
+
+    /**
+     * Sinkron KTP: menaikkan semua nilai siswa yang berada di bawah KTP masing-masing
+     * menjadi sama dengan nilai KTP, lalu menyimpannya ke Spreadsheet.
+     */
+    async function jalankanSinkronKtp() {
+      if (!currentDbInfo || allStudents.length === 0) return;
+
+      const btn = document.getElementById("btnSinkronKtp");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyinkronkan...</span>`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch(GAS_NILAI_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "sinkron_ktp_nilai",
+            spreadsheetId: currentDbInfo.spreadsheetId,
+            students: allStudents
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          // Perbarui state lokal agar langsung berwarna hijau & status "Sudah sesuai"
+          allStudents.forEach(st => {
+            const ktp = Number(st.ktp || 75);
+            MAPEL_KEYS.forEach(m => {
+              if (!st.nilai[m.key]) st.nilai[m.key] = { uh: [0,0,0,0,0], avg: 0 };
+              st.nilai[m.key].uh = st.nilai[m.key].uh.map(v => Number(v || 0) < ktp ? ktp : Number(v || 0));
+              const sum = st.nilai[m.key].uh.reduce((a, b) => a + b, 0);
+              st.nilai[m.key].avg = Math.round((sum / 5) * 10) / 10;
+            });
+          });
+          renderTable();
+          updateKtpStatusBadge();
+        } else {
+          alert("Gagal Sinkron KTP: " + json.message);
+        }
+      } catch (err) {
+        alert("Terjadi kesalahan koneksi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i><span>Sinkron KTP</span>`;
+        lucide.createIcons();
+      }
     }
 
     function openEditModal(studentIdx, mapelKey) {
@@ -387,7 +494,7 @@
 
       document.getElementById("editMapelLabel").textContent = mapel.label;
       document.getElementById("editNamaSiswa").textContent = st.nama_siswa;
-      document.getElementById("editSubInfo").textContent = `Absen ${st.no_absen} • NISN: ${st.nisn || "-"}`;
+      document.getElementById("editSubInfo").textContent = `Absen ${st.no_absen} • NISN: ${st.nisn || "-"} • KTP: ${st.ktp || 75}`;
 
       for (let i = 1; i <= 5; i++) {
         document.getElementById("inpUh" + i).value = uh[i - 1] ?? 0;
@@ -456,6 +563,7 @@
         const json = await res.json();
         if (json.status === "success") {
           renderTable();
+          updateKtpStatusBadge();
           closeEditModal();
         } else {
           alert("Gagal menyimpan: " + json.message);
