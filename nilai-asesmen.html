@@ -304,7 +304,7 @@
     }
 
     /**
-     * Menghitung jumlah murid yang memiliki minimal satu nilai (UH / rata-rata) di bawah KTP masing-masing
+     * Menghitung jumlah murid yang belum memenuhi aturan KKTP Kelas & KTP Individu
      */
     function updateKtpStatusBadge() {
       const el = document.getElementById("statusKtpText");
@@ -315,17 +315,23 @@
 
       let belowCount = 0;
       allStudents.forEach(st => {
+        const kktpKelas = Number(st.kktp_kelas || 63.65);
         const ktp = Number(st.ktp || 75);
         let hasBelow = false;
+
         MAPEL_KEYS.forEach(m => {
           const obj = st.nilai && st.nilai[m.key];
-          if (!obj) return;
-          const avg = Number(obj.avg || 0);
-          const anyUhBelow = Array.isArray(obj.uh) && obj.uh.some(v => Number(v || 0) < ktp);
-          if (avg < ktp || anyUhBelow) {
-            hasBelow = true;
-          }
+          if (!obj || !Array.isArray(obj.uh)) return;
+          const anyNeedSync = obj.uh.some(v => {
+            const num = Number(v || 0);
+            if (num <= 0) return true;                     // kosong -> perlu isi KKTP Kelas
+            if (num < kktpKelas) return true;              // di bawah KKTP Kelas
+            if (num > kktpKelas && num < ktp) return true; // di atas KKTP Kelas tapi di bawah KTP
+            return false;
+          });
+          if (anyNeedSync) hasBelow = true;
         });
+
         if (hasBelow) belowCount++;
       });
 
@@ -410,13 +416,14 @@
       tbody.innerHTML = filtered.map((st) => {
         const realIdx = allStudents.indexOf(st);
         const ktp = Number(st.ktp || 75);
+        const kktpKelas = Number(st.kktp_kelas || 63.65);
 
         const cells = MAPEL_KEYS.map(m => {
           const val = st.nilai && st.nilai[m.key] ? Number(st.nilai[m.key].avg || 0) : 0;
           const colorClass = val >= ktp ? "text-emerald-700 font-bold" : "text-red-600 font-bold";
           return `
             <td onclick="openEditModal(${realIdx}, '${m.key}')"
-                title="Klik untuk edit UH 1-5 ${m.label} (KTP: ${ktp})"
+                title="Klik untuk edit UH 1-5 ${m.label} (KTP: ${ktp} | KKTP Kelas: ${kktpKelas})"
                 class="score-cell px-2 py-2.5 text-center border-r border-slate-100 ${colorClass}">
               ${val}
             </td>`;
@@ -437,8 +444,10 @@
     }
 
     /**
-     * Sinkron KTP: menaikkan semua nilai siswa yang berada di bawah KTP masing-masing
-     * menjadi sama dengan nilai KTP, lalu menyimpannya ke Spreadsheet.
+     * Sinkron KTP sesuai 3 aturan:
+     * 1. Kosong / 0 -> KKTP Kelas
+     * 2. Nilai > KKTP Kelas & < KTP -> KTP
+     * 3. Nilai <= KKTP Kelas -> KKTP Kelas
      */
     async function jalankanSinkronKtp() {
       if (!currentDbInfo || allStudents.length === 0) return;
@@ -460,12 +469,17 @@
         const json = await res.json();
 
         if (json.status === "success") {
-          // Perbarui state lokal agar langsung berwarna hijau & status "Sudah sesuai"
           allStudents.forEach(st => {
+            const kktpKelas = Number(st.kktp_kelas || 63.65);
             const ktp = Number(st.ktp || 75);
             MAPEL_KEYS.forEach(m => {
               if (!st.nilai[m.key]) st.nilai[m.key] = { uh: [0,0,0,0,0], avg: 0 };
-              st.nilai[m.key].uh = st.nilai[m.key].uh.map(v => Number(v || 0) < ktp ? ktp : Number(v || 0));
+              st.nilai[m.key].uh = st.nilai[m.key].uh.map(v => {
+                const num = Number(v);
+                if (isNaN(num) || num <= 0) return kktpKelas;
+                if (num > kktpKelas) return num < ktp ? ktp : num;
+                return kktpKelas;
+              });
               const sum = st.nilai[m.key].uh.reduce((a, b) => a + b, 0);
               st.nilai[m.key].avg = Math.round((sum / 5) * 10) / 10;
             });
@@ -494,7 +508,7 @@
 
       document.getElementById("editMapelLabel").textContent = mapel.label;
       document.getElementById("editNamaSiswa").textContent = st.nama_siswa;
-      document.getElementById("editSubInfo").textContent = `Absen ${st.no_absen} • NISN: ${st.nisn || "-"} • KTP: ${st.ktp || 75}`;
+      document.getElementById("editSubInfo").textContent = `Absen ${st.no_absen} • NISN: ${st.nisn || "-"} • KTP: ${st.ktp || 75} • KKTP Kelas: ${st.kktp_kelas || 63.65}`;
 
       for (let i = 1; i <= 5; i++) {
         document.getElementById("inpUh" + i).value = uh[i - 1] ?? 0;
