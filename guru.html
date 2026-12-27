@@ -126,32 +126,20 @@
   <!-- KONTEN UTAMA (FULL WIDTH TANPA SIDEBAR KIRI) -->
   <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8">
 
-    <div class="mb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
       <div>
         <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight uppercase">
           MODUL GURU — SIRANUK SDN RANUKLINDUNGAN I
         </h2>
         <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-          Pilih layanan perangkat pembelajaran, jurnal harian, dan asesmen murid (terintegrasi RPM Guru Ranu 1)
+          Pilih layanan perangkat pembelajaran, jurnal harian, dan asesmen murid
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="greetingBadge" class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-[#17365D] text-xs font-bold px-3.5 py-1.5 rounded-full w-fit">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
-          <span id="greetingText">Selamat Datang, Bapak/Ibu Guru</span>
-        </span>
-
-        <!-- Pintasan langsung ke portal RPM Guru Ranu 1 (tetap dilindungi SSO) -->
-        <button
-          type="button"
-          onclick="navigateGuruModule('https://sugeng1104.github.io/rpm-guru-ranu1/', 'Portal RPM Guru Ranu 1')"
-          class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition"
-        >
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>Buka RPM Guru Ranu 1</span>
-        </button>
-      </div>
+      <span id="greetingBadge" class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-[#17365D] text-xs font-bold px-3.5 py-1.5 rounded-full w-fit">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+        <span id="greetingText">Selamat Datang, Bapak/Ibu Guru</span>
+      </span>
     </div>
 
     <!-- GRID 5 KARTU MODUL GURU -->
