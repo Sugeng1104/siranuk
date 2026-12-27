@@ -238,44 +238,45 @@
     // URL Deployment Google Apps Script Induk SIRANUK (sama dengan index.html)
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLgSIHY4B-G_hWhqI-YV7hYFLxmXMiNs54oRiQpq6lowHd0eA7eH9YRI7awfzXDpE/exec";
 
-    // URL Portal RPM Guru Ranu 1 (semua tombol langsung mengarah ke sini)
+    // URL Portal RPM Guru Ranu 1
     const RPM_PORTAL_URL = "https://sugeng1104.github.io/rpm-guru-ranu1/";
 
+    // Setiap kartu mengirim parameter ?modul= agar tombol di halaman tujuan berubah otomatis
     const GURU_MODULES = [
       {
         id: 1,
         title: "1. CP-ATP",
         subtitle: "Capaian & Alur Tujuan Pembelajaran",
         image: "assets/guru-cp-atp.png",
-        url: RPM_PORTAL_URL
+        url: `${RPM_PORTAL_URL}?modul=${encodeURIComponent("1. CP-ATP")}`
       },
       {
         id: 2,
         title: "2. RPM",
         subtitle: "Perencanaan Pembelajaran Mendalam",
         image: "assets/guru-rpm.png",
-        url: RPM_PORTAL_URL
+        url: `${RPM_PORTAL_URL}?modul=${encodeURIComponent("2. RPM")}`
       },
       {
         id: 3,
         title: "3. Jurnal Harian",
         subtitle: "Catatan Mengajar Harian Guru",
         image: "assets/guru-jurnal-harian.png",
-        url: RPM_PORTAL_URL
+        url: `${RPM_PORTAL_URL}?modul=${encodeURIComponent("3. Jurnal Harian")}`
       },
       {
         id: 4,
         title: "4. Asesmen Diagnostik",
         subtitle: "Pemetaan Kesiapan Belajar Murid",
         image: "assets/guru-asesmen-diagnostik.png",
-        url: RPM_PORTAL_URL
+        url: `${RPM_PORTAL_URL}?modul=${encodeURIComponent("4. Asesmen Diagnostik")}`
       },
       {
         id: 5,
         title: "5. Nilai Asesmen",
         subtitle: "Pengolahan & Rekap Nilai Murid",
         image: "assets/guru-nilai-asesmen.png",
-        url: RPM_PORTAL_URL
+        url: `${RPM_PORTAL_URL}?modul=${encodeURIComponent("5. Nilai Asesmen")}`
       }
     ];
 
